@@ -1,38 +1,119 @@
-.App {
-  text-align: center;
+/* === Global Styles === */
+body {
+  margin: 0; /* Remove default browser margins */
+  font-family: Arial, sans-serif; /* Set a clean and readable font */
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+/* === Layout Container === */
+.launch-page {
+  display: flex; /* Enables flexbox for layout */
+  height: 100vh; /* Full viewport height */
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+/* === Sidebar Styles === */
+.sidebar {
+  width: 80px; /* Default collapsed width */
+  background: #a69ba7; /* Sidebar background color */
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 10px;
+  position: fixed; /* Fix sidebar position */
+  top: 0;
+  left: 0;
+  height: 100vh; /* Full height of the viewport */
+  transition: width 0.3s ease-in-out; /* Smooth width expansion */
+}
+
+/* Expanded Sidebar */
+.sidebar.open {
+  width: 200px; /* Width when expanded */
+}
+
+/* === Logo Styling === */
+.logo-container {
+  margin-bottom: 10px; /* Space below the logo */
+}
+
+.logo {
+  width: 80px; /* Adjust logo size */
+  height: auto;
+  border-radius: 50%; /* Makes the logo circular */
+}
+
+/* === Menu Button (Three-line icon) === */
+.menu-button {
+  font-size: 24px; /* Adjust icon size */
+  background: none;
+  border: none;
+  cursor: pointer; /* Cursor indicates it's clickable */
+  margin: 10px;
+}
+
+/* === Sidebar Navigation Links === */
+.nav-links {
+  display: none; /* Hide links by default */
+}
+
+.nav-links.show {
+  display: block; /* Show links when sidebar is expanded */
+}
+
+.sidebar ul {
+  list-style: none; /* Remove default bullet points */
+  padding: 0;
+}
+
+.sidebar li {
+  margin: 15px 0; /* Space between menu items */
+  font-size: 14px; /* Set readable text size */
+}
+
+.sidebar a {
+  text-decoration: none; /* Remove default link underline */
+  color: black;
+}
+
+/* === Main Content Styling === */
+.main-content {
+  flex-grow: 1; /* Allows content to expand */
+  padding: 20px;
+  text-align: center;
+  margin-left: 100px; /* Offset for sidebar space */
+}
+
+/* Page Title */
+.title {
+  font-size: 32px;
+  font-weight: bold;
+}
+
+/* === Hero Image Styling (Large Banner Image) === */
+.hero img {
+  width: 100%; /* Ensure it spans the full width */
+  max-width: 900px; /* Prevent excessive stretching */
+  height: 600px; /* Fixed height for consistency */
+  object-fit: cover; /* Prevents distortion while covering area */
+  border-radius: 10px; /* Rounded corners */
+  display: block;
+  margin: 0 auto; /* Centers the image */
+}
+
+/* === Image Grid for Hotel Previews === */
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); /* Responsive grid layout */
+  gap: 20px; /* Space between images */
   justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  align-items: center;
+  max-width: 1000px; /* Restrict width */
+  margin: 30px auto; /* Centering the grid */
 }
 
-.App-link {
-  color: #61dafb;
-}
-
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/* Individual Grid Images */
+.image-grid img {
+  width: 100%; /* Fill container width */
+  height: 250px; /* Set a uniform height */
+  object-fit: cover; /* Ensures images don’t stretch */
+  border-radius: 8px; /* Softens corners */
 }
