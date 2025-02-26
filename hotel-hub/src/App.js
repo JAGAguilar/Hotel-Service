@@ -21,10 +21,12 @@ function App() {
         {/* Navigation Links */}
         <nav className={`nav-links ${isMenuOpen ? "show" : ""}`}>
           <ul>
+          <li><a href="#home"> Home</a></li>
             <li><a href="#login"> Login</a></li>
-            <li><a href="#book"> Book</a></li>
-            <li><a href="#policy"> Policy Page</a></li>
+            <li><a href="#book"> Booking Page</a></li>
             <li><a href="#resources"> Resources</a></li>
+            <li><a href="#admin"> Administration Page</a></li>
+
           </ul>
         </nav>
       </aside>
