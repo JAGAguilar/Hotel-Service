@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import "./App.css"; // Ensure you have styles
 
+
+
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -10,7 +12,11 @@ function App() {
       <aside className={`sidebar ${isMenuOpen ? "open" : ""}`}>
         {/* Hotel Logo */}
         <div className="logo-container">
-          <img className="logo" src="https://i.pinimg.com/736x/de/f7/b6/def7b694904830d5804ee5975b69e9ed.jpg" alt="Hotel Logo" />
+          <img 
+          className="logo" 
+          src="https://i.pinimg.com/736x/de/f7/b6/def7b694904830d5804ee5975b69e9ed.jpg" 
+          alt="Hotel Logo"
+          />
         </div>
 
         {/* Hamburger Menu */}
@@ -23,6 +29,7 @@ function App() {
           <ul>
           <li><a href="#home"> Home</a></li>
             <li><a href="#login"> Login</a></li>
+            <li><a href="#register"> Register</a></li>
             <li><a href="#book"> Booking Page</a></li>
             <li><a href="#resources"> Resources</a></li>
             <li><a href="#admin"> Administration Page</a></li>
@@ -31,10 +38,11 @@ function App() {
         </nav>
       </aside>
 
+
       {/* Main Content */}
       <main className="main-content">
-        <h1 className="title">Welcome to Hotel Hub</h1>
-        
+      <h1 className="title">Welcome to Hotel Hub</h1>
+ 
         <div className="hero">
           <img
             src="https://i.pinimg.com/736x/cf/ac/5a/cfac5a9621b75915922aabf962cae8fa.jpg"
@@ -51,6 +59,7 @@ function App() {
         </div>
       </main>
     </div>
+
   );
 }
 
