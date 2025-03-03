@@ -6,9 +6,10 @@ function Login() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    console.log(email);
+    console.log(password);
     alert(`Logged in with email: ${email}`);
-    console.log(email)
-    console.log(password)
+  
   };
 
   return (
