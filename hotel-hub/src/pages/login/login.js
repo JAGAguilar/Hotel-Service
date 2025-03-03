@@ -7,6 +7,8 @@ function Login() {
   const handleSubmit = (e) => {
     e.preventDefault();
     alert(`Logged in with email: ${email}`);
+    console.log(email)
+    console.log(password)
   };
 
   return (
@@ -36,5 +38,5 @@ function Login() {
     </div>
   );
 }
-
+//
 export default Login;
