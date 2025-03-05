@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom'
 import './index.css' // Optional global styling
 import App from './App'
 import { initializeApp } from "firebase/app"
-import { getFirestore, collection, addDoc, getDocs, setDoc, query, where}  from "firebase/firestore"
+import { getFirestore, collection, addDoc, getDocs, setDoc, query, where, doc, getDoc}  from "firebase/firestore"
 
 const firebaseConfig = {
   apiKey: "AIzaSyB0DQoeUlm0vnSMjk-OSwqIRjnX4zuuU0g",
