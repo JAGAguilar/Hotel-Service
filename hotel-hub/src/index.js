@@ -3,9 +3,9 @@ import ReactDOM from 'react-dom'
 import './index.css' // Optional global styling
 import App from './App'
 import { initializeApp } from "firebase/app"
-import { getFirestore, collection, addDoc, getDocs, setDoc, query, where, doc, getDoc}  from "firebase/firestore"
+import { getFirestore, collection, addDoc, getDocs, setDoc, query, where, doc}  from "firebase/firestore"//long list of shit I'm using
 
-const firebaseConfig = {
+const firebaseConfig = {//the database connection
   apiKey: "AIzaSyB0DQoeUlm0vnSMjk-OSwqIRjnX4zuuU0g",
   authDomain: "team4-d0e20.firebaseapp.com",
   projectId: "team4-d0e20",
@@ -18,7 +18,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig)
 const db = getFirestore(app)
 
-export { db, getFirestore, collection, addDoc, getDocs, setDoc, query, where} 
+export { db, getFirestore, collection, addDoc, getDocs, setDoc, query, where, doc} //same long ass list exported
 ReactDOM.render(
   <React.StrictMode>
     <App />
