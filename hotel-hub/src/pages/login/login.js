@@ -7,36 +7,115 @@ function Login() {
   const handleSubmit = (e) => {
     e.preventDefault();
     alert(`Logged in with email: ${email}`);
-    console.log(email)
-    console.log(password)
+    console.log(email);
+    console.log(password);
   };
 
   return (
-    <div style={{ padding: '1rem' }}>
-      <h1>Login Page</h1>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Email:</label>
+    <div style={styles.container}>
+      <div style={styles.formContainer}>
+        {/* Large "Login" title */}
+        <h1 style={styles.title}>Login</h1>
+
+        <form onSubmit={handleSubmit} style={styles.form}>
+          {/* Username Input */}
+          <label style={styles.label}>Username</label>
           <input 
             type="email" 
             value={email} 
             onChange={(e) => setEmail(e.target.value)} 
+            placeholder="Value" 
             required 
+            style={styles.input}
           />
-        </div>
-        <div>
-          <label>Password:</label>
+
+          {/* Password Input */}
+          <label style={styles.label}>Password</label>
           <input 
             type="password" 
             value={password} 
             onChange={(e) => setPassword(e.target.value)} 
+            placeholder="Value" 
             required 
+            style={styles.input}
           />
-        </div>
-        <button type="submit">Login</button>
-      </form>
+
+          {/* Sign In Button */}
+          <button type="submit" style={styles.button}>Sign In</button>
+
+          {/* Links for Forgot Password and Register */}
+          <div style={styles.links}>
+            <span style={styles.link} role="button" onClick={(e) => e.preventDefault()}>Forgot password?</span>
+            <span style={styles.link} role="button" onClick={(e) => e.preventDefault()}>Register?</span>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
-//
+
+// Styles
+const styles = {
+  container: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '100vh',
+    backgroundColor: '#f8f8f8'
+  },
+  formContainer: {
+    width: '350px',
+    backgroundColor: '#fff',
+    padding: '2rem',
+    borderRadius: '8px',
+    boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.1)',
+    textAlign: 'center' // Centers the title
+  },
+  title: {
+    fontSize: '2rem', // Large text for "Login"
+    marginBottom: '1rem'
+  },
+  form: {
+    display: 'flex',
+    flexDirection: 'column',
+    textAlign: 'left' // Aligns labels to the left
+  },
+  label: {
+    fontSize: '0.9rem',
+    marginBottom: '5px',
+    color: '#333'
+  },
+  input: {
+    padding: '10px',
+    marginBottom: '15px',
+    border: '1px solid #ccc',
+    borderRadius: '5px',
+    fontSize: '1rem',
+    width: '100%',
+    backgroundColor: '#f4f4f4'
+  },
+  button: {
+    padding: '12px',
+    backgroundColor: '#222',
+    color: '#fff',
+    fontSize: '1rem',
+    border: 'none',
+    borderRadius: '5px',
+    cursor: 'pointer',
+    marginTop: '10px',
+    width: '100%'
+  },
+  links: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    marginTop: '15px'
+  },
+  link: {
+    fontSize: '0.9rem',
+    color: '#333',
+    textDecoration: 'none',
+    cursor: 'pointer'
+  }
+};
+
 export default Login;
