@@ -14,10 +14,11 @@ const firebaseConfig = {//the database connection
   messagingSenderId: "975664857316",
   appId: "1:975664857316:web:b4860ed7c18dc24226ecf1"
 };
-const auth = getAuth(app);
+
 // Initialize Firebase
 const app = initializeApp(firebaseConfig)
 const db = getFirestore(app)
+const auth = getAuth(app);
 
 export { db, auth, getFirestore, collection, addDoc, getDocs, setDoc, query, where, doc} //same long ass list exported
 ReactDOM.render(

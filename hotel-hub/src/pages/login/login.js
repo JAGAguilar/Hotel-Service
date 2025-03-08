@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import{ db, auth, collection, addDoc, getDocs, query, where } from '../../index.js';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 
 
 
@@ -14,20 +14,32 @@ function Login() {
     e.preventDefault();
     console.log(email);
     console.log(password);
+    const userCred = await loginUser(email, password)
     alert(`Logged in with email: ${email}`);
-    console.log(email);
-    console.log(password);
+    console.log("User logged in: ", userCred.user.uid)
+    
   };
 
   async function loginUser(email, password){
     
     try{
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
-     
-  
+        //optional redirection window.location.href = "homepage"
+        return userCredential
 
     }catch(error){
       console.error("Login error: " + error.message);
+    }
+  }
+  async function logOut(){ // unused logout functionality, needs button and redirectoin back to quest home page
+    
+    try{
+        await signOut(auth)
+        //optional redirection window.location.href = "homepage"
+        console.log("User logged out")
+
+    }catch(error){
+      console.error("Logout error: " + error.message);
     }
   }
 
@@ -39,7 +51,7 @@ function Login() {
 
         <form onSubmit={handleSubmit} style={styles.form}>
           {/* Username Input */}
-          <label style={styles.label}>Username</label>
+          <label style={styles.label}>Email</label>
           <input 
             type="email" 
             value={email} 
