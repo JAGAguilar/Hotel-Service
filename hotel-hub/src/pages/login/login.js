@@ -17,6 +17,9 @@ function Login() {
     const userCred = await loginUser(email, password) // return userCredentials
     alert(`Logged in with email: ${email}`);
     console.log("User logged in: ", userCred.user.uid)
+    //reseting form values
+    setEmail("") //
+    setPassword("")
 
     //getting user data for admin status
     try {
