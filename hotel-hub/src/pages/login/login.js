@@ -1,15 +1,76 @@
 import React, { useState } from 'react';
+import{ db, auth, getDoc, doc,collection, addDoc, getDocs, query, where } from '../../index.js';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+
+
+
 
 function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleSubmit = (e) => {
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert(`Logged in with email: ${email}`);
     console.log(email);
     console.log(password);
+    const userCred = await loginUser(email, password) // return userCredentials
+    alert(`Logged in with email: ${email}`);
+    console.log("User logged in: ", userCred.user.uid)
+    //reseting form values
+    setEmail("") //
+    setPassword("")
+
+    //getting user data for admin status
+    try {
+      const userDoc = doc(db,"users", userCred.user.uid)
+      const userSnap = await getDoc(userDoc)
+      if (userSnap.exists()) {
+        console.log("User Data: ", userSnap.data());
+        const userData = userSnap.data()
+        document.getElementById("greeting").innerHTML = "<h2> Hi, " + userData.firstname + "</h2>"
+        //return userSnap.data();  Not currently functional
+      //   console.error(`Admin Status: ${String(userData.admin)}`);
+      //   if (userData.admin !== undefined) {
+      //     console.error(`Admin Status: ${String(userData.admin)}`);
+      //     console.error("Admin Status Test: ", true); // Does this show up?
+
+      //   } else {
+      //     console.log("Admin Status field missing in Firestore document.");
+      //   }
+      // } else {
+      //   console.log("No user document found for:", userCred.user.uid);
+      // 
+      }
+    }catch(error) {
+      
+    }
+    
+    
   };
+
+  async function loginUser(email, password){ // function to log in user with email and password
+    
+    try{
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        //optional redirection window.location.href = "homepage"
+        return userCredential
+
+    }catch(error){
+      console.error("Login error: " + error.message);
+    }
+  }
+  async function logOut(){ // unused logout functionality, needs button and redirectoin back to guest home page
+    
+    try{
+        await signOut(auth)
+        //optional redirection window.location.href = "homepage"
+        console.log("User logged out")
+
+    }catch(error){
+      console.error("Logout error: " + error.message);
+    }
+  }
 
   return (
     <div style={styles.container}>
@@ -19,7 +80,7 @@ function Login() {
 
         <form onSubmit={handleSubmit} style={styles.form}>
           {/* Username Input */}
-          <label style={styles.label}>Username</label>
+          <label style={styles.label}>Email</label>
           <input 
             type="email" 
             value={email} 
