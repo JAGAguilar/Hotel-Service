@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import{ db, collection, addDoc, getDocs, query, where } from '../../index.js';
+import{ db, auth, collection, addDoc, getDocs, query, where } from '../../index.js';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 
 
@@ -9,27 +10,38 @@ function Login() {
   const [password, setPassword] = useState('');
 
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     console.log(email);
     console.log(password);
     alert(`Logged in with email: ${email}`);
     loginUser();
 
-    const query = query(collection(db, "rooms"), where)
+    const userQuery = query(collection(db, "admin"), where("email","==", email), where("password", "==", password))
+    const userSnapshot = await getDocs(userQuery);
+
+    if (userSnapshot.empty){
+      alert("Invalid username or password")
+      return
+    }
+    const user =  userSnapshot.docs.map(doc=>({
+      id: doc.id, 
+      ... doc.data()
+    }))
+    console.log("User: ", user.email, " logged in");
+
   
   };
 
-  async function loginUser(){
-    const userID = document.getElementById("userID").value // useremal
-    const userEmail =  document.getElementById("")
+  async function loginUser(email, password){
+    
     try{
-      const userCol = collection(db, "admin")
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
      
   
 
     }catch(error){
-
+      console.error("Login error: " + error.message);
     }
   }
 
