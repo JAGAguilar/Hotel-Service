@@ -15,7 +15,7 @@ function Login() {
     console.log(email);
     console.log(password);
     const userCred = await loginUser(email, password) // return userCredentials
-    alert(`Logged in with email: ${email}`);
+    
     console.log("User logged in: ", userCred.user.uid)
     //reseting form values
     setEmail("") //
@@ -54,9 +54,13 @@ function Login() {
     try{
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
         //optional redirection window.location.href = "homepage"
+        alert(`Logged in with email: ${email}`);
         return userCredential
 
     }catch(error){
+      alert('INVALID Email or Password');
+      setEmail('')
+      setPassword('')
       console.error("Login error: " + error.message);
     }
   }
