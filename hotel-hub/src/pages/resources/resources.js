@@ -103,10 +103,13 @@ const styles = {
     marginBottom: '2rem'
   },
   amenityCard: {
-    border: '1px solid #ccc',
+    background: 'rgba(255, 255, 255, 0.6)', // Semi-transparent white background
     padding: '1rem',
     borderRadius: '8px',
-    textAlign: 'center'
+    textAlign: 'center',
+    boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.1)', // Soft shadow
+    backdropFilter: 'blur(10px)', // Blur effect
+    border: '1px solid rgba(255, 255, 255, 0.3)' // Subtle border
   },
   amenityTitle: {
     fontSize: '1.2rem',
@@ -125,16 +128,20 @@ const styles = {
     gap: '2rem'
   },
   accessibilitySection: {
-    flex: 1,
-    border: '1px solid #ccc',
+    background: 'rgba(255, 255, 255, 0.6)',
     padding: '1rem',
-    borderRadius: '8px'
+    borderRadius: '8px',
+    boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.1)',
+    backdropFilter: 'blur(10px)',
+    border: '1px solid rgba(255, 255, 255, 0.3)'
   },
   hotelInfoSection: {
-    flex: 1,
-    border: '1px solid #ccc',
+    background: 'rgba(255, 255, 255, 0.6)',
     padding: '1rem',
-    borderRadius: '8px'
+    borderRadius: '8px',
+    boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.1)',
+    backdropFilter: 'blur(10px)',
+    border: '1px solid rgba(255, 255, 255, 0.3)'
   },
   sectionTitle: {
     fontSize: '1.5rem',
