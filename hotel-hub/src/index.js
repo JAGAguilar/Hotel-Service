@@ -1,12 +1,13 @@
-import React from 'react'
-import ReactDOM from 'react-dom'
-import './index.css' // Optional global styling
-import App from './App'
-import { initializeApp } from "firebase/app"
-import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc}  from "firebase/firestore"//long list of shit I'm using
-import {getAuth} from "firebase/auth";
+import React from 'react';
+import ReactDOM from 'react-dom';
+import './index.css'; // Optional global styling
+import App from './App';
+import { initializeApp } from 'firebase/app';
+import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc } from 'firebase/firestore';
+import { getAuth } from "firebase/auth";
 
-const firebaseConfig = {//the database connection
+// Your web app's Firebase configuration
+const firebaseConfig = {
   apiKey: "AIzaSyB0DQoeUlm0vnSMjk-OSwqIRjnX4zuuU0g",
   authDomain: "team4-d0e20.firebaseapp.com",
   projectId: "team4-d0e20",
@@ -16,14 +17,16 @@ const firebaseConfig = {//the database connection
 };
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig)
-const db = getFirestore(app)
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 const auth = getAuth(app);
 
-export { db, auth, getFirestore, collection, addDoc, getDoc, getDocs, setDoc, query, where, doc} //same long ass list exported
+// Exporting necessary Firebase functionalities
+export { db, auth, getFirestore, collection, addDoc, getDoc, getDocs, setDoc, query, where, doc };
+
 ReactDOM.render(
   <React.StrictMode>
     <App />
   </React.StrictMode>,
   document.getElementById('root')
-)
+);
