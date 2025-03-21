@@ -3,7 +3,8 @@ import ReactDOM from 'react-dom'
 import './index.css' // Optional global styling
 import App from './App'
 import { initializeApp } from "firebase/app"
-import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp}  from "firebase/firestore"//long list of shit I'm using
+import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp}  from "firebase/firestore"//long list of shit I'm 
+import { getAuth } from 'firebase/auth'
 
 const firebaseConfig = {//the database connection
   apiKey: "AIzaSyB0DQoeUlm0vnSMjk-OSwqIRjnX4zuuU0g",
@@ -19,7 +20,7 @@ const app = initializeApp(firebaseConfig)
 const db = getFirestore(app)
 const auth = getAuth(app);
 
-export { db, getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp} //same long ass list exported
+export { db, getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp, auth} //same long ass list exported
 ReactDOM.render(
   <React.StrictMode>
     <App />
