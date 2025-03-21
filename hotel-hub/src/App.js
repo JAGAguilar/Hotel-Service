@@ -1,54 +1,66 @@
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import "./App.css"; // Ensure you have styles
+
+// Lazy loading pages
+const HomePage = React.lazy(() => import('./pages/home/home.js'));
+const LoginPage = React.lazy(() => import('./pages/login/login.js'));
+const RegisterPage = React.lazy(() => import('./pages/register/register.js'));
+const BookingPage = React.lazy(() => import('./pages/booking/booking.js'));
+const ResourcesPage = React.lazy(() => import('./pages/resources/resources.js'));
+const Admin = React.lazy(() => import('./pages/admin/admin.js'));
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <div className="launch-page">
-      {/* Sidebar */}
-      <aside className={`sidebar ${isMenuOpen ? "open" : ""}`}>
-        {/* Hotel Logo */}
-        <div className="logo-container">
-          <img className="logo" src="https://i.pinimg.com/736x/de/f7/b6/def7b694904830d5804ee5975b69e9ed.jpg" alt="Hotel Logo" />
-        </div>
+    <Router>
+      <div className="launch-page">
+        {/* Sidebar */}
+        <aside className={`sidebar ${isMenuOpen ? "open" : ""}`}>
+          {/* Hotel Logo */}
+          <div className="logo-container">
+            <img 
+              className="logo" 
+              src="https://i.pinimg.com/736x/de/f7/b6/def7b694904830d5804ee5975b69e9ed.jpg" 
+              alt="Hotel Logo"
+            />
+          </div>
 
-        {/* Hamburger Menu */}
-        <button className="menu-button" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-          ☰
-        </button>
+          {/* Hamburger Menu */}
+          <button className="menu-button" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+            ☰
+          </button>
 
-        {/* Navigation Links */}
-        <nav className={`nav-links ${isMenuOpen ? "show" : ""}`}>
-          <ul>
-            <li><a href="#home"> Home</a></li>
-            <li><a href="#login"> Login</a></li>
-            <li><a href="#book"> Book</a></li>
-            <li><a href="#resources"> Resources</a></li>
-          </ul>
-        </nav>
-      </aside>
+          {/* Navigation Links */}
+          <nav className={`nav-links ${isMenuOpen ? "show" : ""}`}>
+            <ul>
+              <li><Link to="/">Home</Link></li>
+              <li><Link to="/login">Login</Link></li>
+              <li><Link to="/register">Register</Link></li>
+              <li><Link to="/book">Booking Page</Link></li>
+              <li><Link to="/resources">Resources Page</Link></li>
+              <li><Link to="/admin">Administration Page</Link></li>
+            </ul>
+          </nav>
+        </aside>
 
-      {/* Main Content */}
-      <main className="main-content">
-        <h1 className="title">Welcome to Hotel Hub</h1>
-        
-        <div className="hero">
-          <img
-            src="https://i.pinimg.com/736x/cf/ac/5a/cfac5a9621b75915922aabf962cae8fa.jpg"
-            alt="Main Hotel"
-          />
+        {/* Main Content - ONLY SHOW ROUTES */}
+        <div className="main-content">
+          <Suspense fallback={<div>Loading...</div>}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/book" element={<BookingPage />} />
+              <Route path="/resources" element={<ResourcesPage />} />
+              <Route path="/admin" element={<Admin />} />
+            </Routes>
+          </Suspense>
         </div>
-        
-        <div className="image-grid">
-          <img src="https://i.pinimg.com/736x/86/cc/e0/86cce03e518422fb17a165d64c50e4f6.jpg" alt="Hotel Interior 1" />
-          <img src="https://i.pinimg.com/736x/04/72/81/04728176f9f4317d71ef5b2bbb170a4a.jpg" alt="Hotel Interior 2" />
-          <img src="https://i.pinimg.com/736x/19/e8/28/19e828326f61f7c274cdbcf863563dd5.jpg" alt="Hotel Interior 3" />
-          <img src="https://i.pinimg.com/736x/ff/64/9c/ff649c756429efc9df1e8779555a68ed.jpg" alt="Hotel Interior 4" />
-          <img src="https://i.pinimg.com/474x/f8/de/bd/f8debd2da92d10511134c0211b3a0cf7.jpg" alt="Hotel Interior 5" />
-        </div>
-      </main>
-    </div>
+      </div>
+    </Router>
   );
 }
 
