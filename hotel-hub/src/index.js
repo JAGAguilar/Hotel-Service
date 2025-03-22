@@ -1,12 +1,12 @@
-import React from 'react'
-import ReactDOM from 'react-dom'
-import './index.css' // Optional global styling
-import App from './App'
-import { initializeApp } from "firebase/app"
-import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp}  from "firebase/firestore"//long list of shit I'm 
-import { getAuth } from 'firebase/auth'
+import React from 'react';
+import ReactDOM from 'react-dom/client'; // Import for createRoot
+import './index.css'; // Optional global styling
+import App from './App';
+import { initializeApp } from "firebase/app";
+import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp } from "firebase/firestore";
+import { getAuth } from 'firebase/auth';
 
-const firebaseConfig = {//the database connection
+const firebaseConfig = { // Firebase config
   apiKey: "AIzaSyB0DQoeUlm0vnSMjk-OSwqIRjnX4zuuU0g",
   authDomain: "team4-d0e20.firebaseapp.com",
   projectId: "team4-d0e20",
@@ -16,14 +16,17 @@ const firebaseConfig = {//the database connection
 };
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig)
-const db = getFirestore(app)
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 const auth = getAuth(app);
 
-export { db, getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp, auth} //same long ass list exported
-ReactDOM.render(
+export { db, getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp, auth };
+
+
+// Use createRoot to render the app
+const root = ReactDOM.createRoot(document.getElementById('root')); // Create the root using createRoot
+root.render(
   <React.StrictMode>
     <App />
-  </React.StrictMode>,
-  document.getElementById('root')
-)
+  </React.StrictMode>
+);

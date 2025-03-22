@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import{ db, auth, getDoc, doc,collection, addDoc, getDocs, query, where } from '../../index.js';
+import{ db, auth, getDoc, doc } from '../../index.js';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 
 
@@ -29,6 +29,16 @@ function Login() {
         console.log("User Data: ", userSnap.data());
         const userData = userSnap.data()
         document.getElementById("greeting").innerHTML = "<h2> Hi, " + userData.firstname + "</h2>"
+
+        // Redirect based on user role
+      if (userData.admin) {
+        // Redirect admin
+        window.location.href = "/postloginadmin";
+      } else {
+        // Redirect regular user
+        window.location.href = "/postloginuser";
+      }
+
         //return userSnap.data();  Not currently functional
       //   console.error(`Admin Status: ${String(userData.admin)}`);
       //   if (userData.admin !== undefined) {

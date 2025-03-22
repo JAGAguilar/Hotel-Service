@@ -4,7 +4,7 @@ import "./home.css"; // Ensure this CSS file exists for styling
 function Home() {
   return (
     <div className="home-container">
-      <h1 className="title">Welcome to Hotel Hub</h1>
+      <h1 className="title">Hotel Hub</h1>
       <p>Explore our booking options, check out resources, or log in to manage your account.</p>
 
       {/* Hero Image */}
