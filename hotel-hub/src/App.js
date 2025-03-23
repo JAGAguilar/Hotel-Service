@@ -1,7 +1,10 @@
-import React, { useState, Suspense } from "react";
+import React, { useState} from "react";
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import "./App.css"; // Ensure you have styles
+import { Suspense } from 'react';
+
+
 
 // Lazy loading pages
 const HomePage = React.lazy(() => import('./pages/home/home.js'));
@@ -10,8 +13,8 @@ const RegisterPage = React.lazy(() => import('./pages/register/register.js'));
 const BookingPage = React.lazy(() => import('./pages/booking/booking.js'));
 const ResourcesPage = React.lazy(() => import('./pages/resources/resources.js'));
 const Admin = React.lazy(() => import('./pages/admin/admin.js'));
-const PostLoginAdmin = React.lazy(() => import('./pages/login/postloginadmin.js'));
-const PostLoginUser = React.lazy(() => import('./pages/login/postloginuser.js'));
+const PostLoginAdmin = React.lazy(() => import('./pages/login/postloginadmin'));
+const PostLoginUser = React.lazy(() => import('./pages/login/postloginuser'));
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -44,6 +47,8 @@ function App() {
               <li><Link to="/book">Booking Page</Link></li>
               <li><Link to="/resources">Resources Page</Link></li>
               <li><Link to="/admin">Administration Page</Link></li>
+              <li><Link to="/postloginuser">Go to Post Login User Page</Link></li>
+
             </ul>
           </nav>
         </aside>
