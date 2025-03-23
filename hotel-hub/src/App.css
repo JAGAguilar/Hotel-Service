@@ -1,7 +1,12 @@
 /* === Global Styles === */
 body {
-  margin: 0; /* Remove default browser margins */
-  font-family: Arial, sans-serif; /* Set a clean and readable font */
+  margin: 0;
+  font-family: Playfair Display, serif;
+  background-image: url('https://st3.depositphotos.com/1875497/17883/i/450/depositphotos_178832582-stock-photo-abstract-blur-defocused-beautiful-luxury.jpg'); /* Update with your image path */
+  background-size: cover; /* Ensure it covers the entire screen */
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
 /* === Layout Container === */
@@ -13,7 +18,10 @@ body {
 /* === Sidebar Styles === */
 .sidebar {
   width: 80px; /* Default collapsed width */
-  background: #a69ba7; /* Sidebar background color */
+  background-image: url('https://static-cse.canva.com/blob/1144483/removingbackgroundimages_Unsplash.jpeg');
+  background-size: cover; /* Ensure the image covers the entire sidebar */
+  background-position: center; /* Center the image */
+  background-repeat: no-repeat; /* Prevent the image from repeating */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -23,11 +31,12 @@ body {
   left: 0;
   height: 100vh; /* Full height of the viewport */
   transition: width 0.3s ease-in-out; /* Smooth width expansion */
+  z-index: 1000; /* Ensure the sidebar stays on top of everything */
 }
 
 /* Expanded Sidebar */
 .sidebar.open {
-  width: 200px; /* Width when expanded */
+  width: 150px; /* Width when expanded */
 }
 
 /* === Logo Styling === */
@@ -69,9 +78,16 @@ body {
   font-size: 14px; /* Set readable text size */
 }
 
+/* Add a box around each button */
 .sidebar a {
   text-decoration: none; /* Remove default link underline */
   color: black;
+  display: block; /* Makes each link a block to apply padding and margins */
+  background-color: #f4f4f4ad; /* Light background color for the box */
+  padding: 10px 15px; /* Add padding around the button */
+  border-radius: 5px; /* Rounded corners for a softer look */
+  transition: background-color 0.3s, box-shadow 0.3s ease; /* Smooth hover effects */
+  margin-bottom: 20px; /* Space between buttons */
 }
 
 /* === Main Content Styling === */
