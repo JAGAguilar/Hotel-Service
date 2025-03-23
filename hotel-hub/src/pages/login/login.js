@@ -80,17 +80,7 @@ function Login() {
       console.error("Login error: " + error.message);
     }
   }
-  async function logOut(){ // unused logout functionality, needs button and redirectoin back to guest home page
-    
-    try{
-        await signOut(auth)
-        //optional redirection window.location.href = "homepage"
-        console.log("User logged out")
-
-    }catch(error){
-      console.error("Logout error: " + error.message);
-    }
-  }
+ 
 
   return (
     <>
@@ -128,6 +118,18 @@ function Login() {
       )}
     </>
 );
+}
+
+export async function logOut(){ // unused logout functionality, needs button and redirectoin back to guest home page
+    
+  try{
+      await signOut(auth)
+      //optional redirection window.location.href = "homepage"
+      console.log("User logged out")
+
+  }catch(error){
+    console.error("Logout error: " + error.message);
+  }
 }
 
 // Styles
