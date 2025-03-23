@@ -5,6 +5,7 @@ import App from './App';
 import { initializeApp } from "firebase/app";
 import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp } from "firebase/firestore";
 import { getAuth } from 'firebase/auth';
+import { useNavigate } from 'react-router-dom';
 
 const firebaseConfig = { // Firebase config
   apiKey: "AIzaSyB0DQoeUlm0vnSMjk-OSwqIRjnX4zuuU0g",
@@ -21,7 +22,7 @@ const db = getFirestore(app);
 const auth = getAuth(app);
 
 // Exporting necessary Firebase functionalities
-export { db, getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp, auth };
+export { db, getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp, auth, useNavigate};
 
 // Use createRoot to render the app
 const root = ReactDOM.createRoot(document.getElementById('root')); // Create the root using createRoot
