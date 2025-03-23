@@ -9,7 +9,7 @@ const LoginPage = React.lazy(() => import('./pages/login/login.js'));
 const RegisterPage = React.lazy(() => import('./pages/register/register.js'));
 const BookingPage = React.lazy(() => import('./pages/booking/booking.js'));
 const ResourcesPage = React.lazy(() => import('./pages/resources/resources.js'));
-const Admin = React.lazy(() => import('./pages/admin/reservations.js'));
+const Admin_Reservations = React.lazy(() => import('./pages/admin/reservations.js'));
 const PostLoginAdmin = React.lazy(() => import('./pages/login/postloginadmin.js'));
 const PostLoginUser = React.lazy(() => import('./pages/login/postloginuser.js'));
 
@@ -43,7 +43,7 @@ function App() {
               <li><Link to="/register">Register</Link></li>
               <li><Link to="/book">Booking Page</Link></li>
               <li><Link to="/resources">Resources Page</Link></li>
-              <li><Link to="/reservations">Administration Page</Link></li>
+              <li><Link to="/reservations">Admin Reservations Page</Link></li>
             </ul>
           </nav>
         </aside>
@@ -57,7 +57,7 @@ function App() {
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/book" element={<BookingPage />} />
               <Route path="/resources" element={<ResourcesPage />} />
-              <Route path="/reservations" element={<Admin />} />
+              <Route path="/reservations" element={<Admin_Reservations />} />
               <Route path="/postloginadmin" element={<PostLoginAdmin />} />
               <Route path="/postloginuser" element={<PostLoginUser />} />
             </Routes>
