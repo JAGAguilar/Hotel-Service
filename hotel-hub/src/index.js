@@ -1,13 +1,12 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
+import ReactDOM from 'react-dom/client'; // Use createRoot for React 18
 import './index.css'; // Optional global styling
 import App from './App';
-import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc } from 'firebase/firestore';
-import { getAuth } from "firebase/auth";
+import { initializeApp } from "firebase/app";
+import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp } from "firebase/firestore";
+import { getAuth } from 'firebase/auth';
 
-// Your web app's Firebase configuration
-const firebaseConfig = {
+const firebaseConfig = { // Firebase config
   apiKey: "AIzaSyB0DQoeUlm0vnSMjk-OSwqIRjnX4zuuU0g",
   authDomain: "team4-d0e20.firebaseapp.com",
   projectId: "team4-d0e20",
@@ -22,11 +21,12 @@ const db = getFirestore(app);
 const auth = getAuth(app);
 
 // Exporting necessary Firebase functionalities
-export { db, auth, getFirestore, collection, addDoc, getDoc, getDocs, setDoc, query, where, doc };
+export { db, getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp, auth };
 
-ReactDOM.render(
+// Use createRoot to render the app
+const root = ReactDOM.createRoot(document.getElementById('root')); // Create the root using createRoot
+root.render(
   <React.StrictMode>
     <App />
-  </React.StrictMode>,
-  document.getElementById('root')
+  </React.StrictMode>
 );

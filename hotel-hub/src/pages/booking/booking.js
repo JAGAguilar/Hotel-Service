@@ -1,4 +1,4 @@
-import { db, collection, addDoc, getDocs, query, where} from "../../index.js";//index.js is our config file
+import { db, collection, addDoc, getDocs, query, where,Timestamp} from "../../index.js";//index.js is our config file
 import React, { useState } from 'react';
 //TODO: I need to implement a login pathway, a register pathway, a rewards option
 // I also need to add more methods to make "active" reservations not active
@@ -28,6 +28,9 @@ function Booking() {
     const curCheckOut = new Date(formData.checkOut)
     curCheckOut.setHours(13,0,0,0)//hardcoding the checkout hour at 1 pm
 
+
+    console.log("curCheckIn:", curCheckIn.toISOString());
+    console.log("curCheckOut:", curCheckOut.toISOString());
     //Check if the roomtype filtered has an available room and at the times chosen
     try {
       //Find filtered roomType rooms
@@ -53,11 +56,14 @@ function Booking() {
         const availabilityQuery = query(
           collection(db, "availability"),
           where("roomNumber", "==", parseInt(room.id)),//if room has same roomNumber (pasreInt might be redundant but it's a safety net for me)
-          where("checkIn","<=",curCheckOut),//is the checkIn time before the requested checkout
-          where("checkOut",">=",curCheckIn)//is the checkOut time after the requested checkIn 
+          where("checkIn","<=",Timestamp.fromDate(curCheckOut)),//is the checkIn time before the requested checkout
+          where("checkOut",">=",Timestamp.fromDate(curCheckIn))//is the checkOut time after the requested checkIn 
         )
         const conflictSnapshot = await getDocs(availabilityQuery) //If yes then it's stored here
 
+        conflictSnapshot.forEach(doc => {
+          console.log("Conflict:", doc.data().checkIn.toDate().toISOString(), "to", doc.data().checkOut.toDate().toISOString());
+        });
         if (conflictSnapshot.empty){//if this is not empty that means it found a conflicting reservation
           selectedRoom = room.id
           break;
