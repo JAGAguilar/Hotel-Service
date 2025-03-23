@@ -27,11 +27,26 @@ function Login() {
       const userSnap = await getDoc(userDoc)
       if (userSnap.exists()) {
         console.log("User Data: ", userSnap.data());
-        const userData = userSnap.data()
-        document.getElementById("greeting").innerHTML = "<h2> Hi, " + userData.firstname + "</h2>"
+        console.log("User Snapshot:", userSnap);
+        console.log("User Data:", userSnap.data());
+
+        const adminStatus = userSnap._document.data.value.mapValue.fields.admin.booleanValue;
+        console.log("Admin Status:", adminStatus);
+
+        // const userData = JSON.parse(JSON.stringify(userSnap.data()));
+        // document.getElementById("greeting").innerHTML = "<h2> Hi, " + userData.name + "</h2>"
+        // console.log(userData.name)
+        
+        // console.log("Admin Email: ", userData.email)
+
+        // //const userData = { ...userSnap.data() };
+        
+
+        
+        
 
         // Redirect based on user role
-      if (userData.admin) {
+      if (adminStatus) {
         // Redirect admin
         window.location.href = "/postloginadmin";
       } else {
