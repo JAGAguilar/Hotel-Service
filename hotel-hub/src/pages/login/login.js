@@ -33,13 +33,6 @@ function Login() {
         const adminStatus = userSnap._document.data.value.mapValue.fields.admin.booleanValue;
         console.log("Admin Status:", adminStatus);
 
-        // const userData = JSON.parse(JSON.stringify(userSnap.data()));
-        // document.getElementById("greeting").innerHTML = "<h2> Hi, " + userData.name + "</h2>"
-        // console.log(userData.name)
-        
-        // console.log("Admin Email: ", userData.email)
-
-        // //const userData = { ...userSnap.data() };
         
 
         
