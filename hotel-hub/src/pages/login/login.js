@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import{ db, auth, getDoc, doc } from '../../index.js';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { useNavigate } from 'react-router-dom';  // Import useNavigate for routing
 
 
 function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const navigate = useNavigate();  // Initialize useNavigate hook
 
 
   const handleSubmit = async (e) => {
@@ -18,25 +20,27 @@ function Login() {
     console.log("User logged in: ", userCred.user.uid)
     setIsLoggedIn(true);
     //reseting form values
-    setEmail("") //
-    setPassword("")
+    setEmail('') //
+    setPassword('')
 
     //getting user data for admin status
     try {
       const userDoc = doc(db,"users", userCred.user.uid)
       const userSnap = await getDoc(userDoc)
       if (userSnap.exists()) {
+        const userData = userSnap.data();
         console.log("User Data: ", userSnap.data());
-        const userData = userSnap.data()
         document.getElementById("greeting").innerHTML = "<h2> Hi, " + userData.firstname + "</h2>"
 
         // Redirect based on user role
       if (userData.admin) {
         // Redirect admin
-        window.location.href = "/postloginadmin";
+        //window.location.href = "/postloginadmin";
+        navigate('/postloginadmin');
       } else {
         // Redirect regular user
-        window.location.href = "/postloginuser";
+        //window.location.href = "/postloginuser";
+        navigate('/postloginuser');
       }
 
         //return userSnap.data();  Not currently functional
