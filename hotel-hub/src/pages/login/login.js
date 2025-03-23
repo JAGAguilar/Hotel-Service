@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import{ db, auth, getDoc, doc,collection, addDoc, getDocs, query, where } from '../../index.js';
+import{ db, auth, getDoc, doc } from '../../index.js';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
-
-
 
 
 function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
 
   const handleSubmit = async (e) => {
@@ -17,6 +16,7 @@ function Login() {
     const userCred = await loginUser(email, password) // return userCredentials
     
     console.log("User logged in: ", userCred.user.uid)
+    setIsLoggedIn(true);
     //reseting form values
     setEmail("") //
     setPassword("")
@@ -29,6 +29,16 @@ function Login() {
         console.log("User Data: ", userSnap.data());
         const userData = userSnap.data()
         document.getElementById("greeting").innerHTML = "<h2> Hi, " + userData.firstname + "</h2>"
+
+        // Redirect based on user role
+      if (userData.admin) {
+        // Redirect admin
+        window.location.href = "/postloginadmin";
+      } else {
+        // Redirect regular user
+        window.location.href = "/postloginuser";
+      }
+
         //return userSnap.data();  Not currently functional
       //   console.error(`Admin Status: ${String(userData.admin)}`);
       //   if (userData.admin !== undefined) {
@@ -45,8 +55,6 @@ function Login() {
     }catch(error) {
       
     }
-    
-    
   };
 
   async function loginUser(email, password){ // function to log in user with email and password
@@ -77,46 +85,41 @@ function Login() {
   }
 
   return (
-    <div style={styles.container}>
-      <div style={styles.formContainer}>
-        {/* Large "Login" title */}
-        <h1 style={styles.title}>Login</h1>
-
-        <form onSubmit={handleSubmit} style={styles.form}>
-          {/* Username Input */}
-          <label style={styles.label}>Email</label>
-          <input 
-            type="email" 
-            value={email} 
-            onChange={(e) => setEmail(e.target.value)} 
-            placeholder="Value" 
-            required 
-            style={styles.input}
-          />
-
-          {/* Password Input */}
-          <label style={styles.label}>Password</label>
-          <input 
-            type="password" 
-            value={password} 
-            onChange={(e) => setPassword(e.target.value)} 
-            placeholder="Value" 
-            required 
-            style={styles.input}
-          />
-
-          {/* Sign In Button */}
-          <button type="submit" style={styles.button}>Sign In</button>
-
-          {/* Links for Forgot Password and Register */}
-          <div style={styles.links}>
-            <span style={styles.link} role="button" onClick={(e) => e.preventDefault()}>Forgot password?</span>
-            <span style={styles.link} role="button" onClick={(e) => e.preventDefault()}>Register?</span>
+    <>
+      {!isLoggedIn && ( // Hide login form when logged in
+        <div style={styles.container}>
+          <div style={styles.formContainer}>
+            <h1 style={styles.title}>Login</h1>
+            <form onSubmit={handleSubmit} style={styles.form}>
+              <label style={styles.label}>Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Value"
+                required
+                style={styles.input}
+              />
+              <label style={styles.label}>Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Value"
+                required
+                style={styles.input}
+              />
+              <button type="submit" style={styles.button}>Sign In</button>
+              <div style={styles.links}>
+                <span style={styles.link} role="button">Forgot password?</span>
+                <span style={styles.link} role="button">Register?</span>
+              </div>
+            </form>
           </div>
-        </form>
-      </div>
-    </div>
-  );
+        </div>
+      )}
+    </>
+);
 }
 
 // Styles

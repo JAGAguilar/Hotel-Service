@@ -10,8 +10,8 @@ const RegisterPage = React.lazy(() => import('./pages/register/register.js'));
 const BookingPage = React.lazy(() => import('./pages/booking/booking.js'));
 const ResourcesPage = React.lazy(() => import('./pages/resources/resources.js'));
 const Admin = React.lazy(() => import('./pages/admin/admin.js'));
-const PostLoginUser = React.lazy(() => import('./pages/login/postloginuser.js'));
 const PostLoginAdmin = React.lazy(() => import('./pages/login/postloginadmin.js'));
+const PostLoginUser = React.lazy(() => import('./pages/login/postloginuser.js'));
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -48,7 +48,7 @@ function App() {
           </nav>
         </aside>
 
-        {/* Main Content - ONLY SHOW ROUTES */}
+        {/* Main Routes */}
         <div className="main-content">
           <Suspense fallback={<div>Loading...</div>}>
             <Routes>
@@ -58,9 +58,8 @@ function App() {
               <Route path="/book" element={<BookingPage />} />
               <Route path="/resources" element={<ResourcesPage />} />
               <Route path="/admin" element={<Admin />} />
-              <Route path="/user" element={<PostLoginUser />} />
-              <Route path="/admin-dashboard" element={<PostLoginAdmin />} />
-
+              <Route path="/postloginadmin" element={<PostLoginAdmin />} />
+              <Route path="/postloginuser" element={<PostLoginUser />} />
             </Routes>
           </Suspense>
         </div>
