@@ -40,6 +40,7 @@ function PostLoginUser() {
   }, []);
 
   // Function to fetch availability data
+  //03-24-25 Comment
   const fetchAvailability = async (email) => {
     try {
       const availabilityRef = collection(db, "availability");
