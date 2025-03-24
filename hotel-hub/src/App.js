@@ -12,9 +12,9 @@ const LoginPage = React.lazy(() => import('./pages/login/login.js'));
 const RegisterPage = React.lazy(() => import('./pages/register/register.js'));
 const BookingPage = React.lazy(() => import('./pages/booking/booking.js'));
 const ResourcesPage = React.lazy(() => import('./pages/resources/resources.js'));
-const Admin = React.lazy(() => import('./pages/admin/admin.js'));
-const PostLoginAdmin = React.lazy(() => import('./pages/login/postloginadmin'));
-const PostLoginUser = React.lazy(() => import('./pages/login/postloginuser'));
+const Admin_Reservations = React.lazy(() => import('./pages/admin/reservations.js'));
+const PostLoginAdmin = React.lazy(() => import('./pages/login/postloginadmin.js'));
+const PostLoginUser = React.lazy(() => import('./pages/login/postloginuser.js'));
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -38,7 +38,7 @@ function App() {
             ☰
           </button>
 
-          {/* Navigation Links */}
+          {/* Navigation Links - TODO: re work to be based on admin status */}
           <nav className={`nav-links ${isMenuOpen ? "show" : ""}`}>
             <ul>
               <li><Link to="/">Home</Link></li>
@@ -46,9 +46,7 @@ function App() {
               <li><Link to="/register">Register</Link></li>
               <li><Link to="/book">Booking Page</Link></li>
               <li><Link to="/resources">Resources Page</Link></li>
-              <li><Link to="/admin">Administration Page</Link></li>
-              <li><Link to="/postloginuser">Go to Post Login User Page</Link></li>
-
+              <li><Link to="/reservations">Admin Home Page</Link></li> {/* */}
             </ul>
           </nav>
         </aside>
@@ -62,7 +60,7 @@ function App() {
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/book" element={<BookingPage />} />
               <Route path="/resources" element={<ResourcesPage />} />
-              <Route path="/admin" element={<Admin />} />
+              <Route path="/reservations" element={<Admin_Reservations />} />
               <Route path="/postloginadmin" element={<PostLoginAdmin />} />
               <Route path="/postloginuser" element={<PostLoginUser />} />
             </Routes>
