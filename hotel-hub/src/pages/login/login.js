@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import{ db, auth, collection, query, where, getDocs } from '../../index.js';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { useNavigate } from '../../index.js';
-import { useNavigate } from 'react-router-dom';  // Import useNavigate for routing
+//import { useNavigate } from 'react-router-dom';  // Import useNavigate for routing
 
 
 function Login() {
