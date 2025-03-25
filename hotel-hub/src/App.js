@@ -1,7 +1,10 @@
-import React, { useState, Suspense } from "react";
+import React, { useState} from "react";
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import "./App.css"; // Ensure you have styles
+import { Suspense } from 'react';
+
+
 
 // Lazy loading pages
 const HomePage = React.lazy(() => import('./pages/home/home.js'));

@@ -28,6 +28,7 @@ function Register() {
         name: formData.name,
         email: formData.email,
         password: formData.password, // Remember: this should be securely hashed in a real app
+        admin: false,
       });
 
       // Show success message after adding the document

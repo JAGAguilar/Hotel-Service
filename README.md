@@ -4,6 +4,11 @@
 
 Hotel Hub is a web application designed for hotel management and room bookings. Built with React, it allows guests to book rooms using only their email, without requiring an account; Account users to earn and use reward points; Administrators can manage room availability, pricing, and service requests through a dedicated dashboard.
 
+### Demo Users
+**Admin:** 
+Email: "admin@gmail.com"
+Password: "admin11"
+
 ## Features
 
 **Navigation Bar:** Present on all pages to allow for ease of use

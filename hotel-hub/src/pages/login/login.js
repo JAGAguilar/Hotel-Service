@@ -1,67 +1,55 @@
 import React, { useState } from 'react';
-import{ db, auth, getDoc, doc } from '../../index.js';
+import{ db, auth, collection, query, where, getDocs } from '../../index.js';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { useNavigate } from '../../index.js';
+//import { useNavigate } from 'react-router-dom';  // Import useNavigate for routing
 
+//03-24-25 comment Trying to push
 
 function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const navigate = useNavigate()
+  const [greeting, setGreeting] = useState('');
+
 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     console.log(email);
     console.log(password);
-    const userCred = await loginUser(email, password) // return userCredentials
-    
-    console.log("User logged in: ", userCred.user.uid)
-    setIsLoggedIn(true);
-    //reseting form values
-    setEmail("") //
-    setPassword("")
-
-    //getting user data for admin status
     try {
-      const userDoc = doc(db,"users", userCred.user.uid)
-      const userSnap = await getDoc(userDoc)
-      if (userSnap.exists()) {
-        console.log("User Data: ", userSnap.data());
-        console.log("User Snapshot:", userSnap);
-        console.log("User Data:", userSnap.data());
-
-        const adminStatus = userSnap._document.data.value.mapValue.fields.admin.booleanValue;
-        console.log("Admin Status:", adminStatus);
-
-        
-
-        
-        
+      const userCred = await loginUser(email, password); // Authenticate user
+      console.log("User logged in: ", userCred.user.uid);
+      setIsLoggedIn(true);
+  
+      setEmail(""); // Reset form values
+      setPassword("");
+  
+      // Query Firestore to find the document where uid == userCred.user.uid
+      const usersRef = collection(db, "users"); 
+      const q = query(usersRef, where("uid", "==", userCred.user.uid)); 
+      const querySnapshot = await getDocs(q);
+  
+      if (!querySnapshot.empty) {
+        const userDoc = querySnapshot.docs[0]; // Get the first document
+        const userData = userDoc.data();
+  
+        console.log("User Data: ", userData);
+        setGreeting(`Hi, ${userData.firstname}`);
 
         // Redirect based on user role
-      if (adminStatus) {
-        // Redirect admin
-        window.location.href = "/postloginadmin";
+        if (userData.admin) {
+          navigate('/postloginadmin');
+        } else {
+          navigate('/postloginuser');
+        }
       } else {
-        // Redirect regular user
-        window.location.href = "/postloginuser";
+        console.log("No user document found for UID:", userCred.user.uid);
       }
-
-        //return userSnap.data();  Not currently functional
-      //   console.error(`Admin Status: ${String(userData.admin)}`);
-      //   if (userData.admin !== undefined) {
-      //     console.error(`Admin Status: ${String(userData.admin)}`);
-      //     console.error("Admin Status Test: ", true); // Does this show up?
-
-      //   } else {
-      //     console.log("Admin Status field missing in Firestore document.");
-      //   }
-      // } else {
-      //   console.log("No user document found for:", userCred.user.uid);
-      // 
-      }
-    }catch(error) {
-      
+    } catch (error) {
+      console.error("Error during login:", error.message);
     }
   };
 
@@ -107,6 +95,7 @@ function Login() {
                 required
                 style={styles.input}
               />
+              <div id="greeting">{greeting && <h2>{greeting}</h2>}</div>
               <button type="submit" style={styles.button}>Sign In</button>
               <div style={styles.links}>
                 <span style={styles.link} role="button">Forgot password?</span>
