@@ -1,12 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { format } from 'date-fns';
 import { db, collection,  onSnapshot } from "../../index.js";//index.js is our config file
 
 
 function Admin() {
 
-  // Format checkIn and checkOut as readable dates
-  // Function to convert Firebase Timestamp to Date
+    /* Make room for search criteria */
+  const [ searchTerm, setSearchTerm] = useState([]); // storing the search input
+  const [reservations, setReservations] = useState(''); // storing and setting the reservation list based on criteria
+
+  /*Function to convert Firebase Timestamp to Date used to format chekin and chek out*/
   const formatDate = (timestamp) => {
     if (!timestamp) {
       return "Invalid date"; // Fallback if no timestamp

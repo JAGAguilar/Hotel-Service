@@ -73,7 +73,7 @@ function Booking() {
         alert("No available rooms for the selected type in this for the chosen time.")
         return
       }
-      //Save the reservation
+      //Save the reservation - Needs to be augmented where RoomNumber is an array of room objects 
       await addDoc(collection(db, "availability"),{
         active: true,
         checkIn:curCheckIn,
