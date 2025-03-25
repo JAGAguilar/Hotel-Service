@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { format } from 'date-fns';
-import { db, collection, addDoc, onSnapshot, getDocs, query, where, Timestamp } from "../../index.js";//index.js is our config file
+import { db, collection,  onSnapshot } from "../../index.js";//index.js is our config file
 
 
 function Admin() {
@@ -49,7 +49,7 @@ function Admin() {
           <table className="table table-bordered table-striped text-center">
             <thead className="table-header">
               <tr>
-                <th>Room Number</th>
+                <th>Room Number(s)</th>
                 <th>Active</th>
                 <th>Email</th>
                 <th>Checkin</th>
