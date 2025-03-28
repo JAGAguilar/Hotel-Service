@@ -9,6 +9,10 @@ Hotel Hub is a web application designed for hotel management and room bookings. 
 Email: "admin@gmail.com"
 Password: "admin11"
 
+**Users**
+Email: "testing24@gmail.com"
+Password: "hello45"
+
 ## Features
 
 **Navigation Bar:** Present on all pages to allow for ease of use
