@@ -70,7 +70,7 @@ function Admin() {
             <tbody>
               {reservations.map((res) => (
                 <tr key={res.id}>
-                  <td>{res.roomNumber}</td>
+                  <td>{Array.isArray(res.roomNumber) ? res.roomNumber.join(", ") : res.roomNumber}</td>
                   <td>{res.active ? "Yes" : "No"}</td>
                   <td>{res.userName}</td>
                   <td>{res.email}</td>
