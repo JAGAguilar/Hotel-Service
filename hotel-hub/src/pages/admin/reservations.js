@@ -4,6 +4,9 @@ import { db, collection, query, where, onSnapshot, getDocs } from "../../index.j
 
 function Admin() {
   const [reservations, setReservations] = useState([]); // Store the current state reservations 
+  const [selectedReservation, setSelectedReservation] = useState(null); //storing the selected reservations
+  const [modalOpen, setModalOpen] = useState(false);//using a modal as a popup to display for the selected reservation
+
 
   // Function to format timestamps
   const formatDate = (timestamp) => {
@@ -44,7 +47,7 @@ function Admin() {
 
         newReservations.push({
           id: doc.id,
-          roomNumber: data.roomNumber,
+          roomNumbers: data.roomNumbers,
           active: data.active,
           email: data.email,
           checkIn: formatDate(data.checkIn),
@@ -53,7 +56,7 @@ function Admin() {
         });
       }
       // Sort reservations by check-in date (most recent/upcoming first)
-      newReservations.sort((a, b) => 
+      newReservations.sort((a, b) =>
         new Date(a.checkIn) - new Date(b.checkIn)
       );
       setReservations(newReservations); // Update the reservationss
@@ -64,9 +67,16 @@ function Admin() {
 
   const handleRowClick = (reservation) => {
     console.log("Clicked reservation:", reservation);
-    alert(`Reservation Details: \nName: ${reservation.userName}\nRoom: ${reservation.roomNumber}\nCheck-in: ${reservation.checkIn}`);
+    setSelectedReservation(reservation);
+    setModalOpen(true);
+    //alert(`Reservation Details: \nName: ${reservation.userName}\nRoom: ${reservation.roomNumber}\nCheck-in: ${reservation.checkIn}`);
     // Optionally navigate or open a modal
   };
+
+  const closeModal = () => { /* when close, reset selected reservation and hide modal */
+    setModalOpen(false);
+    setSelectedReservation(null);
+  }
 
   return (
     <div className="container mt-5">
@@ -86,8 +96,8 @@ function Admin() {
             </thead>
             <tbody>
               {reservations.map((res) => (
-                <tr key={res.id} onClick={()=> handleRowClick(res) } style={{cursor: "pointer"}}>
-                  <td>{Array.isArray(res.roomNumber) ? res.roomNumber.join(", ") : res.roomNumber}</td>
+                <tr key={res.id} onClick={() => handleRowClick(res)} style={{ cursor: "pointer" }}>
+                  <td>{Array.isArray(res.roomNumbers) ? res.roomNumbers.join(", ") : res.roomNumber}</td>
                   <td>{res.active ? "Yes" : "No"}</td>
                   <td>{res.userName}</td>
                   <td>{res.email}</td>
@@ -99,6 +109,21 @@ function Admin() {
           </table>
         </div>
       </div>
+      {/* Modal Component */}
+      {modalOpen && selectedReservation && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h4>Reservation Details</h4>
+            <p><strong>Name:</strong> {selectedReservation.userName}</p>
+            <p><strong>Rooms:</strong> {Array.isArray(selectedReservation.roomNumbers) ? selectedReservation.roomNumbers.join(", ") : selectedReservation.roomNumber}</p>
+            <p><strong>Active:</strong> {selectedReservation.active ? "Yes" : "No"}</p>
+            <p><strong>Email:</strong> {selectedReservation.email}</p>
+            <p><strong>Check-in:</strong> {selectedReservation.checkIn}</p>
+            <p><strong>Check-out:</strong> {selectedReservation.checkOut}</p>
+            <button onClick={closeModal} className="close-btn">Close</button>
+          </div>
+        </div>
+      )}
       <style>
         {`
     .table {
@@ -121,11 +146,12 @@ function Admin() {
     }
 
         .table tbody tr:hover {
-          background - color: #f1f1f1;
+          background-color:rgb(111, 171, 175) !important;
+          cursor: pointer;
     }
 
         .table-striped tbody tr:nth-child(odd) {
-          background - color: #f9f9f9;
+          background-color: #f9f9f9;
     }
 
         .table-responsive {
@@ -150,6 +176,38 @@ function Admin() {
         .text-center {
           text - align: center;
     }
+       .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+          }
+            .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+          }
+
+          .close-btn {
+            margin-top: 15px;
+            padding: 8px 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+          }  
+            .close-btn:hover {
+            background: #0056b3;
+          }  
         `}
 
       </style>
