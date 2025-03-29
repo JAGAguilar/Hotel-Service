@@ -53,7 +53,9 @@ function Admin() {
         });
       }
       // Sort reservations by check-in date (most recent/upcoming first)
-      newReservations.sort((a, b) => b.checkIn - a.checkIn);
+      newReservations.sort((a, b) => 
+        new Date(a.checkIn) - new Date(b.checkIn)
+      );
       setReservations(newReservations); // Update the reservationss
     });
 
