@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
-import { db, collection, query, where, onSnapshot, getDocs } from "../../index.js";
+import { db, collection, query, where, onSnapshot, getDocs, getDoc, doc} from "../../index.js";
 
 function Admin() {
   const [reservations, setReservations] = useState([]); // Store the current state reservations 
   const [selectedReservation, setSelectedReservation] = useState(null); //storing the selected reservations
   const [modalOpen, setModalOpen] = useState(false);//using a modal as a popup to display for the selected reservation
-
+  const [reservationRoomDetails, setReservationRoomDetails] = useState(null);
 
   // Function to format timestamps
   const formatDate = (timestamp) => {
@@ -65,17 +65,48 @@ function Admin() {
     return () => unsubscribe(); // ✅ Cleanup function to prevent duplicates
   }, []);
 
-  const handleRowClick = (reservation) => {
+  const handleRowClick = async (reservation) => {
     console.log("Clicked reservation:", reservation);
     setSelectedReservation(reservation);
+    // Get the room objects by id from firestore.
+    const roomsData = await getRoomsByNumbers(reservation.roomNumbers);
+    console.log("Rooms details:", roomsData);
+    
     setModalOpen(true);
-    //alert(`Reservation Details: \nName: ${reservation.userName}\nRoom: ${reservation.roomNumber}\nCheck-in: ${reservation.checkIn}`);
-    // Optionally navigate or open a modal
+    /* grab the details of all the rooms in reservation*/
   };
+
+  const getRoomsByNumbers = async (roomNumbers) => {
+    try {
+      if (!Array.isArray(roomNumbers) || roomNumbers.length === 0) {
+        console.error("Invalid room numbers:", roomNumbers);
+        return [];
+      }
+  
+      // Fetch all rooms in parallel
+      const roomPromises = roomNumbers.map(async (roomNum) => {
+        const roomRef = doc(db, "rooms", roomNum.toString());
+        const roomSnap = await getDoc(roomRef);
+        return roomSnap.exists() ? { id: roomNum, ...roomSnap.data() } : null;
+      });
+  
+      const rooms = await Promise.all(roomPromises);
+      return rooms.filter(room => room !== null); // Remove null values if any room is not found
+  
+    } catch (error) {
+      console.error("Error fetching rooms:", error);
+      return [];
+    }
+  };
+  
+  
 
   const closeModal = () => { /* when close, reset selected reservation and hide modal */
     setModalOpen(false);
     setSelectedReservation(null);
+  }
+  const editReservation = (reservation)=>{
+    /* now i need to grab the roomtypes of  */
   }
 
   return (
@@ -121,6 +152,7 @@ function Admin() {
             <p><strong>Check-in:</strong> {selectedReservation.checkIn}</p>
             <p><strong>Check-out:</strong> {selectedReservation.checkOut}</p>
             <button onClick={closeModal} className="close-btn">Close</button>
+            <button>Edit</button>
           </div>
         </div>
       )}
