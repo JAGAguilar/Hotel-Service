@@ -1,7 +1,20 @@
-import React from 'react';
+import React, {useState} from 'react';
 import "./home.css"; // Ensure this CSS file exists for styling
 
 function Home() {
+
+  // State for email and confirmation number input
+  const [email, setEmail] = useState('');
+  const [confirmationNumber, setConfirmationNumber] = useState('');
+
+  // Function to handle form submission (no backend logic for now)
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    console.log("Email:", email);
+    console.log("Confirmation Number:", confirmationNumber);
+  };
+
+
   return (
     <div className="home-container">
       <h1 className="title">Hotel Hub</h1>
@@ -23,6 +36,28 @@ function Home() {
         <img src="https://i.pinimg.com/736x/ff/64/9c/ff649c756429efc9df1e8779555a68ed.jpg" alt="Hotel Interior 4" />
         <img src="https://i.pinimg.com/474x/f8/de/bd/f8debd2da92d10511134c0211b3a0cf7.jpg" alt="Hotel Interior 5" />
       </div>
+      
+
+      {/* Reservation Lookup Form */}
+      <h2>Check Your Reservation</h2>
+      <form className="reservation-form" onSubmit={handleSubmit}>
+        <input 
+          type="email" 
+          placeholder="Enter your email" 
+          value={email} 
+          onChange={(e) => setEmail(e.target.value)} 
+          required 
+        />
+        <input 
+          type="text" 
+          placeholder="Enter confirmation number" 
+          value={confirmationNumber} 
+          onChange={(e) => setConfirmationNumber(e.target.value)} 
+          required 
+        />
+        <button type="submit">Check Reservation</button>
+      </form>
+
     </div>
   );
 }
