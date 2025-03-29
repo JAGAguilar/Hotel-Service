@@ -62,6 +62,12 @@ function Admin() {
     return () => unsubscribe(); // ✅ Cleanup function to prevent duplicates
   }, []);
 
+  const handleRowClick = (reservation) => {
+    console.log("Clicked reservation:", reservation);
+    alert(`Reservation Details: \nName: ${reservation.userName}\nRoom: ${reservation.roomNumber}\nCheck-in: ${reservation.checkIn}`);
+    // Optionally navigate or open a modal
+  };
+
   return (
     <div className="container mt-5">
       <div className="card p-4 shadow-sm">
@@ -69,7 +75,7 @@ function Admin() {
         <div className="table-responsive">
           <table className="table table-bordered table-striped text-center">
             <thead className="table-header">
-              <tr>
+              <tr >
                 <th>Room Number(s)</th>
                 <th>Active</th>
                 <th>Name</th>
@@ -80,7 +86,7 @@ function Admin() {
             </thead>
             <tbody>
               {reservations.map((res) => (
-                <tr key={res.id}>
+                <tr key={res.id} onClick={()=> handleRowClick(res) } style={{cursor: "pointer"}}>
                   <td>{Array.isArray(res.roomNumber) ? res.roomNumber.join(", ") : res.roomNumber}</td>
                   <td>{res.active ? "Yes" : "No"}</td>
                   <td>{res.userName}</td>
