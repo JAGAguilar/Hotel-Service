@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { db, collection, query, where, onSnapshot, getDocs } from "../../index.js";
-console.log(format);
+
 function Admin() {
-  const [reservations, setReservations] = useState([]); // ✅ Store reservations in state
+  const [reservations, setReservations] = useState([]); // Store the current state reservations 
 
   // Function to format timestamps
   const formatDate = (timestamp) => {
@@ -15,23 +15,31 @@ function Admin() {
   useEffect(() => {
     const ReservationsCollection = collection(db, "availability");
 
-    // ✅ Use onSnapshot and store the unsubscribe function
+    // Use onSnapshot and store the unsubscribe function
     const unsubscribe = onSnapshot(ReservationsCollection, async (snapshot) => {
       const newReservations = [];
 
       for (const doc of snapshot.docs) {
         const data = doc.data();
 
-        // ✅ Fetch user details
-        const usersRef = collection(db, "users");
-        const q = query(usersRef, where("email", "==", data.email));
-        const querySnapshot = await getDocs(q);
+        let userName = "Unknown"; /* Setting user name variable*/
 
-        let userName = "Unknown";
-        if (!querySnapshot.empty) {
-          const userDoc = querySnapshot.docs[0];
-          userName = userDoc.data().name;
+        if (data.name) { // if the name is present in the reservatoins data
+          userName = data.name;
+        } else { // else 
+          // Get the user by email from firestore. To be replaced once names are included in fields of availability
+          const usersRef = collection(db, "users");
+          const q = query(usersRef, where("email", "==", data.email));
+          const querySnapshot = await getDocs(q);
+
+
+          if (!querySnapshot.empty) {
+            const userDoc = querySnapshot.docs[0];
+            userName = userDoc.data().name;
+          }
+
         }
+
         console.log("Active:", data.active)
 
         newReservations.push({
@@ -44,8 +52,9 @@ function Admin() {
           userName: userName
         });
       }
-
-      setReservations(newReservations); // ✅ Update state
+      // Sort reservations by check-in date (most recent/upcoming first)
+      newReservations.sort((a, b) => b.checkIn - a.checkIn);
+      setReservations(newReservations); // Update the reservationss
     });
 
     return () => unsubscribe(); // ✅ Cleanup function to prevent duplicates
