@@ -4,11 +4,14 @@ import React, { useState } from 'react';
 // I also need to add more methods to make "active" reservations not active
 function Booking() {
   const [formData, setFormData] = useState({
+    email: '',
     name: '',
     roomType: 'Standard',
     checkIn: '',
     checkOut: ''
   });
+  
+  const [selectedRooms, setSelectedRooms] = useState([])
 
   //Sets form back to before once changed
   const handleChange = (e) => {
@@ -17,7 +20,7 @@ function Booking() {
   };
 
   //Long Submit that does a lot of searching, I plan to break this up into functions to call
-  const handleSubmit = async (e) => {
+  const handleAddRoom = async (e) => {
 
     e.preventDefault();
 
@@ -28,9 +31,6 @@ function Booking() {
     const curCheckOut = new Date(formData.checkOut)
     curCheckOut.setHours(13,0,0,0)//hardcoding the checkout hour at 1 pm
 
-
-    console.log("curCheckIn:", curCheckIn.toISOString());
-    console.log("curCheckOut:", curCheckOut.toISOString());
     //Check if the roomtype filtered has an available room and at the times chosen
     try {
       //Find filtered roomType rooms
@@ -60,10 +60,6 @@ function Booking() {
           where("checkOut",">=",Timestamp.fromDate(curCheckIn))//is the checkOut time after the requested checkIn 
         )
         const conflictSnapshot = await getDocs(availabilityQuery) //If yes then it's stored here
-
-        conflictSnapshot.forEach(doc => {
-          console.log("Conflict:", doc.data().checkIn.toDate().toISOString(), "to", doc.data().checkOut.toDate().toISOString());
-        });
         if (conflictSnapshot.empty){//if this is not empty that means it found a conflicting reservation
           selectedRoom = room.id
           break;
@@ -73,26 +69,53 @@ function Booking() {
         alert("No available rooms for the selected type in this for the chosen time.")
         return
       }
-      //Save the reservation
-      await addDoc(collection(db, "availability"),{
-        active: true,
-        checkIn:curCheckIn,
-        checkOut: curCheckOut,
-        email: formData.email,
-        roomNumber: Number(selectedRoom) //Parse the String to an Int for comparison
-      })
-
-      alert("Your booking has been submitted!")
+      //Updated to save number rather than room string
+      setSelectedRooms(prevRooms => [...prevRooms, Number(selectedRoom)])
+      alert(`Room ${selectedRoom} added to your selection.`)
     } catch (error) {
       console.error("Error finding rooms available: ", error)
     }
   };
 
+  const handleFinalBooking = async (e) =>{
+    if (selectedRooms.length === 0) {
+      alert("No rooms selected.");
+      return;
+    }
+
+    const curCheckIn = new Date(formData.checkIn);
+    curCheckIn.setHours(15, 0, 0, 0);
+    const curCheckOut = new Date(formData.checkOut);
+    curCheckOut.setHours(13, 0, 0, 0);
+
+    try {
+      const docRef = await addDoc(collection(db, "availability"), {
+        name: formData.name,
+        email: formData.email,
+        checkIn: curCheckIn,
+        checkOut: curCheckOut,
+        roomNumbers: selectedRooms
+      });
+
+      alert("Your booking has been submitted!");
+      sendConfirmationEmail(formData.email, docRef.id, selectedRooms);
+      setSelectedRooms([]); // Clear selection after booking
+
+    } catch (error) {
+      console.error("Error booking rooms: ", error);
+    }
+  }
+  //This does nothing yet, it fails to get emails and send them
+  //Reworking completely
+  const sendConfirmationEmail = async (email, reservationId, rooms) => {
+
+  }
+
   return (// This is the form (front end) I plan to make changes here
     // Changes will be made to the fields being inputed and I plan to add links to registration and login on this page
     <div style={{ padding: '1rem' }}>
       <h1>Booking Page</h1>
-      <form onSubmit={handleSubmit}>
+      <form>
         <div>
           <label>Email:</label>
           <input 
@@ -101,6 +124,16 @@ function Booking() {
             value={formData.email}
             onChange={handleChange}
             required 
+          />
+        </div>
+        <div>
+          <label>Name:</label>
+          <input
+            type="text"
+            name="name"
+            value={formData.name}
+            onChange={handleChange}
+            required
           />
         </div>
         <div>
@@ -136,8 +169,15 @@ function Booking() {
             required 
           />
         </div>
-        <button type="submit">Book Now</button>
+        <button type="button" onClick={handleAddRoom}>Reserve Room</button> {/*This is the button to save rooms*/}
+        <button type="button" onClick={handleFinalBooking}>Book Rooms</button>{/**This button takes the list of reserved rooms and books them all under one reservation */}
       </form>
+      <h3>Selected Rooms:</h3>
+      <ul> 
+        {selectedRooms.map((room, index) => ( //This is the reserved room display showing in realtime what gets updated.
+          <li key={index}>Room {room}</li>
+        ))}
+      </ul>
     </div>
   );
 }
