@@ -15,6 +15,7 @@ const ResourcesPage = React.lazy(() => import('./pages/resources/resources.js'))
 const AdminReservations = React.lazy(() => import('./pages/admin/reservations.js'));
 const PostLoginAdmin = React.lazy(() => import('./pages/login/postloginadmin.js'));
 const PostLoginUser = React.lazy(() => import('./pages/login/postloginuser.js'));
+const NoLoginReservation = React.lazy(() => import('./pages/booking/reservationDetails.js'))//potentially edit this
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -63,6 +64,7 @@ function App() {
               <Route path="/reservations" element={<AdminReservations />} />
               <Route path="/postloginadmin" element={<PostLoginAdmin />} />
               <Route path="/postloginuser" element={<PostLoginUser />} />
+              <Route path="/NoLoginReservation/:id" element={<NoLoginReservation/>} />
             </Routes>
           </Suspense>
         </div>

@@ -1,4 +1,4 @@
-import { db, collection, addDoc, getDocs, query, where,Timestamp} from "../../index.js";//index.js is our config file
+import { db, collection, addDoc,getDoc, getDocs, query, where,Timestamp,useNavigate,doc} from "../../index.js";//index.js is our config file
 import React, { useState } from 'react';
 //TODO: I need to implement a login pathway, a register pathway, a rewards option
 // I also need to add more methods to make "active" reservations not active
@@ -9,15 +9,20 @@ function Booking() {
     roomType: 'Standard',
     checkIn: '',
     checkOut: ''
-  });
+  })
   
   const [selectedRooms, setSelectedRooms] = useState([])
+
+  
+  const [email,setEmail] = useState("")
+  const [reservationId, setReservationCode] = useState("")
+  const navigate = useNavigate()
 
   //Sets form back to before once changed
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-  };
+  }
 
   //Long Submit that does a lot of searching, I plan to break this up into functions to call
   const handleAddRoom = async (e) => {
@@ -79,7 +84,7 @@ function Booking() {
     } catch (error) {
       console.error("Error finding rooms available: ", error)
     }
-  };
+  }
 
   const handleFinalBooking = async (e) =>{
     if (selectedRooms.length === 0) {
@@ -112,9 +117,45 @@ function Booking() {
   }
   //This does nothing yet, it fails to get emails and send them
   //Reworking completely
+  //TODO
   const sendConfirmationEmail = async (email, reservationId, rooms) => {
 
   }
+
+
+
+  const fetchReservation = async(e) =>{
+    try{
+      //Find if user exists in database
+      const usersRef = collection(db, "users")
+      const q = query(usersRef, where("email", "==", email.toLowerCase()))
+      const querySnapshot = await getDocs(q)
+
+      //Force them to login if they exist
+      if(!querySnapshot.empty){
+        alert("Email is linked to an account. Please sign in to view your reservations.")
+        return;
+      }
+
+      //if the user is not registered then allow them to view
+      //Also need to add this to firebase rules
+      const reservationRef = doc(db, "availability", reservationId)
+      const reservationSnapshot = await getDoc(reservationRef)
+      const reservationData = reservationSnapshot.data()
+
+      //if the email is wrong, if the reservation doesn't exist or if the reservation is no longer active, it fails
+      if(reservationSnapshot.exists() && reservationData.email.trim() === email.trim() && reservationData.active === true){
+        navigate(`/NoLoginReservation/${reservationId}`, {state: { reservation: reservationSnapshot.data()}})
+      }else{
+        console.log(reservationSnapshot.exists())
+        console.log(reservationSnapshot.data())
+        alert("No reservation found with the provided details.")
+      }
+    }catch(e){
+      console.log(`Error looking up reservation: ${e}`)
+    }
+  }
+  
 
   return (// This is the form (front end) I plan to make changes here
     // Changes will be made to the fields being inputed and I plan to add links to registration and login on this page
@@ -177,6 +218,26 @@ function Booking() {
         <button type="button" onClick={handleAddRoom}>Reserve Room</button> {/*This is the button to save rooms*/}
         <button type="button" onClick={handleFinalBooking}>Book Rooms</button>{/**This button takes the list of reserved rooms and books them all under one reservation */}
       </form>
+      <div>
+        {/** This is the code to redirect you to another reservation
+         * I added a route to app.js under noLoginReservation 
+         * if you want to rework this just keep the routing in mind
+         */}
+        <h2>View Reservations for Users with No Account</h2>
+        <input
+          type="email"
+          placeholder="Enter Email"
+          value={email}
+          onChange={(e)=> setEmail(e.target.value)}
+        />
+        <input
+          type="text"
+          placeholder="Enter reservation code"
+          value={reservationId}
+          onChange={(e) => setReservationCode(e.target.value)}
+        />
+        <button onClick={fetchReservation}>Lookup Reservation</button>
+      </div>
       <h3>Selected Rooms:</h3>
       <ul> 
         {selectedRooms.map((room, index) => ( //This is the reserved room display showing in realtime what gets updated.
@@ -184,7 +245,8 @@ function Booking() {
         ))}
       </ul>
     </div>
-  );
+
+  )
 }
 
 export default Booking;
