@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
-import { db, collection, query, where, onSnapshot, getDocs, getDoc, doc } from "../../index.js";
+import { db, collection, deleteDoc, query, where, onSnapshot, getDocs, getDoc, doc } from "../../index.js";
 
 function Admin() {
   const navigate = useNavigate();
@@ -134,8 +134,31 @@ function Admin() {
     setEditModalOpen(true);
 
   }
-  const deleteReservation = (reservation) => {
+  const deleteReservation = async (reservation) => {
     /* Delete Entire Reservation*/
+    if (!reservation?.id) return;
+
+    const confirmDelete = window.confirm(
+      `Are you sure you want to delete the reservation for ${reservation.userName}?`
+    );
+
+    if (confirmDelete) {
+      try {
+        await deleteDoc(doc(db, "availability", reservation.id)); // Delete reservation
+        alert("Reservation deleted successfully!");
+  
+        // Remove it from state after deletion
+        setReservations((prevReservations) =>
+          prevReservations.filter((res) => res.id !== reservation.id)
+        );
+  
+        setEditModalOpen(false); // Close the edit modal if open
+        setViewModalOpen(false);
+      } catch (error) {
+        console.error("Error deleting reservation:", error);
+        alert("Failed to delete reservation.");
+      }
+    }
   }
 
   const deleteRoom = () => {
@@ -226,7 +249,7 @@ function Admin() {
             <p><strong>Check-in:</strong> {selectedReservation.checkIn}</p>
             <p><strong>Check-out:</strong> {selectedReservation.checkOut}</p>
             <button onClick={closeEditModal} className="close-btn">Back</button>
-            <button onClick={() => deleteReservation(selectedReservation)} className="delete-btn">Delete</button>
+            <button onClick={() => deleteReservation(selectedReservation)} className="delete-btn">Delete Reservation</button>
 
           </div>
         </div>
