@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
-import { db, collection, query, where, onSnapshot, getDocs, getDoc, doc} from "../../index.js";
+import { useNavigate } from 'react-router-dom';
+import { db, collection, query, where, onSnapshot, getDocs, getDoc, doc } from "../../index.js";
 
 function Admin() {
+  const navigate = useNavigate();
   const [reservations, setReservations] = useState([]); // Store the current state reservations 
   const [selectedReservation, setSelectedReservation] = useState(null); //storing the selected reservations
   const [modalOpen, setModalOpen] = useState(false);//using a modal as a popup to display for the selected reservation
@@ -71,7 +73,7 @@ function Admin() {
     // Get the room objects by id from firestore.
     const roomsData = await getRoomsByNumbers(reservation.roomNumbers);
     console.log("Rooms details:", roomsData);
-    
+
     setModalOpen(true);
     /* grab the details of all the rooms in reservation*/
   };
@@ -82,36 +84,38 @@ function Admin() {
         console.error("Invalid room numbers:", roomNumbers);
         return [];
       }
-  
+
       // Fetch all rooms in parallel
       const roomPromises = roomNumbers.map(async (roomNum) => {
         const roomRef = doc(db, "rooms", roomNum.toString());
         const roomSnap = await getDoc(roomRef);
         return roomSnap.exists() ? { id: roomNum, ...roomSnap.data() } : null;
       });
-  
+
       const rooms = await Promise.all(roomPromises);
       return rooms.filter(room => room !== null); // Remove null values if any room is not found
-  
+
     } catch (error) {
       console.error("Error fetching rooms:", error);
       return [];
     }
   };
-  
-  
+
+
 
   const closeModal = () => { /* when close, reset selected reservation and hide modal */
     setModalOpen(false);
     setSelectedReservation(null);
   }
-  const editReservation = (reservation)=>{
+  const editReservation = (reservation) => {
     /* now i need to grab the roomtypes of  */
   }
 
   return (
     <div className="container mt-5">
       <div className="card p-4 shadow-sm">
+        {/** Back Button*/}
+        <button className='btn btn-secondary fixed-top-left' onClick={() => navigate('/postloginadmin')}>  ⬅Back </button>
         <h3 className="text-center mb-3">All Reservations</h3>
         <div className="table-responsive">
           <table className="table table-bordered table-striped text-center">
@@ -158,6 +162,17 @@ function Admin() {
       )}
       <style>
         {`
+
+    .fixed-top-left {
+      position: fixed;
+      top: 20px;
+      left: 120px;
+      z-index: 1000;
+      background-color:rgb(255, 51, 0);
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+  }
     .table {
           width: 100%;
         border-collapse: collapse;
