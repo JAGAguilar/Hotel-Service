@@ -54,13 +54,17 @@ function Booking() {
       for (const room of rooms){
         //alert("Testing Room: "+ room.id) //This is for testing purposes only
         const availabilityQuery = query(
-          collection(db, "availability"),
-          where("roomNumber", "==", parseInt(room.id)),//if room has same roomNumber (pasreInt might be redundant but it's a safety net for me)
+          collection(db, "availability"),//changes to this require updates to firebase, follow error link
+          where("roomNumbers", "array-contains", parseInt(room.id)),//if room has same roomNumber (pasreInt might be redundant but it's a safety net for me)
           where("checkIn","<=",Timestamp.fromDate(curCheckOut)),//is the checkIn time before the requested checkout
           where("checkOut",">=",Timestamp.fromDate(curCheckIn))//is the checkOut time after the requested checkIn 
         )
         const conflictSnapshot = await getDocs(availabilityQuery) //If yes then it's stored here
-        if (conflictSnapshot.empty){//if this is not empty that means it found a conflicting reservation
+        
+        //now to find Active Reservations in these conflicts
+        const hasActiveReservation = conflictSnapshot.docs.some(doc => doc.data().active !== false)
+        
+        if (!hasActiveReservation){//if the reservation is not active, save the room
           selectedRoom = room.id
           break;
         }
@@ -92,6 +96,7 @@ function Booking() {
       const docRef = await addDoc(collection(db, "availability"), {
         name: formData.name,
         email: formData.email,
+        active: true,
         checkIn: curCheckIn,
         checkOut: curCheckOut,
         roomNumbers: selectedRooms
