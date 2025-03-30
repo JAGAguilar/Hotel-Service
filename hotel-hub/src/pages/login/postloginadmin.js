@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { db, collection, query, where, getDocs, auth } from '../../index.js';
 // Import specific icons from the react-icons library to display visual icons on the UI
-import { FaSignInAlt, FaSignOutAlt, FaStar, FaConciergeBell, FaKey, FaEdit, FaEllipsisH, FaBell, FaCog, FaMoneyBill } from 'react-icons/fa';
+import { FaSignInAlt, FaSignOutAlt, FaConciergeBell, FaEdit, FaEllipsisH, FaBell, FaCog, FaMoneyBill } from 'react-icons/fa';
 import {logOut} from './login'; //importing logout function 
 import { useNavigate } from 'react-router-dom';
 
@@ -13,7 +13,7 @@ function PostLoginUser() {
   // State to hold user's availability information from Firestore
   const [availability, setAvailability] = useState([]);
 
-  // State to store current logged-in user's email
+  // State to store current logged-in admin's email
   const [userEmail, setUserEmail] = useState('');
 
   // State to display dummy information upon clicking icons
@@ -73,7 +73,6 @@ function PostLoginUser() {
     navigate('/login'); // Redirect to login page
   };
 
-  // Return the JSX layout of the component
   return (
     // Main container div
     <div style={styles.page}>
@@ -154,7 +153,6 @@ function PostLoginUser() {
   );
 }
 
-// Inline CSS styles used throughout the component for layout and design
 const styles = {
   page: {
     display: 'flex',
