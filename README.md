@@ -13,6 +13,17 @@ Password: "admin11"
 Email: "testing24@gmail.com"
 Password: "hello45"
 
+**Reservations**
+Email:jahirmuniz22@yahoo.com
+Reservation code: 6OGbjEeMcCSkb8Se8Hig
+This reservation should fail because the user has an account
+
+Email: tony.aguilar4820@gmail.com
+Reservation code: KrX8WhxpFcLT7wC4NARR
+Email: tony.aguilar4820@gmail.com
+Reservation: T6b6qkxsv98kMH73W3RW
+These should pass as the reservations are active and the user has no account
+
 ## Features
 
 **Navigation Bar:** Present on all pages to allow for ease of use
