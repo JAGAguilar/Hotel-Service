@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
-import { db, collection, deleteDoc, query, where, onSnapshot, getDocs, getDoc, doc } from "../../index.js";
+import { db, collection, deleteDoc, query, where, onSnapshot, getDocs, updateDoc,getDoc, doc } from "../../index.js";
 
 function Admin() {
   const navigate = useNavigate();
@@ -138,6 +138,7 @@ function Admin() {
     /* Delete Entire Reservation*/
     if (!reservation?.id) return;
 
+    /* pop up to confirm detetion */
     const confirmDelete = window.confirm(
       `Are you sure you want to delete the reservation for ${reservation.userName}?`
     );
@@ -161,8 +162,55 @@ function Admin() {
     }
   }
 
-  const deleteRoom = () => {
+  const deleteRoom = async (roomNum) => {
+
+    const room = reservationRoomDetails.find(r=> r.id === roomNum);
     /* Remove 1 room from the reservation */
+    if (!selectedReservation || !room) return;
+
+    /* pop up to confirm detetion */
+    const confirmDelete = window.confirm(
+      `Are you sure you want to remove Room ${room.id} from this reservation?`
+    );
+
+    if(confirmDelete){
+      try{
+
+        /* remove room number from selected reservation rooms list */
+        const updatedRooms = selectedReservation.roomNumbers.filter(
+          (roomNum) => roomNum !== room.id
+        );
+
+        if (updatedRooms.length === 0) { /* If trying to remove only room in reservation */
+          alert("A reservation must have at least one room!");
+          return;
+        }
+
+        /* find the reservation in firestore*/
+        const reservationRef  = doc(db, "availability", selectedReservation.id);
+
+        /* update reservation in firestore with updated rooms list */
+        await updateDoc(reservationRef, { roomNumbers: updatedRooms });
+
+        alert(`Room ${room.id} removed successfully!`);
+
+        /* Now update the local state of selelected reservation and reservation room details */
+
+        setSelectedReservation((prev) => ({
+          ...prev,
+          roomNumbers: updatedRooms,
+        }));
+
+        setReservationRoomDetails((prevRooms) =>
+          prevRooms.filter((r) => r.id !== room.id)
+        );
+
+      }catch(error) {
+        console.error("Error removing room:", error);
+        alert("Failed to remove the room.");
+
+      }
+    }
   }
 
   return (
@@ -226,7 +274,8 @@ function Admin() {
             <p><strong>Rooms:</strong>
               {Array.isArray(selectedReservation.roomNumbers)
                 ? selectedReservation.roomNumbers.map((num, index) => (
-                  <button
+                  <span key={index} style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <><button
                     key={index}
                     className="room-button"
                     onClick={() => handleRoomSelection(num)}
@@ -234,6 +283,8 @@ function Admin() {
                   >
                     {num}
                   </button>
+                  <button className="remove-room-button" onClick={() => deleteRoom(num)}>❌ </button></>
+                  </span>
                 )) : selectedReservation.roomNumber}</p>
             {/* Display selected room details */}
             {selectedRoomDetails && (
@@ -275,6 +326,14 @@ function Admin() {
   text-align: center;
   cursor: pointer;
 }
+  .remove-room-button {
+  backgroundColor: "red",
+            color: "white",
+            border: "none",
+            padding: "5px",
+            cursor: "pointer",
+            borderRadius: "5px"
+  }
 
 .room-button.selected {
   background: #007bff;
