@@ -18,7 +18,22 @@ function Home() {
   return (
     <div className="home-container">
       <h1 className="title">Hotel Hub</h1>
-      <p>Explore our booking options, check out resources, or log in to manage your account.</p>
+
+       {/* About Us Section */}
+       <div className="about-us-container">
+        <h2>About Us</h2>
+        <p>
+          Welcome to <strong>Hotel Hub</strong>, your perfect destination for comfort and luxury. 
+          Our mission is to provide an exceptional stay experience with top-notch service and elegant accommodations.
+        </p>
+        <p>
+          📍 <strong>Location:</strong> 123 Main Street, El Paso, Texas
+        </p>
+        <p>
+          Whether you're here for business or leisure, we ensure a memorable and relaxing stay.
+          Explore our booking options, check out resources, or log in to manage your account.
+        </p>
+      </div>
 
       {/* Hero Image */}
       <div className="hero">

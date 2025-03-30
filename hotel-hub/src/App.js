@@ -1,6 +1,5 @@
 import React, { useState} from "react";
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import "./App.css"; // Ensure you have styles
 import { Suspense } from 'react';
 
