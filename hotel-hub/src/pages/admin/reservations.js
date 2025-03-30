@@ -3,7 +3,7 @@ import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { db, collection, deleteDoc, query, where, onSnapshot, getDocs, updateDoc,getDoc, doc } from "../../index.js";
 
-function Admin() {
+function AdminReservations() {
   const navigate = useNavigate();
   const [reservations, setReservations] = useState([]); // Store the current state reservations 
   const [selectedReservation, setSelectedReservation] = useState(null); //storing the selected reservations
@@ -66,7 +66,7 @@ function Admin() {
       setReservations(newReservations); // Update the reservationss
     });
 
-    return () => unsubscribe(); // ✅ Cleanup function to prevent duplicates
+    return () => unsubscribe(); //  Cleanup function to prevent duplicates
   }, []);
 
   const handleRowClick = async (reservation) => {
@@ -465,4 +465,4 @@ function Admin() {
   );
 }
 
-export default Admin;
+export default AdminReservations;
