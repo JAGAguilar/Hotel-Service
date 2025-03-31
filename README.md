@@ -10,8 +10,8 @@ Email: "admin@gmail.com"
 Password: "admin11"
 
 **Users**
-Email: "testing24@gmail.com"
-Password: "hello45"
+Email: "test@gmail.com"
+Password: "Testing1"
 
 **Reservations**
 Email:jahirmuniz22@yahoo.com
@@ -34,6 +34,7 @@ These should pass as the reservations are active and the user has no account
 **Admin Dashboard:** Manage room availability, service requests, pricing, and current hotel guests.
 
 **Room Browsing:** Both guests and registered users can view available rooms and their details.
+**ADD ON Page** This page will display a variety of cuztomizaton options for a user to choose from when it comes to items in thier room / stay
 
 ## Tech Stack
 
