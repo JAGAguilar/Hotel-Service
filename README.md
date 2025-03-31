@@ -6,12 +6,12 @@ Hotel Hub is a web application designed for hotel management and room bookings. 
 
 ### Demo Credentials
 **Admin:** 
-Email: "admin@gmail.com"
-Password: "admin11"
+Email: "admin@gmail.com"  
+  Password: "admin11"
 
 **Users:**
-Email: "test@gmail.com"
-Password: "Testing1"
+Email: "test@gmail.com"  
+  Password: "Testing1"
 
 **Reservations:** Below are emails and confirmation codes for both account users and non account guest to view their reservation details
 
@@ -37,7 +37,13 @@ Reservation: T6b6qkxsv98kMH73W3RW
 
 **Room Browsing:** Both guests and registered users can view available rooms and their details.  
 
-**Add Ons:** Guest and registerd users can choose from a variety of add on items to add to their reservation. Ex: Extra Pillows
+**Add Ons:** Guests and registerd users can choose from a variety of add on items to add to their reservation. Ex: Extra Pillows.  
+
+**Confirmation Numbers:** Guests or registered users can use the combination of a confirmation number and email to check their reservation details.
+
+**View All Reservations:** Admin can view all current and past reservations as a table only after logging in.
+
+**Modify Reservation:** Admin can remove rooms current reservations or delete the entire reservation all together. 
 
 ## Tech Stack
 
@@ -82,13 +88,44 @@ The **Register Page** provids guest the opputrunity to create an account with th
 
 ---
 ### Booking Page
-The **Booking Page** allows users to enter their travel dates and ideal room type and save their reservations with their email
+The **Booking Page** allows users to enter their travel dates and ideal room type and save their reservations with their email. Guest users can also enter their email and confirmation number to view their reservation details.
 - Checkin and Checkout calendar entries
 - Firebase connection for real time reservation updates
 - Prevents double booking of rooms
+
+
+---
+### Add On Page
+The **Add On Page** displays a variety of add on optiions for a user to choose from during their stay. 
+- Guest can request more pillows, towels or blankets.
+- Guest can add Breakfast, Valet parking, or Stocked Mini fridge.
+- The cost for each add on is displayed.
+- The total cost of selected add ons is calculated.
+  
+---
+### Post Login Admin Page ###
+The **Post Login Admin Page**  serves as an Admin home page that admin is redirected to after log in. It displays a menu of buttons that route to different admin pages.
+- Modify reservation button that routes to the admin reservation page
+
+---
+### Post Login User Page ###
+The **Post Login User Page**  serves as a home page that registered users are  redirected to after log in. It displays all current reservation for that user and 
+- Modify reservation button that routes to the admin reservation page
+
 ---
 
-### Add On Page
+### Admin Reservations Page
+
+The **Admin Reservation Page** displays a table of all reservation past and present for the hotel. It includes the room numbers, email, name , checkin date, check out date/time and active status for each reservation.
+- Selecting a reservation gives a pop up of the reservation details
+- Admin can remove rooms from a reservation
+- Admin can cancel a reservation all together
+
+---
+### Reservation Details Page
+The **Reservation Details Page**  allows for quests and register users to view a specific reservation given the confirmation numbers..
+
+---
 ## Installation
 
 ### Prerequisites
@@ -119,7 +156,7 @@ Start the development server:
 
 ## Usage
 
-Guests: Book rooms using their email, no account required.
+Guests: Book rooms using their email and check reservation  no account required.
 
 Account Users: Browse available rooms, check details, and make reservations.
 
