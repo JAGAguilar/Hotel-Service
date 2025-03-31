@@ -127,7 +127,7 @@ function PostLoginUser() {
           </button>
 
           {/* Button for Modify Reservation icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Modify Reservation: Dummy modify reservation details')}>
+          <button style={styles.iconItem} onClick={() => navigate('/reservations') }>
             <FaEdit style={styles.iconCircle} />
             <span>Modify Reservation</span>
           </button>
