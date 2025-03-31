@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import { useNavigate } from 'react-router-dom';
 import "./home.css"; // Ensure this CSS file exists for styling
 
 function Home() {
@@ -6,12 +7,13 @@ function Home() {
   // State for email and confirmation number input
   const [email, setEmail] = useState('');
   const [confirmationNumber, setConfirmationNumber] = useState('');
+  const navigate = useNavigate(); // Initialize navigation
 
-  // Function to handle form submission (no backend logic for now)
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Email:", email);
-    console.log("Confirmation Number:", confirmationNumber);
+    
+    // Navigate to reservation details page using confirmation number
+    navigate(`/NoLoginReservation/${confirmationNumber}`);
   };
 
 
