@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client'; // Use createRoot for React 18
 import './index.css'; // Optional global styling
 import App from './App';
 import { initializeApp } from "firebase/app";
-import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc,onSnapshot, query, where, doc, Timestamp } from "firebase/firestore";
+import { getFirestore, collection, addDoc, deleteDoc, getDocs, getDoc, updateDoc, setDoc,onSnapshot, query, where, doc, Timestamp } from "firebase/firestore";
 import { getAuth } from 'firebase/auth';
 import { useNavigate,useLocation } from 'react-router-dom';
 
@@ -22,7 +22,7 @@ const db = getFirestore(app);
 const auth = getAuth(app);
 
 // Exporting necessary Firebase functionalities
-export { db, getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, doc, Timestamp,onSnapshot, auth, useNavigate,useLocation};
+export { db, getFirestore, collection, addDoc, getDocs, deleteDoc,updateDoc,getDoc, setDoc, query, where, doc, Timestamp,onSnapshot, auth, useNavigate,useLocation};
 
 // Use createRoot to render the app
 const root = ReactDOM.createRoot(document.getElementById('root')); // Create the root using createRoot

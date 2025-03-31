@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
-import { db, collection, query, where, onSnapshot, getDocs, getDoc, doc } from "../../index.js";
+import { db, collection, deleteDoc, query, where, onSnapshot, getDocs, updateDoc,getDoc, doc } from "../../index.js";
 
-function Admin() {
+function AdminReservations() {
   const navigate = useNavigate();
   const [reservations, setReservations] = useState([]); // Store the current state reservations 
   const [selectedReservation, setSelectedReservation] = useState(null); //storing the selected reservations
-  const [modalOpen, setModalOpen] = useState(false);//using a modal as a popup to display for the selected reservation
+  const [viewModalOpen, setViewModalOpen] = useState(false);//using a modal as a popup to display for the selected reservation
   const [reservationRoomDetails, setReservationRoomDetails] = useState(null);
+  const [editModalOpen, setEditModalOpen] = useState(false);//using a modal as a popup to edit for the selected reservation
+  const [selectedRoomDetails, setSelectedRoomDetails] = useState(null);
 
   // Function to format timestamps
   const formatDate = (timestamp) => {
@@ -64,18 +66,20 @@ function Admin() {
       setReservations(newReservations); // Update the reservationss
     });
 
-    return () => unsubscribe(); // ✅ Cleanup function to prevent duplicates
+    return () => unsubscribe(); //  Cleanup function to prevent duplicates
   }, []);
 
   const handleRowClick = async (reservation) => {
     console.log("Clicked reservation:", reservation);
     setSelectedReservation(reservation);
-    // Get the room objects by id from firestore.
+    /* grab the details of all the rooms in reservation*/
     const roomsData = await getRoomsByNumbers(reservation.roomNumbers);
     console.log("Rooms details:", roomsData);
+    setReservationRoomDetails(roomsData);
+    console.log("Rooms details:", reservationRoomDetails);
+    setViewModalOpen(true);
+    setEditModalOpen(false);
 
-    setModalOpen(true);
-    /* grab the details of all the rooms in reservation*/
   };
 
   const getRoomsByNumbers = async (roomNumbers) => {
@@ -101,14 +105,112 @@ function Admin() {
     }
   };
 
+  const handleRoomSelection = async (roomNum) => {
+    /* find the room object in the existing reservationRoomDetails array */
+    const room = reservationRoomDetails.find(room => room.id.toString() === roomNum.toString())
+
+    if (room) {
+      setSelectedRoomDetails(room);
+    } else {
+      setSelectedRoomDetails(null);
+      console.error("Room not found in reservation details");
+    }
+  };
 
 
-  const closeModal = () => { /* when close, reset selected reservation and hide modal */
-    setModalOpen(false);
+  const closeViewModal = () => { /* when close, reset selected reservation and hide modal */
+    setViewModalOpen(false);
     setSelectedReservation(null);
+    setEditModalOpen(false);
+  }
+  const closeEditModal = () => { /* when close, reset selected reservation and hide modal */
+    setEditModalOpen(false);
+    setViewModalOpen(true);
   }
   const editReservation = (reservation) => {
     /* now i need to grab the roomtypes of  */
+    setViewModalOpen(false);
+    setSelectedReservation(reservation);
+    setEditModalOpen(true);
+
+  }
+  const deleteReservation = async (reservation) => {
+    /* Delete Entire Reservation*/
+    if (!reservation?.id) return;
+
+    /* pop up to confirm detetion */
+    const confirmDelete = window.confirm(
+      `Are you sure you want to delete the reservation for ${reservation.userName}?`
+    );
+
+    if (confirmDelete) {
+      try {
+        await deleteDoc(doc(db, "availability", reservation.id)); // Delete reservation
+        alert("Reservation deleted successfully!");
+  
+        // Remove it from state after deletion
+        setReservations((prevReservations) =>
+          prevReservations.filter((res) => res.id !== reservation.id)
+        );
+  
+        setEditModalOpen(false); // Close the edit modal if open
+        setViewModalOpen(false);
+      } catch (error) {
+        console.error("Error deleting reservation:", error);
+        alert("Failed to delete reservation.");
+      }
+    }
+  }
+
+  const deleteRoom = async (roomNum) => {
+
+    const room = reservationRoomDetails.find(r=> r.id === roomNum);
+    /* Remove 1 room from the reservation */
+    if (!selectedReservation || !room) return;
+
+    /* pop up to confirm detetion */
+    const confirmDelete = window.confirm(
+      `Are you sure you want to remove Room ${room.id} from this reservation?`
+    );
+
+    if(confirmDelete){
+      try{
+
+        /* remove room number from selected reservation rooms list */
+        const updatedRooms = selectedReservation.roomNumbers.filter(
+          (roomNum) => roomNum !== room.id
+        );
+
+        if (updatedRooms.length === 0) { /* If trying to remove only room in reservation */
+          alert("A reservation must have at least one room!");
+          return;
+        }
+
+        /* find the reservation in firestore*/
+        const reservationRef  = doc(db, "availability", selectedReservation.id);
+
+        /* update reservation in firestore with updated rooms list */
+        await updateDoc(reservationRef, { roomNumbers: updatedRooms });
+
+        alert(`Room ${room.id} removed successfully!`);
+
+        /* Now update the local state of selelected reservation and reservation room details */
+
+        setSelectedReservation((prev) => ({
+          ...prev,
+          roomNumbers: updatedRooms,
+        }));
+
+        setReservationRoomDetails((prevRooms) =>
+          prevRooms.filter((r) => r.id !== room.id)
+        );
+
+      }catch(error) {
+        console.error("Error removing room:", error);
+        alert("Failed to remove the room.");
+
+      }
+    }
   }
 
   return (
@@ -144,8 +246,8 @@ function Admin() {
           </table>
         </div>
       </div>
-      {/* Modal Component */}
-      {modalOpen && selectedReservation && (
+      {/* View Modal Component */}
+      {viewModalOpen && selectedReservation && (
         <div className="modal-overlay">
           <div className="modal-content">
             <h4>Reservation Details</h4>
@@ -155,14 +257,95 @@ function Admin() {
             <p><strong>Email:</strong> {selectedReservation.email}</p>
             <p><strong>Check-in:</strong> {selectedReservation.checkIn}</p>
             <p><strong>Check-out:</strong> {selectedReservation.checkOut}</p>
-            <button onClick={closeModal} className="close-btn">Close</button>
-            <button>Edit</button>
+            <button onClick={closeViewModal} className="close-btn">Close</button>
+            <button onClick={() => editReservation(selectedReservation)} className="edit-btn">Edit</button>
           </div>
         </div>
+
       )}
+      {/* Ediy Modal Component */}
+      {editModalOpen && selectedReservation && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h4>Reservation Details</h4>
+            <p><strong>Name:</strong> {selectedReservation.userName}</p>
+            {/* List of Room Numebers (Clickable) */}
+            <div className='room-list'></div>
+            <p><strong>Rooms:</strong>
+              {Array.isArray(selectedReservation.roomNumbers)
+                ? selectedReservation.roomNumbers.map((num, index) => (
+                  <span key={index} style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <><button
+                    key={index}
+                    className="room-button"
+                    onClick={() => handleRoomSelection(num)}
+                    style={{ cursor: "pointer", color: "blue", textDecoration: "underline" }}
+                  >
+                    {num}
+                  </button>
+                  <button className="remove-room-button" onClick={() => deleteRoom(num)}>❌ </button></>
+                  </span>
+                )) : selectedReservation.roomNumber}</p>
+            {/* Display selected room details */}
+            {selectedRoomDetails && (
+              <div className="room-details-card">
+                <h5>Room {selectedRoomDetails.id} Details:</h5>
+                <p><strong>Type:</strong> {selectedRoomDetails.roomType}</p>
+                <p><strong>Accessibility:</strong> {selectedRoomDetails.accessibility ? "Yes" : "No"}</p>
+                <p><strong>Smoking:</strong> {selectedRoomDetails.smoking ? "Yes" : "No"}</p>
+              </div>
+            )}
+            <p><strong>Active:</strong> {selectedReservation.active ? "Yes" : "No"}</p>
+            <p><strong>Email:</strong> {selectedReservation.email}</p>
+            <p><strong>Check-in:</strong> {selectedReservation.checkIn}</p>
+            <p><strong>Check-out:</strong> {selectedReservation.checkOut}</p>
+            <button onClick={closeEditModal} className="close-btn">Back</button>
+            <button onClick={() => deleteReservation(selectedReservation)} className="delete-btn">Delete Reservation</button>
+
+          </div>
+        </div>
+
+      )}
+
       <style>
         {`
 
+    .room-list {
+      margin-bottom: 10px;
+  }
+
+  .room-button {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin: 5px 0;
+  border: 1px solid #007bff;
+  background: #f8f9fa;
+  color: #007bff;
+  border-radius: 5px;
+  text-align: center;
+  cursor: pointer;
+}
+  .remove-room-button {
+  backgroundColor: "red",
+            color: "white",
+            border: "none",
+            padding: "5px",
+            cursor: "pointer",
+            borderRadius: "5px"
+  }
+
+.room-button.selected {
+  background: #007bff;
+  color: white;
+}
+.room-details-card {
+  margin-top: 15px;
+  padding: 15px;
+  border-radius: 8px;
+  background: #f1f1f1;
+  border-left: 5px solid rgb(0, 255, 136);
+}
     .fixed-top-left {
       position: fixed;
       top: 20px;
@@ -251,6 +434,24 @@ function Admin() {
             border: none;
             border-radius: 5px;
             cursor: pointer;
+          } 
+          .delete-btn {
+            margin-top: 15px;
+            padding: 8px 16px;
+            background:rgb(255, 0, 0);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+          }  
+          .edit-btn {
+            margin-top: 15px;
+            padding: 8px 16px;
+            background:rgb(11, 179, 81);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
           }  
             .close-btn:hover {
             background: #0056b3;
@@ -264,4 +465,4 @@ function Admin() {
   );
 }
 
-export default Admin;
+export default AdminReservations;
