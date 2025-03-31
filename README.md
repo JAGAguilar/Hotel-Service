@@ -4,25 +4,27 @@
 
 Hotel Hub is a web application designed for hotel management and room bookings. Built with React, it allows guests to book rooms using only their email, without requiring an account; Account users to earn and use reward points; Administrators can manage room availability, pricing, and service requests through a dedicated dashboard.
 
-### Demo Users
+### Demo Credentials
 **Admin:** 
 Email: "admin@gmail.com"
 Password: "admin11"
 
-**Users**
+**Users:**
 Email: "test@gmail.com"
 Password: "Testing1"
 
-**Reservations**
-Email:jahirmuniz22@yahoo.com
-Reservation code: 6OGbjEeMcCSkb8Se8Hig
-This reservation should fail because the user has an account
+**Reservations:** Below are emails and confirmation codes for both account users and non account guest to view their reservation details
 
+This reservation should fail because the user has an account  
+Email:jahirmuniz22@yahoo.com
+Reservation code: 6OGbjEeMcCSkb8Se8Hig  
+
+These should pass as the reservations are active and the user has no account  
 Email: tony.aguilar4820@gmail.com
-Reservation code: KrX8WhxpFcLT7wC4NARR
+Reservation code: KrX8WhxpFcLT7wC4NARR  
 Email: tony.aguilar4820@gmail.com
-Reservation: T6b6qkxsv98kMH73W3RW
-These should pass as the reservations are active and the user has no account
+Reservation: T6b6qkxsv98kMH73W3RW  
+
 
 ## Features
 
@@ -33,8 +35,9 @@ These should pass as the reservations are active and the user has no account
 
 **Admin Dashboard:** Manage room availability, service requests, pricing, and current hotel guests.
 
-**Room Browsing:** Both guests and registered users can view available rooms and their details.
-**ADD ON Page** This page will display a variety of cuztomizaton options for a user to choose from when it comes to items in thier room / stay
+**Room Browsing:** Both guests and registered users can view available rooms and their details.  
+
+**Add Ons:** Guest and registerd users can choose from a variety of add on items to add to their reservation. Ex: Extra Pillows
 
 ## Tech Stack
 
@@ -84,6 +87,8 @@ The **Booking Page** allows users to enter their travel dates and ideal room typ
 - Firebase connection for real time reservation updates
 - Prevents double booking of rooms
 ---
+
+### Add On Page
 ## Installation
 
 ### Prerequisites
