@@ -15,30 +15,48 @@ function Booking() {
   const [email, setEmail] = useState("");
   const [reservationId, setReservationCode] = useState("");
   const navigate = useNavigate();
+  const [roomImageIndexes, setRoomImageIndexes] = useState({});
 
   const roomTypes = [
     {
       type: "standard king",
       name: "Standard King",
-      image: "/images/standard.jpg",
+      image: [
+        "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-king-guestroom-6520-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
+        "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-king-guestroom-6517-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
+        "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-king-guest-bathroom-6519-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645"
+      ],
       description: "A cozy room with one king-size bed, WiFi, and a city view."
     },
     {
       type: "double deluxe",
       name: "Double Deluxe",
-      image: "/images/deluxe.jpg",
+      image: [
+        "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-double-guestroom-6523-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
+        "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-double-guestbathroom-6524-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
+        "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-king-guest-bathroom-6519-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
+      ],
       description: "Spacious room with two double beds, balcony, and breakfast included."
     },
     {
       type: "Suite",
       name: "Suite",
-      image: "/images/suite.jpg",
+      image: [
+        "https://cache.marriott.com/content/dam/marriott-renditions/FEZMC/fezmc-suite-0009-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
+        "https://cache.marriott.com/content/dam/marriott-renditions/FEZMC/fezmc-suite-0008-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
+        "https://cache.marriott.com/content/dam/marriott-renditions/FEZMC/fezmc-balcony-8076-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:396",
+        "https://cache.marriott.com/content/dam/marriott-renditions/FEZMC/fezmc-bathroom-0010-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:396",
+      ],
       description: "Luxury suite with a living area, spa bath, and ocean view."
     },
     {
       type: "single",
       name: "Single",
-      image: "/images/single.jpg",
+      image: [
+        "https://static.travelclick.com/be/v2/113792/media/room/image/bedford_room_single3_0423.jpg?impolicy=tcimpolicy_v1&cropX=0&cropY=235&cropW=4500&cropH=2531&outH=253&outW=450*",
+        "https://static.travelclick.com/be/v2/113792/media/room/image/bedford_room_single5_0423.jpg?impolicy=tcimpolicy_v1&cropX=0&cropY=235&cropW=4500&cropH=2531&outH=253&outW=450",
+        "https://static.travelclick.com/be/v2/113792/media/room/image/bedford_room_double_bathroom_0423.jpg?impolicy=tcimpolicy_v1&cropX=0&cropY=235&cropW=4500&cropH=2531&outH=253&outW=450",
+      ],
       description: "Simple room with one bed, perfect for solo travelers."
     }
   ];
@@ -70,7 +88,6 @@ function Booking() {
 
     const curCheckIn = new Date(formData.checkIn);
     curCheckIn.setHours(15, 0, 0, 0);
-
     const curCheckOut = new Date(formData.checkOut);
     curCheckOut.setHours(13, 0, 0, 0);
 
@@ -119,7 +136,7 @@ function Booking() {
     }
   };
 
-  const handleFinalBooking = async (e) => {
+  const handleFinalBooking = async () => {
     if (selectedRooms.length === 0) {
       alert("No rooms selected.");
       return;
@@ -152,7 +169,7 @@ function Booking() {
     // TODO: implement email sending logic
   };
 
-  const fetchReservation = async (e) => {
+  const fetchReservation = async () => {
     try {
       const usersRef = collection(db, "users");
       const q = query(usersRef, where("email", "==", email.toLowerCase()));
@@ -177,59 +194,67 @@ function Booking() {
     }
   };
 
+  const handleImageChange = (roomType, direction) => {
+    const room = roomTypes.find(r => r.type === roomType);
+    const imageCount = Array.isArray(room.image) ? room.image.length : 1;
+
+    setRoomImageIndexes(prev => {
+      const currentIndex = prev[roomType] || 0;
+      const newIndex = (currentIndex + direction + imageCount) % imageCount;
+      return { ...prev, [roomType]: newIndex };
+    });
+  };
+
   return (
     <div style={{ padding: '1rem' }}>
-      {/* 🌟 Room Selection Section */}
       <h2>Select Rooms</h2>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem' }}>
-        {roomTypes.map(room => (
-          <div key={room.type} style={{ width: '250px', border: '1px solid #ccc', borderRadius: '10px', padding: '1rem', backgroundColor: '#fff' }}>
-            <img src={room.image} alt={room.name} style={{ width: '100%', borderRadius: '8px' }} />
-            <h3>{room.name}</h3>
-            <p>{room.description}</p>
-            <label>Quantity:</label>
-            <input
-              type="number"
-              min="0"
-              max="5"
-              value={roomSelection[room.type]}
-              onChange={(e) => updateRoomQuantity(room.type, parseInt(e.target.value))}
-              style={{ width: '60px', marginTop: '0.5rem' }}
-            />
-          </div>
-        ))}
+        {roomTypes.map((room) => {
+          const images = Array.isArray(room.image) ? room.image : [room.image];
+          const currentIndex = roomImageIndexes[room.type] || 0;
+
+          return (
+            <div key={room.type} style={{ width: '500px', border: '1px solid #ccc', borderRadius: '10px', padding: '1rem', backgroundColor: '#fff' }}>
+              <img
+                src={images[currentIndex]}
+                alt={room.name}
+                style={{ width: '100%', borderRadius: '8px', height: '160px', objectFit: 'cover' }}
+              />
+              {images.length > 1 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', margin: '0.5rem 0' }}>
+                  <button onClick={() => handleImageChange(room.type, -1)}>◀</button>
+                  <button onClick={() => handleImageChange(room.type, 1)}>▶</button>
+                </div>
+              )}
+              <h3>{room.name}</h3>
+              <p>{room.description}</p>
+              <label>Quantity:</label>
+              <input
+                type="number"
+                min="0"
+                max="5"
+                value={roomSelection[room.type]}
+                onChange={(e) => updateRoomQuantity(room.type, parseInt(e.target.value))}
+                style={{ width: '60px', marginTop: '0.5rem' }}
+              />
+            </div>
+          );
+        })}
       </div>
 
-      {/* 🔻 Your Original Form Below */}
       <h1>Booking Page</h1>
       <form>
         <div>
           <label>Email:</label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
+          <input type="email" name="email" value={formData.email} onChange={handleChange} required />
         </div>
         <div>
           <label>Name:</label>
-          <input
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-          />
+          <input type="text" name="name" value={formData.name} onChange={handleChange} required />
         </div>
         <div>
           <label>Room Type:</label>
-          <select
-            name="roomType"
-            value={formData.roomType}
-            onChange={handleChange}
-          >
+          <select name="roomType" value={formData.roomType} onChange={handleChange}>
             <option value="standard king">Standard</option>
             <option value="double deluxe">Deluxe</option>
             <option value="Suite">Suite</option>
@@ -238,47 +263,21 @@ function Booking() {
         </div>
         <div>
           <label>Check-In:</label>
-          <input
-            type="date"
-            name="checkIn"
-            value={formData.checkIn}
-            onChange={handleChange}
-            required
-          />
+          <input type="date" name="checkIn" value={formData.checkIn} onChange={handleChange} required />
         </div>
         <div>
           <label>Check-Out:</label>
-          <input
-            type="date"
-            name="checkOut"
-            value={formData.checkOut}
-            onChange={handleChange}
-            required
-          />
+          <input type="date" name="checkOut" value={formData.checkOut} onChange={handleChange} required />
         </div>
         <button type="button" onClick={handleAddRoom}>Reserve Room</button>
         <button type="button" onClick={handleFinalBooking}>Book Rooms</button>
       </form>
 
-      {/* 🔎 Lookup Section */}
-      <div>
-        <h2>View Reservations for Users with No Account</h2>
-        <input
-          type="email"
-          placeholder="Enter Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <input
-          type="text"
-          placeholder="Enter reservation code"
-          value={reservationId}
-          onChange={(e) => setReservationCode(e.target.value)}
-        />
-        <button onClick={fetchReservation}>Lookup Reservation</button>
-      </div>
+      <h2>View Reservations for Users with No Account</h2>
+      <input type="email" placeholder="Enter Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <input type="text" placeholder="Enter reservation code" value={reservationId} onChange={(e) => setReservationCode(e.target.value)} />
+      <button onClick={fetchReservation}>Lookup Reservation</button>
 
-      {/* 📋 Selected Room Display */}
       <h3>Selected Rooms:</h3>
       <ul>
         {selectedRooms.map((room, index) => (
