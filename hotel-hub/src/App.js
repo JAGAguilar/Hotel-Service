@@ -43,7 +43,7 @@ function App() {
             <ul>
               <li><Link to="/">Home</Link></li>
               <li><Link to="/login">Login</Link></li>
-              <li><Link to="/register">Register</Link></li>
+              
               <li><Link to="/book">Booking Page</Link></li>
               <li><Link to="/resources">Resources Page</Link></li>
               <li><Link to="/reservations">Admin Home Page</Link></li> {/* */}
