@@ -133,3 +133,40 @@ body {
   object-fit: cover; /* Ensures images don’t stretch */
   border-radius: 8px; /* Softens corners */
 }
+
+.reservation-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 400px;
+  margin: 20px auto;
+}
+
+.reservation-form input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.reservation-form button {
+  padding: 10px;
+  background-color: #007BFF;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.reservation-form button:hover {
+  background-color: #0056b3;
+}
+
+.about-us-container {
+  background: rgba(255, 255, 255, 0.6); /* White with transparency */
+  padding: 20px;
+  border-radius: 10px; /* Smooth rounded corners */
+  max-width: 800px; /* Limit width for better readability */
+  margin: 20px auto; /* Center align */
+  text-align: center;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+}
