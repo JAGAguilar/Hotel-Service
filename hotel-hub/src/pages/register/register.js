@@ -40,43 +40,111 @@ function Register() {
   };
 
   return (
-    <div style={{ padding: '1rem' }}>
-      <h1>Register Page</h1>
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: '0.5rem' }}>
-          <label>Name: </label>
+    <div style={styles.container}>
+      
+      <div style={styles.formContainer}>
+      <h1 style={styles.title}>Register Page</h1>
+      <form onSubmit={handleSubmit} style={styles.form}>
+          <label style={styles.label}>Name: </label>
           <input
             type="text"
             name="name"
             value={formData.name}
             onChange={handleChange}
             required
+            style={styles.input}
           />
-        </div>
-        <div style={{ marginBottom: '0.5rem' }}>
-          <label>Email: </label>
+        
+        
+          <label style={styles.label}>Email: </label>
           <input
             type="email"
             name="email"
             value={formData.email}
             onChange={handleChange}
             required
+            style={styles.input}
           />
-        </div>
-        <div style={{ marginBottom: '0.5rem' }}>
-          <label>Password: </label>
+        
+        
+          <label style={styles.label}>Password: </label>
           <input
             type="password"
             name="password"
             value={formData.password}
             onChange={handleChange}
             required
+            style={styles.input}
           />
-        </div>
-        <button type="submit">Register</button>
+       
+        <button type="submit" style={styles.button}>Register</button>
       </form>
+      </div>
     </div>
   );
 }
 
+// Styles
+const styles = {
+  container: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '100vh',
+    backgroundColor: '#f8f8f8'
+  },
+  formContainer: {
+    width: '350px',
+    backgroundColor: '#fff',
+    padding: '2rem',
+    borderRadius: '8px',
+    boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.1)',
+    textAlign: 'center' // Centers the title
+  },
+  title: {
+    fontSize: '2rem', // Large text for "Login"
+    marginBottom: '1rem'
+  },
+  form: {
+    display: 'flex',
+    flexDirection: 'column',
+    textAlign: 'left' // Aligns labels to the left
+  },
+  label: {
+    fontSize: '0.9rem',
+    marginBottom: '5px',
+    color: '#333'
+  },
+  input: {
+    padding: '10px',
+    marginBottom: '15px',
+    border: '1px solid #ccc',
+    borderRadius: '5px',
+    fontSize: '1rem',
+    width: '100%',
+    backgroundColor: '#f4f4f4'
+  },
+  button: {
+    padding: '12px',
+    backgroundColor: '#222',
+    color: '#fff',
+    fontSize: '1rem',
+    border: 'none',
+    borderRadius: '5px',
+    cursor: 'pointer',
+    marginTop: '10px',
+    width: '100%'
+  },
+  links: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    marginTop: '15px'
+  },
+  link: {
+    fontSize: '0.9rem',
+    color: '#333',
+    textDecoration: 'none',
+    cursor: 'pointer'
+  }
+};
 export default Register;

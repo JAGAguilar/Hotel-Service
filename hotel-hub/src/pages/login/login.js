@@ -98,7 +98,7 @@ function Login() {
               <button type="submit" style={styles.button}>Sign In</button>
               <div style={styles.links}>
                 <span style={styles.link} role="button">Forgot password?</span>
-                <span style={styles.link} role="button">Register?</span>
+                <span style={styles.link} role="button" onClick={() => navigate("/register")}>Register?</span>
               </div>
             </form>
           </div>
