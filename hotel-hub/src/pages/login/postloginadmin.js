@@ -121,7 +121,7 @@ function PostLoginAdmin(){
           </button>
 
           {/* Button for Digital Room Key icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Finances: Dummy digital room key details')}>
+          <button style={styles.iconItem} onClick={() => navigate('/finances') }>
             <FaMoneyBill style={styles.iconCircle} />
             <span>Finances</span>
           </button>

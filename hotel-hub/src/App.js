@@ -2,7 +2,7 @@ import React, { useState , useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import "./App.css"; // Ensure you have styles
 import { Suspense } from 'react';
-import { onAuthStateChanged, getAuth, signOut } from "firebase/auth";
+import { onAuthStateChanged} from "firebase/auth";
 import { auth } from './index.js'; // make sure this points to your firebase config
 
 // Lazy loading pages
@@ -15,6 +15,7 @@ const AdminReservations = React.lazy(() => import('./pages/admin/reservations.js
 const PostLoginAdmin = React.lazy(() => import('./pages/login/postloginadmin.js'));
 const PostLoginUser = React.lazy(() => import('./pages/login/postloginuser.js'));
 const NoLoginReservation = React.lazy(() => import('./pages/booking/reservationDetails.js'))//potentially edit this
+const AdminFinances = React.lazy(()=> import('./pages/admin/finances.js'));
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -75,6 +76,7 @@ function App() {
               <Route path="/postloginadmin" element={<PostLoginAdmin />} />
               <Route path="/postloginuser" element={<PostLoginUser />} />
               <Route path="/NoLoginReservation/:id" element={<NoLoginReservation/>} />
+              <Route path="/finances" element={<AdminFinances/>} />
             </Routes>
           </Suspense>
         </div>

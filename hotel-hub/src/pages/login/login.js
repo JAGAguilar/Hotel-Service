@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import{ db, auth, collection, query, where, getDocs, getDoc, doc } from '../../index.js';
+import{ db, auth, collection, query, where, getDocs } from '../../index.js';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import { useNavigate } from '../../index.js';
 //import { useNavigate } from 'react-router-dom';  // Import useNavigate for routing
