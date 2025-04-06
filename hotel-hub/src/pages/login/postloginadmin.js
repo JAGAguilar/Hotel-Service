@@ -91,7 +91,7 @@ function PostLoginAdmin(){
         {/* Icons/buttons section */}
         <div style={styles.iconsSection}>
           {/* Button for Checking Rooms */}
-          <button style={styles.iconItem} onClick={() => handleClick('Rooms: Dummy check-in data')}>
+          <button style={styles.iconItem} onClick={() => navigate('/adminRooms')}>
             <FaEdit style={styles.iconCircle} />
             <span>Rooms</span>
           </button>

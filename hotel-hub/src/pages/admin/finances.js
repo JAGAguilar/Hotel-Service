@@ -5,6 +5,9 @@ import { db, collection, deleteDoc, query, where, onSnapshot, getDocs, updateDoc
 
 function AdminFinances (){
     const navigate = useNavigate();
+    const [pricesModalOpen, setPricesModalOpen] = useState(false);
+
+    const handlePriceClick = {}
 
     return (
       <div >
