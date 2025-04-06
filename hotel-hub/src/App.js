@@ -1,9 +1,9 @@
-import React, { useState} from "react";
+import React, { useState , useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import "./App.css"; // Ensure you have styles
 import { Suspense } from 'react';
-
-
+import { onAuthStateChanged, getAuth, signOut } from "firebase/auth";
+import { auth } from './index.js'; // make sure this points to your firebase config
 
 // Lazy loading pages
 const HomePage = React.lazy(() => import('./pages/home/home.js'));
@@ -18,6 +18,15 @@ const NoLoginReservation = React.lazy(() => import('./pages/booking/reservationD
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+  
+    return () => unsubscribe(); // cleanup listener on unmount
+  }, []);
 
   return (
     <Router>
@@ -42,11 +51,13 @@ function App() {
           <nav className={`nav-links ${isMenuOpen ? "show" : ""}`}>
             <ul>
               <li><Link to="/">Home</Link></li>
+
+              {!user && (
               <li><Link to="/login">Login</Link></li>
-              
+              )} {/* Login Disappears if user logged in */}
               <li><Link to="/book">Booking Page</Link></li>
               <li><Link to="/resources">Resources Page</Link></li>
-              <li><Link to="/reservations">Admin Home Page</Link></li> {/* */}
+               {/* */}
             </ul>
           </nav>
         </aside>

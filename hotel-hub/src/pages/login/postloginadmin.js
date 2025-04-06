@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 
 
 // Define the main React functional component
-function PostLoginUser() {
+function PostLoginAdmin(){
 
   // State to hold user's availability information from Firestore
   const [availability, setAvailability] = useState([]);
@@ -245,4 +245,4 @@ const styles = {
 };
 
 // Export the component as default to be used elsewhere
-export default PostLoginUser;
+export default PostLoginAdmin;
