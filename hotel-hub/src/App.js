@@ -49,7 +49,7 @@ function App() {
             ☰
           </button>
 
-          {/* Navigation Links - TODO: re work to be based on admin status */}
+          {/* Navigation Links */}
           <nav className={`nav-links ${isMenuOpen ? "show" : ""}`}>
             <ul>
               <li><Link to="/">Home</Link></li>
@@ -57,9 +57,11 @@ function App() {
               {!user && (
               <li><Link to="/login">Login</Link></li>
               )} {/* Login Disappears if user logged in */}
-              <li><Link to="/book">Booking Page</Link></li>
-              <li><Link to="/resources">Resources Page</Link></li>
-               {/* */}
+              <li><Link to="/register">Register</Link></li>
+              <li><Link to="/book">Booking</Link></li>
+              <li><Link to="/resources">More Information</Link></li>
+              <li><Link to="/reservations">Admin Home Page</Link></li>
+              <li><Link to="/viewReservation">View Reservation</Link></li>
             </ul>
           </nav>
         </aside>
@@ -67,7 +69,7 @@ function App() {
         {/* Main Routes */}
         <div className="main-content">
           <Suspense fallback={<div>Loading...</div>}>
-            <Routes>
+          <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
