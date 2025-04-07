@@ -1,45 +1,43 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
-import { db, collection, addDoc, onSnapshot, getDocs, query, where, Timestamp } from "../../index.js";//index.js is our config file
-
+import { db, collection, onSnapshot } from "../../index.js"; // index.js is your config file
 
 function Admin() {
+  const [reservations, setReservations] = useState([]);
 
   // Format checkIn and checkOut as readable dates
-  // Function to convert Firebase Timestamp to Date
   const formatDate = (timestamp) => {
     if (!timestamp) {
       return "Invalid date"; // Fallback if no timestamp
     }
-    // Convert Firebase Timestamp to JavaScript Date
     const date = new Date(timestamp.seconds * 1000); // Convert seconds to milliseconds
     if (isNaN(date)) {
       return "Invalid date"; // Fallback if the date is invalid
     }
     return format(date, 'yyyy-MM-dd hh:mm a'); // Custom format
   };
-  const ReservationsCollection = collection(db, "availability") // table configuration that updates with changes to data
-  onSnapshot(ReservationsCollection, (snapshot) => {
-    const tableBody = document.getElementById("table-body")
-    tableBody.innerHTML = ""
 
-    snapshot.forEach((doc) => {
-      const data = doc.data()
-      const row = document.createElement("tr")
+  // Set up Firestore listener to get reservation data in real-time
+  useEffect(() => {
+    const ReservationsCollection = collection(db, "availability");
+    const unsubscribe = onSnapshot(ReservationsCollection, (snapshot) => {
+      const reservationsData = snapshot.docs.map((doc) => {
+        const data = doc.data();
+        return {
+          id: doc.id,  // To uniquely identify each reservation
+          roomNumber: data.roomNumber,
+          active: data.active,
+          email: data.email,
+          checkIn: data.checkIn,
+          checkOut: data.checkOut,
+        };
+      });
+      setReservations(reservationsData); // Set the reservations state
+    });
 
-      console.log("Room Number")
-      row.innerHTML = `
-          <td>${data.roomNumber}</td> <!-- Assuming roomNumber is already an integer -->
-          <td>${data.active}</td>
-          <td>${data.email}</td>
-          <td>${formatDate(data.checkIn)}</td>
-          <td>${formatDate(data.checkOut)}</td>
-          `
-      tableBody.appendChild(row)
-    })
-  })
-
-
+    // Cleanup function to unsubscribe from snapshot listener when component unmounts
+    return () => unsubscribe();
+  }, []); // Empty dependency array ensures this runs only once when the component mounts
 
   return (
     <div className="container mt-5">
@@ -56,16 +54,25 @@ function Admin() {
                 <th>Check out</th>
               </tr>
             </thead>
-            <tbody id="table-body">
-              {/* Table rows will be injected here */}
+            <tbody>
+              {/* Render table rows dynamically from state */}
+              {reservations.map((reservation) => (
+                <tr key={reservation.id}>
+                  <td>{reservation.roomNumber}</td>
+                  <td>{reservation.active ? "Yes" : "No"}</td>
+                  <td>{reservation.email}</td>
+                  <td>{formatDate(reservation.checkIn)}</td>
+                  <td>{formatDate(reservation.checkOut)}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       </div>
+
       {/* Inline Styles */}
       <style>
         {`
-          /* Basic Table Styling */
           .table {
             width: 100%;
             border-collapse: collapse;
@@ -86,35 +93,29 @@ function Admin() {
             text-align: center;
           }
 
-          /* Hover effect for rows */
           .table tbody tr:hover {
             background-color: #f1f1f1;
           }
 
-          /* Striped rows */
           .table-striped tbody tr:nth-child(odd) {
             background-color: #f9f9f9;
           }
 
-          /* Add responsiveness for small screens */
           .table-responsive {
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
           }
 
-          /* Center the table header text */
           .table-header th {
             text-align: center;
           }
 
-          /* Optional: Styling for the card container */
           .card {
             border-radius: 10px;
             background-color: #fff;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
           }
 
-          /* Padding for the card */
           .card.p-4 {
             padding: 20px;
           }
@@ -126,7 +127,6 @@ function Admin() {
       </style>
     </div>
   );
-   
 }
 
 export default Admin;
