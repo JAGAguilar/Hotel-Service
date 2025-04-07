@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+//COMMIT
 
 function Cart() {
   const [bookingData, setBookingData] = useState(null);
@@ -17,7 +18,7 @@ function Cart() {
   }
 
   return (
-    <div>
+    <div className="about-us-container">
       <h1>Your Cart</h1>
       <h3>Reservation Details</h3>
       <p><strong>Email:</strong> {bookingData.email}</p>
