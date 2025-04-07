@@ -1,19 +1,20 @@
 import React, {useState} from 'react';
+import { useNavigate } from 'react-router-dom';
 import "./home.css"; // Ensure this CSS file exists for styling
 
 function Home() {
 
-  // State for email and confirmation number input
-  const [email, setEmail] = useState('');
-  const [confirmationNumber, setConfirmationNumber] = useState('');
+  const navigate = useNavigate();
 
-  // Function to handle form submission (no backend logic for now)
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log("Email:", email);
-    console.log("Confirmation Number:", confirmationNumber);
+  const handleViewReservationClick = () => {
+    navigate('/ViewReservation');
   };
-
+  const handleViewResourcesClick = () => {
+    navigate('/resources');
+  };
+  const handleGoToBookingClick = () => {
+    navigate('/book');
+  };
 
   return (
     <div className="home-container">
@@ -35,10 +36,26 @@ function Home() {
         </p>
       </div>
 
+      {/* Button Container */}
+      <div className="button-container">
+        <div className="button-item">
+          <h2>Book A Room</h2>
+          <button onClick={handleGoToBookingClick}>View Booking</button>
+        </div>
+        <div className="button-item">
+          <h2>Check Your Reservation</h2>
+          <button onClick={handleViewReservationClick}>View Reservation</button>
+        </div>
+        <div className="button-item">
+          <h2>Hotel Amenities</h2>
+          <button onClick={handleViewResourcesClick}>View Amenities</button>
+        </div>
+      </div>
+
       {/* Hero Image */}
       <div className="hero">
         <img
-          src="https://i.pinimg.com/736x/cf/ac/5a/cfac5a9621b75915922aabf962cae8fa.jpg"
+          src="https://t4.ftcdn.net/jpg/08/09/07/01/240_F_809070134_Bt1iF04VqGdvopJZ2ho2l4LpdWUgyqps.jpg"
           alt="Main Hotel"
         />
       </div>
@@ -51,27 +68,6 @@ function Home() {
         <img src="https://i.pinimg.com/736x/ff/64/9c/ff649c756429efc9df1e8779555a68ed.jpg" alt="Hotel Interior 4" />
         <img src="https://i.pinimg.com/474x/f8/de/bd/f8debd2da92d10511134c0211b3a0cf7.jpg" alt="Hotel Interior 5" />
       </div>
-      
-
-      {/* Reservation Lookup Form */}
-      <h2>Check Your Reservation</h2>
-      <form className="reservation-form" onSubmit={handleSubmit}>
-        <input 
-          type="email" 
-          placeholder="Enter your email" 
-          value={email} 
-          onChange={(e) => setEmail(e.target.value)} 
-          required 
-        />
-        <input 
-          type="text" 
-          placeholder="Enter confirmation number" 
-          value={confirmationNumber} 
-          onChange={(e) => setConfirmationNumber(e.target.value)} 
-          required 
-        />
-        <button type="submit">Check Reservation</button>
-      </form>
 
     </div>
   );
