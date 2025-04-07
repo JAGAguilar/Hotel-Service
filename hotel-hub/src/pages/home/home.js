@@ -1,16 +1,61 @@
-import React from 'react';
+import React, {useState} from 'react';
+import { useNavigate } from 'react-router-dom';
 import "./home.css"; // Ensure this CSS file exists for styling
 
 function Home() {
+
+  const navigate = useNavigate();
+
+  const handleViewReservationClick = () => {
+    navigate('/ViewReservation');
+  };
+  const handleViewResourcesClick = () => {
+    navigate('/resources');
+  };
+  const handleGoToBookingClick = () => {
+    navigate('/book');
+  };
+
   return (
     <div className="home-container">
       <h1 className="title">Hotel Hub</h1>
-      <p>Explore our booking options, check out resources, or log in to manage your account.</p>
+
+       {/* About Us Section */}
+       <div className="about-us-container">
+        <h2>About Us</h2>
+        <p>
+          Welcome to <strong>Hotel Hub</strong>, your perfect destination for comfort and luxury. 
+          Our mission is to provide an exceptional stay experience with top-notch service and elegant accommodations.
+        </p>
+        <p>
+          📍 <strong>Location:</strong> 123 Main Street, El Paso, Texas
+        </p>
+        <p>
+          Whether you're here for business or leisure, we ensure a memorable and relaxing stay.
+          Explore our booking options, check out resources, or log in to manage your account.
+        </p>
+      </div>
+
+      {/* Button Container */}
+      <div className="button-container">
+        <div className="button-item">
+          <h2>Book A Room</h2>
+          <button onClick={handleGoToBookingClick}>View Booking</button>
+        </div>
+        <div className="button-item">
+          <h2>Check Your Reservation</h2>
+          <button onClick={handleViewReservationClick}>View Reservation</button>
+        </div>
+        <div className="button-item">
+          <h2>Hotel Amenities</h2>
+          <button onClick={handleViewResourcesClick}>View Amenities</button>
+        </div>
+      </div>
 
       {/* Hero Image */}
       <div className="hero">
         <img
-          src="https://i.pinimg.com/736x/cf/ac/5a/cfac5a9621b75915922aabf962cae8fa.jpg"
+          src="https://t4.ftcdn.net/jpg/08/09/07/01/240_F_809070134_Bt1iF04VqGdvopJZ2ho2l4LpdWUgyqps.jpg"
           alt="Main Hotel"
         />
       </div>
@@ -23,6 +68,7 @@ function Home() {
         <img src="https://i.pinimg.com/736x/ff/64/9c/ff649c756429efc9df1e8779555a68ed.jpg" alt="Hotel Interior 4" />
         <img src="https://i.pinimg.com/474x/f8/de/bd/f8debd2da92d10511134c0211b3a0cf7.jpg" alt="Hotel Interior 5" />
       </div>
+
     </div>
   );
 }

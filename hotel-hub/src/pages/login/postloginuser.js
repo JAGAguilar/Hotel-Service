@@ -1,57 +1,58 @@
-// import React from 'react';
-
-// function PostLoginUser() {
-//   return (
-//     <div style={styles.container}>
-//       <h1>Welcome, User!</h1>
-//       <p>You have successfully logged in.</p>
-//     </div>
-//   );
-// }
-
-// const styles = {
-//   container: {
-//     display: 'flex',
-//     flexDirection: 'column',
-//     justifyContent: 'center',
-//     alignItems: 'center',
-//     height: '100vh',
-//     backgroundColor: '#f0f0f0',
-//   },
-// };
-
-// export default PostLoginUser;
+// Import necessary libraries and components from React and Firebase
 import React, { useState, useEffect } from 'react';
-import { db, collection, query, where, getDocs } from '../../index.js';
-import { auth } from '../../index.js';
+import { db, collection, query, where, getDocs, auth } from '../../index.js';
+// Import specific icons from the react-icons library to display visual icons on the UI
+//import { FaSignInAlt, FaSignOutAlt, FaStar, FaConciergeBell, FaKey, FaEdit, FaEllipsisH, FaBell, FaCog } from 'react-icons/fa';
 
+// Define the main React functional component
 function PostLoginUser() {
+
+  // State to hold user's availability information from Firestore
   const [availability, setAvailability] = useState([]);
+
+  // State to store current logged-in user's email
   const [userEmail, setUserEmail] = useState('');
   const [selectedTab, setSelectedTab] = useState('availability');
   const [selectedAddOns, setSelectedAddOns] = useState({});
 
+  // State to display dummy information upon clicking icons
+  const [displayInfo, setDisplayInfo] = useState(null);
+
+  // useEffect hook runs once when the component first mounts
   useEffect(() => {
+    // Retrieve the currently authenticated user from Firebase Auth
     const user = auth.currentUser;
     if (user) {
+      // Store user's email into state
       setUserEmail(user.email);
+      // Fetch user's availability data based on email
       fetchAvailability(user.email);
     }
   }, []);
 
+  // Async function to fetch availability data from Firestore for the logged-in user
   const fetchAvailability = async (email) => {
     try {
+      // Reference the 'availability' collection in Firestore
       const availabilityRef = collection(db, "availability");
+
+      // Create a query to filter availability data based on user's email
       const availabilityQuery = query(availabilityRef, where("email", "==", email));
+
+      // Execute the query and get the documents
       const availabilitySnapshot = await getDocs(availabilityQuery);
 
+      // Check if documents are found
       if (!availabilitySnapshot.empty) {
+        // Map and set the availability data from Firestore into state
         const availabilityData = availabilitySnapshot.docs.map(doc => doc.data());
         setAvailability(availabilityData);
       } else {
+        // Log message if no data is found
         console.log("No availability found for this user.");
       }
     } catch (error) {
+      // Catch and log any errors during the fetch operation
       console.error("Error fetching availability:", error);
     }
   };
@@ -80,6 +81,12 @@ function PostLoginUser() {
     }, 0);
   };
 
+  // Function to handle clicks on icons, displaying dummy information
+  const handleClick = (info) => {
+    setDisplayInfo(info);
+  };
+
+  // Return the JSX layout of the component
   return (
     <div style={styles.container}>
       <div style={styles.tabContainer}>
@@ -127,6 +134,7 @@ function PostLoginUser() {
   );
 }
 
+// Inline CSS styles used throughout the component for layout and design
 const styles = {
   container: {
     padding: '2rem',

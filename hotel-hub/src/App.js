@@ -1,21 +1,35 @@
-import React, { useState } from "react";
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { Link } from 'react-router-dom';
+import React, { useState , useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import "./App.css"; // Ensure you have styles
 import { Suspense } from 'react';
+import { onAuthStateChanged} from "firebase/auth";
+import { auth } from './index.js'; // make sure this points to your firebase config
+
 // Lazy loading pages
 const HomePage = React.lazy(() => import('./pages/home/home.js'));
 const LoginPage = React.lazy(() => import('./pages/login/login.js'));
 const RegisterPage = React.lazy(() => import('./pages/register/register.js'));
 const BookingPage = React.lazy(() => import('./pages/booking/booking.js'));
 const ResourcesPage = React.lazy(() => import('./pages/resources/resources.js'));
-const AdminReservations = React.lazy(() => import('./pages/admin/reservations.js')); // Updated name to PascalCase
+const AdminReservations = React.lazy(() => import('./pages/admin/reservations.js'));
 const PostLoginAdmin = React.lazy(() => import('./pages/login/postloginadmin.js'));
 const PostLoginUser = React.lazy(() => import('./pages/login/postloginuser.js'));
 const CartPage = React.lazy(() => import('./pages/booking/Cart.js')); // Make sure this file exists
+const NoLoginReservation = React.lazy(() => import('./pages/booking/reservationDetails.js'))//potentially edit this
+const AdminFinances = React.lazy(()=> import('./pages/admin/finances.js'));
+const AdminRooms = React.lazy(()=> import('./pages/admin/rooms.js'));
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+  
+    return () => unsubscribe(); // cleanup listener on unmount
+  }, []);
 
   return (
     <Router>
@@ -37,11 +51,19 @@ function App() {
           </button>
 
           {/* Navigation Links */}
+          {/* Navigation Links */}
           <nav className={`nav-links ${isMenuOpen ? "show" : ""}`}>
             <ul>
               <li><Link to="/">Home</Link></li>
+
+              {!user && (
               <li><Link to="/login">Login</Link></li>
+              )} {/* Login Disappears if user logged in */}
               <li><Link to="/register">Register</Link></li>
+              <li><Link to="/book">Booking</Link></li>
+              <li><Link to="/resources">More Information</Link></li>
+              <li><Link to="/reservations">Admin Home Page</Link></li>
+              <li><Link to="/viewReservation">View Reservation</Link></li>
               <li><Link to="/book">Booking Page</Link></li>
               <li><Link to="/resources">Resources Page</Link></li>
               <li><Link to="/reservations">Admin Home Page</Link></li>
@@ -53,16 +75,20 @@ function App() {
         {/* Main Routes */}
         <div className="main-content">
           <Suspense fallback={<div>Loading...</div>}>
-            <Routes>
+          <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/book" element={<BookingPage />} />
               <Route path="/resources" element={<ResourcesPage />} />
               <Route path="/reservations" element={<AdminReservations />} />
+              <Route path="/reservations" element={<AdminReservations />} />
               <Route path="/postloginadmin" element={<PostLoginAdmin />} />
               <Route path="/postloginuser" element={<PostLoginUser />} />
               <Route path="/cart" element={<CartPage />} /> {/* Route to Cart page */}
+              <Route path="/NoLoginReservation/:id" element={<NoLoginReservation/>} />
+              <Route path="/finances" element={<AdminFinances/>} />
+              <Route path="/adminRooms" element={<AdminRooms/>} />
             </Routes>
           </Suspense>
         </div>
