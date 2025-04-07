@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
-import { db, collection, deleteDoc, query, where, onSnapshot, getDocs, updateDoc,getDoc, doc } from "../../index.js";
+import { db, collection, deleteDoc, query, where, onSnapshot, getDocs, updateDoc, getDoc, doc } from "../../index.js";
 
 function AdminReservations() {
   const navigate = useNavigate();
@@ -147,12 +147,12 @@ function AdminReservations() {
       try {
         await deleteDoc(doc(db, "availability", reservation.id)); // Delete reservation
         alert("Reservation deleted successfully!");
-  
+
         // Remove it from state after deletion
         setReservations((prevReservations) =>
           prevReservations.filter((res) => res.id !== reservation.id)
         );
-  
+
         setEditModalOpen(false); // Close the edit modal if open
         setViewModalOpen(false);
       } catch (error) {
@@ -164,7 +164,7 @@ function AdminReservations() {
 
   const deleteRoom = async (roomNum) => {
 
-    const room = reservationRoomDetails.find(r=> r.id === roomNum);
+    const room = reservationRoomDetails.find(r => r.id === roomNum);
     /* Remove 1 room from the reservation */
     if (!selectedReservation || !room) return;
 
@@ -173,8 +173,8 @@ function AdminReservations() {
       `Are you sure you want to remove Room ${room.id} from this reservation?`
     );
 
-    if(confirmDelete){
-      try{
+    if (confirmDelete) {
+      try {
 
         /* remove room number from selected reservation rooms list */
         const updatedRooms = selectedReservation.roomNumbers.filter(
@@ -187,7 +187,7 @@ function AdminReservations() {
         }
 
         /* find the reservation in firestore*/
-        const reservationRef  = doc(db, "availability", selectedReservation.id);
+        const reservationRef = doc(db, "availability", selectedReservation.id);
 
         /* update reservation in firestore with updated rooms list */
         await updateDoc(reservationRef, { roomNumbers: updatedRooms });
@@ -205,7 +205,7 @@ function AdminReservations() {
           prevRooms.filter((r) => r.id !== room.id)
         );
 
-      }catch(error) {
+      } catch (error) {
         console.error("Error removing room:", error);
         alert("Failed to remove the room.");
 
@@ -275,15 +275,15 @@ function AdminReservations() {
               {Array.isArray(selectedReservation.roomNumbers)
                 ? selectedReservation.roomNumbers.map((num, index) => (
                   <span key={index} style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <><button
-                    key={index}
-                    className="room-button"
-                    onClick={() => handleRoomSelection(num)}
-                    style={{ cursor: "pointer", color: "blue", textDecoration: "underline" }}
-                  >
-                    {num}
-                  </button>
-                  <button className="remove-room-button" onClick={() => deleteRoom(num)}>❌ </button></>
+                    <><button
+                      key={index}
+                      className="room-button"
+                      onClick={() => handleRoomSelection(num)}
+                      style={{ cursor: "pointer", color: "blue", textDecoration: "underline" }}
+                    >
+                      {num}
+                    </button>
+                      <button className="remove-room-button" onClick={() => deleteRoom(num)}>❌ </button></>
                   </span>
                 )) : selectedReservation.roomNumber}</p>
             {/* Display selected room details */}

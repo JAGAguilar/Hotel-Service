@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 
 
 // Define the main React functional component
-function PostLoginUser() {
+function PostLoginAdmin(){
 
   // State to hold user's availability information from Firestore
   const [availability, setAvailability] = useState([]);
@@ -91,7 +91,7 @@ function PostLoginUser() {
         {/* Icons/buttons section */}
         <div style={styles.iconsSection}>
           {/* Button for Checking Rooms */}
-          <button style={styles.iconItem} onClick={() => handleClick('Rooms: Dummy check-in data')}>
+          <button style={styles.iconItem} onClick={() => navigate('/adminRooms')}>
             <FaEdit style={styles.iconCircle} />
             <span>Rooms</span>
           </button>
@@ -121,7 +121,7 @@ function PostLoginUser() {
           </button>
 
           {/* Button for Digital Room Key icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Finances: Dummy digital room key details')}>
+          <button style={styles.iconItem} onClick={() => navigate('/finances') }>
             <FaMoneyBill style={styles.iconCircle} />
             <span>Finances</span>
           </button>
@@ -245,4 +245,4 @@ const styles = {
 };
 
 // Export the component as default to be used elsewhere
-export default PostLoginUser;
+export default PostLoginAdmin;
