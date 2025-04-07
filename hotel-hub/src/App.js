@@ -57,7 +57,6 @@ function App() {
               {!user && (
               <li><Link to="/login">Login</Link></li>
               )} {/* Login Disappears if user logged in */}
-              <li><Link to="/register">Register</Link></li>
               <li><Link to="/book">Booking</Link></li>
               <li><Link to="/resources">More Information</Link></li>
               <li><Link to="/reservations">Admin Home Page</Link></li>
