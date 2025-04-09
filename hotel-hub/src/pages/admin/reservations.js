@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
-import { db, collection, deleteDoc, query, where, onSnapshot, getDocs, updateDoc,getDoc, doc } from "../../index.js";
+import { db, collection, deleteDoc, query, where, onSnapshot, getDocs, updateDoc, getDoc, doc } from "../../index.js";
 
 function AdminReservations() {
   const navigate = useNavigate();
@@ -147,12 +147,12 @@ function AdminReservations() {
       try {
         await deleteDoc(doc(db, "availability", reservation.id)); // Delete reservation
         alert("Reservation deleted successfully!");
-  
+
         // Remove it from state after deletion
         setReservations((prevReservations) =>
           prevReservations.filter((res) => res.id !== reservation.id)
         );
-  
+
         setEditModalOpen(false); // Close the edit modal if open
         setViewModalOpen(false);
       } catch (error) {
@@ -164,7 +164,7 @@ function AdminReservations() {
 
   const deleteRoom = async (roomNum) => {
 
-    const room = reservationRoomDetails.find(r=> r.id === roomNum);
+    const room = reservationRoomDetails.find(r => r.id === roomNum);
     /* Remove 1 room from the reservation */
     if (!selectedReservation || !room) return;
 
@@ -173,8 +173,8 @@ function AdminReservations() {
       `Are you sure you want to remove Room ${room.id} from this reservation?`
     );
 
-    if(confirmDelete){
-      try{
+    if (confirmDelete) {
+      try {
 
         /* remove room number from selected reservation rooms list */
         const updatedRooms = selectedReservation.roomNumbers.filter(
@@ -187,7 +187,7 @@ function AdminReservations() {
         }
 
         /* find the reservation in firestore*/
-        const reservationRef  = doc(db, "availability", selectedReservation.id);
+        const reservationRef = doc(db, "availability", selectedReservation.id);
 
         /* update reservation in firestore with updated rooms list */
         await updateDoc(reservationRef, { roomNumbers: updatedRooms });
@@ -205,7 +205,7 @@ function AdminReservations() {
           prevRooms.filter((r) => r.id !== room.id)
         );
 
-      }catch(error) {
+      } catch (error) {
         console.error("Error removing room:", error);
         alert("Failed to remove the room.");
 
@@ -217,7 +217,9 @@ function AdminReservations() {
     <div className="container mt-5">
       <div className="card p-4 shadow-sm">
         {/** Back Button*/}
-        <button className='btn btn-secondary fixed-top-left' onClick={() => navigate('/postloginadmin')}>  ⬅Back </button>
+      <div className='back-button-container'>
+      <button className='back-button' onClick={() => navigate(-1)}>  ⬅Back </button>
+      </div>
         <h3 className="text-center mb-3">All Reservations</h3>
         <div className="table-responsive">
           <table className="table table-bordered table-striped text-center">
@@ -275,15 +277,15 @@ function AdminReservations() {
               {Array.isArray(selectedReservation.roomNumbers)
                 ? selectedReservation.roomNumbers.map((num, index) => (
                   <span key={index} style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <><button
-                    key={index}
-                    className="room-button"
-                    onClick={() => handleRoomSelection(num)}
-                    style={{ cursor: "pointer", color: "blue", textDecoration: "underline" }}
-                  >
-                    {num}
-                  </button>
-                  <button className="remove-room-button" onClick={() => deleteRoom(num)}>❌ </button></>
+                    <><button
+                      key={index}
+                      className="room-button"
+                      onClick={() => handleRoomSelection(num)}
+                      style={{ cursor: "pointer", color: "blue", textDecoration: "underline" }}
+                    >
+                      {num}
+                    </button>
+                      <button className="remove-room-button" onClick={() => deleteRoom(num)}>❌ </button></>
                   </span>
                 )) : selectedReservation.roomNumber}</p>
             {/* Display selected room details */}
@@ -309,6 +311,31 @@ function AdminReservations() {
 
       <style>
         {`
+
+        .back-button-container {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+      }
+
+      .back-button {
+        padding: 10px 20px;
+        background-color: #ff7f50;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .back-button:hover {
+        background-color: #e0e0e0;
+        color: #000;
+        box-shadow: 0 3px 7px rgba(0, 0, 0, 0.15);
+      }
 
     .room-list {
       margin-bottom: 10px;

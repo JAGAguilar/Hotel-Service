@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import{ db, auth, collection, query, where, getDocs } from '../../index.js';
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import { useNavigate } from '../../index.js';
 //import { useNavigate } from 'react-router-dom';  // Import useNavigate for routing
 
@@ -98,7 +98,7 @@ function Login() {
               <button type="submit" style={styles.button}>Sign In</button>
               <div style={styles.links}>
                 <span style={styles.link} role="button">Forgot password?</span>
-                <span style={styles.link} role="button">Register?</span>
+                <span style={styles.link} role="button" onClick={() => navigate("/register")}>Register?</span>
               </div>
             </form>
           </div>
@@ -119,6 +119,16 @@ export async function logOut(){ // unused logout functionality, needs button and
     console.error("Logout error: " + error.message);
   }
 }
+onAuthStateChanged(auth, async (user)=> {
+  if(user){
+      console.log("Logged in User: ", user.email)
+      // await fetchUserData(user.uid)
+      
+  }else{
+      console.log("No user is signed in")
+  }
+})
+
 
 // Styles
 const styles = {

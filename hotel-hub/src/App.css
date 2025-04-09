@@ -100,16 +100,16 @@ body {
 
 /* Page Title */
 .title {
-  font-size: 32px;
+  font-size: 48px;
   font-weight: bold;
 }
 
 /* === Hero Image Styling (Large Banner Image) === */
 .hero img {
   width: 100%; /* Ensure it spans the full width */
-  max-width: 900px; /* Prevent excessive stretching */
+  max-width: 1000px; /* Prevent excessive stretching */
   height: 600px; /* Fixed height for consistency */
-  object-fit: cover; /* Prevents distortion while covering area */
+  object-fit: fill; /* Prevents distortion while covering area */
   border-radius: 10px; /* Rounded corners */
   display: block;
   margin: 0 auto; /* Centers the image */
@@ -122,7 +122,7 @@ body {
   gap: 20px; /* Space between images */
   justify-content: center;
   align-items: center;
-  max-width: 1000px; /* Restrict width */
+  max-width: 1100px; /* Restrict width */
   margin: 30px auto; /* Centering the grid */
 }
 
@@ -169,4 +169,37 @@ body {
   margin: 20px auto; /* Center align */
   text-align: center;
   box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+}
+
+.button-container {
+  display: flex;
+  flex-direction: row; /* Aligns buttons in a horizontal row */
+  justify-content: center; /* Centers the buttons horizontally */
+  align-items: center; /* Ensures buttons are vertically centered */
+  background-color: rgba(255, 255, 255, 0.6); /* White with 60% transparency */
+  padding: 2rem;
+  border-radius: 10px;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Soft shadow for the container */
+  margin-top: 2rem;
+}
+
+.button-item {
+  margin: 0 1rem; /* Horizontal margin between the buttons */
+}
+
+.button-item button {
+  padding: 0.8rem 1.2rem;
+  font-size: 1rem;
+  background-color: white; /* White background */
+  color: #000000; /* Text Color */
+  border: 2px solid #000000; /* Border */
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.button-item button:hover {
+  background-color: #007bff; /* Blue background on hover */
+  color: white; /* White text on hover */
+  border-color: #0056b3; /* Darker blue border on hover */
 }
