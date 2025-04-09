@@ -7,7 +7,9 @@ function AdminFinances (){
     const navigate = useNavigate();
     const [pricesModalOpen, setPricesModalOpen] = useState(false);
 
-    const handlePriceClick = {}
+    const handlePriceClick = () =>{
+        setPricesModalOpen(true);
+    }
 
     return (
       <div >
@@ -15,9 +17,22 @@ function AdminFinances (){
        
         
         <div >
-          <button >
-            Update Pricing;
-          </button>
+          <button onCLick={handlePriceClick()} >Update Pricing</button>
+          {/* Update Prices Section */}
+          {pricesModalOpen && (
+            <div class="container mt-4">
+                <div class="card p--4 shadow-sm">
+                    <h3 class="text-center mb-3"> Update Prices</h3>
+                    <form id="updatePrices">
+                        <div class="mb-3">
+                            <label for="prices"class="form-label" > Prices</label>
+
+
+                        </div>
+                    </form>
+                </div>
+            </div>
+          )}
           <button >
             Invoices
           </button>

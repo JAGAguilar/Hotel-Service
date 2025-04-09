@@ -8,7 +8,7 @@ function AdminRooms() {
     const [addModalOpen, setAddModalOpen] = useState(false);
     const [floorNum, setFloorNum] = useState('');
     const [roomType, setRoomType] = useState('');
-    const [smoking, setSmoking] = useState(false);
+
     const [accessibility, setAccessibility] = useState(false);
 
     const handleAddClick = () => {
@@ -16,21 +16,26 @@ function AdminRooms() {
 
     };
 
+    async function findRoomNumber() {
+        
+    }
 
     const addRoom = async function () {
         // is clean will be true on default and available will be true on default
         try{
-            const roomsRef = doc(doc, "rooms", )
+            const roomNum = await findRoomNumber();
+            const roomsRef = doc(doc, "rooms", roomNum);
 
             await setDoc(roomsRef, {
                 available: true,
                 isClean: true,
                 roomType: roomType,
-                smoking: smoking,
+             
                 accessibility: accessibility
             })
 
         }catch(error){
+            console.error();
 
         }
 
@@ -79,13 +84,7 @@ function AdminRooms() {
                                 </select>
 
                             </div>
-                            <div className="mb-3 form-check">
-                                <input type="checkbox" className="form-check-input" id="smokingCheck" checked={smoking} onChange={(e) => setSmoking(e.target.checked)}
-                                />
-                                <label className="form-check-label" htmlFor="smokingCheck">
-                                    Smoking?
-                                </label>
-                            </div>
+                            
                             <div className="mb-3 form-check">
                                 <input type="checkbox" className="form-check-input" id="accessibleCheck" checked={accessibility} onChange={(e) => setAccessibility(e.target.checked)}
                                 />
