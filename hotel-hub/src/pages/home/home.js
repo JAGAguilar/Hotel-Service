@@ -4,18 +4,17 @@ import "./home.css"; // Ensure this CSS file exists for styling
 
 function Home() {
 
-  // State for email and confirmation number input
-  const [email, setEmail] = useState('');
-  const [confirmationNumber, setConfirmationNumber] = useState('');
-  const navigate = useNavigate(); // Initialize navigation
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    
-    // Navigate to reservation details page using confirmation number
-    navigate(`/NoLoginReservation/${confirmationNumber}`);
+  const handleViewReservationClick = () => {
+    navigate('/ViewReservation');
   };
-
+  const handleViewResourcesClick = () => {
+    navigate('/resources');
+  };
+  const handleGoToBookingClick = () => {
+    navigate('/book');
+  };
 
   return (
     <div className="home-container">
@@ -37,30 +36,26 @@ function Home() {
         </p>
       </div>
 
-       {/* Reservation Lookup Form */}
-      <form className="about-us-container" onSubmit={handleSubmit}>
-      <h2>Check Your Reservation</h2>
-        <input 
-          type="email" 
-          placeholder="Enter your email" 
-          value={email} 
-          onChange={(e) => setEmail(e.target.value)} 
-          required 
-        />
-        <input 
-          type="text" 
-          placeholder="Enter confirmation number" 
-          value={confirmationNumber} 
-          onChange={(e) => setConfirmationNumber(e.target.value)} 
-          required 
-        />
-        <button type="submit">Check Reservation</button>
-      </form>
+      {/* Button Container */}
+      <div className="button-container">
+        <div className="button-item">
+          <h2>Book A Room</h2>
+          <button onClick={handleGoToBookingClick}>View Booking</button>
+        </div>
+        <div className="button-item">
+          <h2>Check Your Reservation</h2>
+          <button onClick={handleViewReservationClick}>View Reservation</button>
+        </div>
+        <div className="button-item">
+          <h2>Hotel Amenities</h2>
+          <button onClick={handleViewResourcesClick}>View Amenities</button>
+        </div>
+      </div>
 
       {/* Hero Image */}
       <div className="hero">
         <img
-          src="https://i.pinimg.com/736x/cf/ac/5a/cfac5a9621b75915922aabf962cae8fa.jpg"
+          src="https://t4.ftcdn.net/jpg/08/09/07/01/240_F_809070134_Bt1iF04VqGdvopJZ2ho2l4LpdWUgyqps.jpg"
           alt="Main Hotel"
         />
       </div>

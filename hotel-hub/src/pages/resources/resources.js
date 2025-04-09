@@ -3,13 +3,55 @@ import { db, addDoc, collection } from '../../index.js';
 
 function Amenities() {
   const amenities = [
-    { id: 1, name: 'Bar', description: 'A place within the hotel where guests can order any alcoholic and non-alcoholic beverages.', hours: '24/7' },
-    { id: 2, name: 'Pools', description: 'Swimming facilities available for leisure and exercise.', hours: '10:00 - 22:00' },
-    { id: 3, name: 'Breakfast', description: 'A meal service provided by the hotel, often included in the room rate.', hours: '06:00 - 12:00' },
-    { id: 4, name: 'Gym', description: 'A room or area equipped with exercise machines and weights for physical workouts.', hours: '06:00 - 12:00' },
-    { id: 5, name: 'Laundry Room', description: 'Facilities for guests to wash and dry their clothing during their stay.', hours: '24/7' },
-    { id: 6, name: 'Business Center', description: 'A dedicated space with office facilities like computers, printers, and internet access.', hours: '24/7' },
-    { id: 7, name: 'Spa', description: 'Escape to a sanctuary of relaxation and rejuvenation at our full-service spa.', hours: '08:00 - 18:00' },
+    {
+      id: 1,
+      name: 'Bar',
+      description: 'A place within the hotel where guests can order any alcoholic and non-alcoholic beverages.',
+      hours: '24/7',
+      image: 'https://t4.ftcdn.net/jpg/09/93/46/21/240_F_993462192_WNyPpyD9bj5adxd5l8CTc1FCedALar4P.jpg'
+    },
+    {
+      id: 2,
+      name: 'Pool',
+      description: 'Swimming facilities available for leisure and exercise.',
+      hours: '10:00 - 22:00',
+      image: 'https://t3.ftcdn.net/jpg/11/06/64/20/240_F_1106642084_mohDypTZaOz7sLtfL4zEtg7xvYePW4Ib.jpg'
+    },
+    {
+      id: 3,
+      name: 'Breakfast',
+      description: 'A meal service provided by the hotel, often included in the room rate.',
+      hours: '06:00 - 12:00',
+      image: 'https://t3.ftcdn.net/jpg/00/47/89/98/240_F_47899888_e4TUMinqH8mNmZkjmRvlMKGtguDenzfI.jpg'
+    },
+    {
+      id: 4,
+      name: 'Gym',
+      description: 'A room or area equipped with exercise machines and weights for physical workouts.',
+      hours: '06:00 - 12:00',
+      image: 'https://t3.ftcdn.net/jpg/00/72/54/62/240_F_72546296_eJMh350icdrzQsmGR5kt9ZPdQv8D7imc.jpg'
+    },
+    {
+      id: 5,
+      name: 'Laundry Room',
+      description: 'Facilities for guests to wash and dry their clothing during their stay.',
+      hours: '24/7',
+      image: 'https://t4.ftcdn.net/jpg/00/99/27/93/240_F_99279312_acooCiDwAdrQCdeDRirlShe2onMaEiVf.jpg'
+    },
+    {
+      id: 6,
+      name: 'Business Center',
+      description: 'A dedicated space with office facilities like computers, printers, and internet access.',
+      hours: '24/7',
+      image: 'https://t4.ftcdn.net/jpg/09/01/59/39/240_F_901593975_vyBCCQLEZEvdqufl9C4yYFBghOy4kade.jpg'
+    },
+    {
+      id: 7,
+      name: 'Spa',
+      description: 'Escape to a sanctuary of relaxation and rejuvenation at our full-service spa.',
+      hours: '08:00 - 18:00',
+      image: 'https://t3.ftcdn.net/jpg/00/02/70/38/240_F_2703876_0WXhMVJydIaFPisWK8eoxcmwxcH4bl.jpg'
+    }
   ];
 
   const hotelInfo = [
@@ -21,19 +63,25 @@ function Amenities() {
   ];
 
   return (
+
+
     <div style={styles.container}>
       <h1 style={styles.title}>Amenities</h1>
 
-      {/* Amenities Grid */}
-      <div style={styles.amenitiesGrid}>
-        {amenities.map(amenity => (
-          <div key={amenity.id} style={styles.amenityCard}>
-            <h3 style={styles.amenityTitle}>{amenity.name}</h3>
-            <p style={styles.amenityDescription}>{amenity.description}</p>
-            <p style={styles.amenityHours}><strong>Hours:</strong> {amenity.hours}</p>
-          </div>
-        ))}
-      </div>
+    <div style={styles.amenitiesGrid}>
+      {amenities.map(amenity => (
+        <div key={amenity.id} style={styles.amenityCard}>
+          <img
+            src={amenity.image}
+            alt={amenity.name}
+            style={styles.amenityImage}
+          />
+          <h3 style={styles.amenityTitle}>{amenity.name}</h3>
+          <p style={styles.amenityDescription}>{amenity.description}</p>
+          <p style={styles.amenityHours}><strong>Hours:</strong> {amenity.hours}</p>
+        </div>
+      ))}
+    </div>
 
       {/* Accessibility & Hotel Information */}
       <div style={styles.infoContainer}>
@@ -86,6 +134,15 @@ function Amenities() {
 
 // Styles
 const styles = {
+
+  amenityImage: {
+    width: '100%',
+    height: '300px',
+    objectFit: 'cover',
+    borderRadius: '6px',
+    marginBottom: '0.5rem'
+  },
+
   container: {
     padding: '2rem',
     maxWidth: '1200px',
@@ -99,8 +156,8 @@ const styles = {
   },
   amenitiesGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-    gap: '1rem',
+    gridTemplateColumns: 'repeat(2, 1fr)', // 2 columns
+    gap: '1.5rem',
     marginBottom: '2rem'
   },
   amenityCard: {

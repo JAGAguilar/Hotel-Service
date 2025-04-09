@@ -38,15 +38,16 @@ function App() {
             ☰
           </button>
 
-          {/* Navigation Links - TODO: re work to be based on admin status */}
+          {/* Navigation Links */}
           <nav className={`nav-links ${isMenuOpen ? "show" : ""}`}>
             <ul>
               <li><Link to="/">Home</Link></li>
               <li><Link to="/login">Login</Link></li>
               <li><Link to="/register">Register</Link></li>
-              <li><Link to="/book">Booking Page</Link></li>
-              <li><Link to="/resources">Resources Page</Link></li>
-              <li><Link to="/reservations">Admin Home Page</Link></li> {/* */}
+              <li><Link to="/book">Booking</Link></li>
+              <li><Link to="/resources">More Information</Link></li>
+              <li><Link to="/reservations">Admin Home Page</Link></li>
+              <li><Link to="/viewReservation">View Reservation</Link></li>
             </ul>
           </nav>
         </aside>

@@ -207,7 +207,7 @@ function Booking() {
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
-      {/* Left Panel */}
+      {/* Left Panel Booking */}
       <div style={{ width: '350px', padding: '1rem', backgroundColor: '#f0f0f0' }}>
         <h1>Booking Page</h1>
         <form>
