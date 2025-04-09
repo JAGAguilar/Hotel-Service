@@ -217,7 +217,9 @@ function AdminReservations() {
     <div className="container mt-5">
       <div className="card p-4 shadow-sm">
         {/** Back Button*/}
-        <button className='btn btn-secondary fixed-top-left' onClick={() => navigate('/postloginadmin')}>  ⬅Back </button>
+      <div className='back-button-container'>
+      <button className='back-button' onClick={() => navigate(-1)}>  ⬅Back </button>
+      </div>
         <h3 className="text-center mb-3">All Reservations</h3>
         <div className="table-responsive">
           <table className="table table-bordered table-striped text-center">
@@ -309,6 +311,31 @@ function AdminReservations() {
 
       <style>
         {`
+
+        .back-button-container {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+      }
+
+      .back-button {
+        padding: 10px 20px;
+        background-color: #ff7f50;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .back-button:hover {
+        background-color: #e0e0e0;
+        color: #000;
+        box-shadow: 0 3px 7px rgba(0, 0, 0, 0.15);
+      }
 
     .room-list {
       margin-bottom: 10px;

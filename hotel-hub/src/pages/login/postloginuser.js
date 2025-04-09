@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { db, collection, query, where, getDocs, auth } from '../../index.js';
 // Import specific icons from the react-icons library to display visual icons on the UI
-import { FaSignInAlt, FaSignOutAlt, FaStar, FaConciergeBell, FaKey, FaEdit, FaEllipsisH, FaBell, FaCog } from 'react-icons/fa';
+//import { FaSignInAlt, FaSignOutAlt, FaStar, FaConciergeBell, FaKey, FaEdit, FaEllipsisH, FaBell, FaCog } from 'react-icons/fa';
 
 // Define the main React functional component
 function PostLoginUser() {
@@ -12,6 +12,8 @@ function PostLoginUser() {
 
   // State to store current logged-in user's email
   const [userEmail, setUserEmail] = useState('');
+  const [selectedTab, setSelectedTab] = useState('availability');
+  const [selectedAddOns, setSelectedAddOns] = useState({});
 
   // State to display dummy information upon clicking icons
   const [displayInfo, setDisplayInfo] = useState(null);
@@ -55,6 +57,30 @@ function PostLoginUser() {
     }
   };
 
+  const addOns = [
+    { name: "Extra Pillows", price: 5 },
+    { name: "Extra Towels", price: 5 },
+    { name: "Extra Blankets", price: 10 },
+    { name: "Breakfast per Day", price: 20 },
+    { name: "Valet Parking", price: 30 },
+    { name: "Memory Foam Mattress", price: 75 },
+    { name: "Stocked Mini Fridge (Non-Alcoholic) per Day", price: 50 },
+    { name: "Stocked Mini Fridge (Alcoholic) per Day", price: 75 }
+  ];
+
+  const handleAddOnChange = (name, value) => {
+    setSelectedAddOns(prev => ({
+      ...prev,
+      [name]: value ? parseInt(value, 10) : 0
+    }));
+  };
+
+  const calculateTotal = () => {
+    return addOns.reduce((total, addOn) => {
+      return total + (selectedAddOns[addOn.name] || 0) * addOn.price;
+    }, 0);
+  };
+
   // Function to handle clicks on icons, displaying dummy information
   const handleClick = (info) => {
     setDisplayInfo(info);
@@ -62,176 +88,87 @@ function PostLoginUser() {
 
   // Return the JSX layout of the component
   return (
-    // Main container div
-    <div style={styles.page}>
-      {/* Inner container div */}
-      <div style={styles.main}>
-        {/* Header section with welcome text and icons */}
-        <div style={styles.header}>
-          <h2 style={{ margin: 0 }}>WELCOME, USER</h2>
-          <div>
-            <FaBell style={styles.topIcon} />
-            <FaCog style={styles.topIcon} />
-          </div>
-        </div>
+    <div style={styles.container}>
+      <div style={styles.tabContainer}>
+        <button onClick={() => setSelectedTab('availability')} style={styles.tabButton}>Availability</button>
+        <button onClick={() => setSelectedTab('addons')} style={styles.tabButton}>Add-Ons</button>
+      </div>
 
-        {/* Icons/buttons section */}
-        <div style={styles.iconsSection}>
-          {/* Button for Check In icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Check In details: Dummy check-in data')}>
-            <FaSignInAlt style={styles.iconCircle} />
-            <span>Check In</span>
-          </button>
-
-          {/* Button for Check Out icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Check Out details: Dummy check-out data')}>
-            <FaSignOutAlt style={styles.iconCircle} />
-            <span>Check Out</span>
-          </button>
-
-          {/* Button for Loyalty Program icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Loyalty Program: Dummy loyalty program details')}>
-            <FaStar style={styles.iconCircle} />
-            <span>Loyalty Program</span>
-          </button>
-
-          {/* Button for Room Service icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Room Service: Dummy room service details')}>
-            <FaConciergeBell style={styles.iconCircle} />
-            <span>Room Service</span>
-          </button>
-
-          {/* Button for Digital Room Key icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Digital Room Key: Dummy digital room key details')}>
-            <FaKey style={styles.iconCircle} />
-            <span>Digital Room Key</span>
-          </button>
-
-          {/* Button for Modify Reservation icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Modify Reservation: Dummy modify reservation details')}>
-            <FaEdit style={styles.iconCircle} />
-            <span>Modify Reservation</span>
-          </button>
-
-          {/* Button for More icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('More: Dummy more options details')}>
-            <FaEllipsisH style={styles.iconCircle} />
-            <span>More</span>
-          </button>
-        </div>
-
-        {/* Section to display dummy data when an icon is clicked */}
-        {displayInfo && (
-          <div style={styles.displaySection}>
-            <p>{displayInfo}</p>
-            <button style={styles.closeButton} onClick={() => setDisplayInfo(null)}>Close</button>
-          </div>
-        )}
-
-        {/* Section displaying user's availability information */}
-        <div style={styles.availability}>
-          <h3>Your Availability</h3>
+      {selectedTab === 'availability' ? (
+        <div>
+          <h2>Your Availability</h2>
           {availability.length > 0 ? (
-            // Map and render availability cards if data exists
             availability.map((avail, index) => (
               <div key={index} style={styles.availabilityCard}>
-                <p><strong>Room:</strong> {avail.roomNumber}</p>
+                <p><strong>Room Number:</strong> {avail.roomNumber}</p>
                 <p><strong>Active:</strong> {avail.active ? 'Yes' : 'No'}</p>
-                <p><strong>Check-In:</strong> {avail.checkIn.toDate().toLocaleString()}</p>
-                <p><strong>Check-Out:</strong> {avail.checkOut.toDate().toLocaleString()}</p>
+                <p><strong>Check-In:</strong> {avail.checkIn.toDate().toString()}</p>
+                <p><strong>Check-Out:</strong> {avail.checkOut.toDate().toString()}</p>
               </div>
             ))
           ) : (
-            // Display a message if no availability data found
             <p>No availability found for this user.</p>
           )}
         </div>
-      </div>
+      ) : (
+        <div>
+          <h2>Hotel Room Add-Ons & Pricing</h2>
+          {addOns.map((addOn, index) => (
+            <div key={index} style={styles.addOnCard}>
+              <label>
+                {addOn.name} - ${addOn.price} each
+                <input 
+                  type="number" 
+                  min="0" 
+                  value={selectedAddOns[addOn.name] || ''} 
+                  onChange={(e) => handleAddOnChange(addOn.name, e.target.value)} 
+                  style={styles.inputField}
+                />
+              </label>
+            </div>
+          ))}
+          <h3>Total: ${calculateTotal()}</h3>
+        </div>
+      )}
     </div>
   );
 }
 
 // Inline CSS styles used throughout the component for layout and design
 const styles = {
-  page: {
+  container: {
+    padding: '2rem',
+    textAlign: 'center',
+  },
+  tabContainer: {
     display: 'flex',
     justifyContent: 'center',
-    fontFamily: 'Arial, sans-serif',
-    minHeight: '100vh',
-    backgroundColor: '#ececec',
-    padding: '30px'
+    marginBottom: '1rem',
   },
-  main: {
-    width: '100%',
-    maxWidth: '1200px',
-    backgroundColor: '#ffffff',
-    borderRadius: '10px',
-    padding: '20px',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-  },
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingBottom: '10px',
-    borderBottom: '1px solid #ddd',
-    marginBottom: '20px'
-  },
-  topIcon: {
-    fontSize: '20px',
+  tabButton: {
+    margin: '0 1rem',
+    padding: '0.5rem 1rem',
     cursor: 'pointer',
-    marginLeft: '15px'
-  },
-  iconsSection: {
-    display: 'flex',
-    justifyContent: 'space-around',
-    padding: '20px 0',
-    flexWrap: 'wrap',
-    gap: '10px'
-  },
-  iconItem: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    width: '120px',
-    cursor: 'pointer',
-    background: 'none',
-    border: 'none'
-  },
-  iconCircle: {
-    fontSize: '30px',
-    padding: '15px',
-    backgroundColor: '#fff8b8',
-    borderRadius: '50%',
-    marginBottom: '5px'
-  },
-  availability: {
-    marginTop: '20px'
   },
   availabilityCard: {
     backgroundColor: '#f8f8f8',
-    padding: '15px',
+    padding: '1rem',
+    marginBottom: '1rem',
     borderRadius: '8px',
-    marginBottom: '10px',
-    boxShadow: '0px 2px 6px rgba(0,0,0,0.1)'
+    boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.1)',
   },
-  displaySection: {
-    margin: '20px auto',
-    padding: '15px',
-    backgroundColor: '#e1f5fe',
+  addOnCard: {
+    backgroundColor: '#e8e8e8',
+    padding: '1rem',
+    marginBottom: '0.5rem',
     borderRadius: '8px',
-    textAlign: 'center'
+    boxShadow: '0px 2px 5px rgba(0, 0, 0, 0.1)',
   },
-  closeButton: {
-    marginTop: '10px',
-    padding: '8px 12px',
-    cursor: 'pointer',
-    backgroundColor: '#29b6f6',
-    color: '#fff',
-    border: 'none',
-    borderRadius: '4px'
+  inputField: {
+    marginLeft: '10px',
+    width: '50px',
+    textAlign: 'center',
   }
 };
 
-// Export the component as default to be used elsewhere
 export default PostLoginUser;
