@@ -59,7 +59,7 @@ function App() {
               )} {/* Login Disappears if user logged in */}
               <li><Link to="/book">Booking</Link></li>
               <li><Link to="/resources">More Information</Link></li>
-              <li><Link to="/reservations">Admin Home Page</Link></li>
+              
               <li><Link to="/viewReservation">View Reservation</Link></li>
             </ul>
           </nav>

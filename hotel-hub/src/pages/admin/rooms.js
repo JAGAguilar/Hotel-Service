@@ -17,12 +17,12 @@ function AdminRooms() {
     };
 
     async function findRoomNumber() {
-        
+
     }
 
     const addRoom = async function () {
         // is clean will be true on default and available will be true on default
-        try{
+        try {
             const roomNum = await findRoomNumber();
             const roomsRef = doc(doc, "rooms", roomNum);
 
@@ -30,11 +30,11 @@ function AdminRooms() {
                 available: true,
                 isClean: true,
                 roomType: roomType,
-             
+
                 accessibility: accessibility
             })
 
-        }catch(error){
+        } catch (error) {
             console.error();
 
         }
@@ -44,6 +44,10 @@ function AdminRooms() {
     return (
         <div >
             <h1>Rooms!</h1>
+            {/** Back Button*/}
+            <div className='back-button-container'>
+                <button className='back-button' onClick={() => navigate(-1)}>  ⬅Back </button>
+            </div>
 
 
             <div >
@@ -84,7 +88,7 @@ function AdminRooms() {
                                 </select>
 
                             </div>
-                            
+
                             <div className="mb-3 form-check">
                                 <input type="checkbox" className="form-check-input" id="accessibleCheck" checked={accessibility} onChange={(e) => setAccessibility(e.target.checked)}
                                 />
@@ -92,13 +96,40 @@ function AdminRooms() {
                                     Accessible?
                                 </label>
                             </div>
-                            
+
                             <button type="submit" class="btn btn-success w-100" onClick={() => addRoom()}> Add Room</button>
                         </form>
                     </div>
                 </div>
             )}
+            <style>
+            {`.back-button-container {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+      }
+
+      .back-button {
+        padding: 10px 20px;
+        background-color: #ff7f50;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .back-button:hover {
+        background-color: #e0e0e0;
+        color: #000;
+        box-shadow: 0 3px 7px rgba(0, 0, 0, 0.15);
+      }`}
+            </style>
         </div>
+        
     );
 
 }

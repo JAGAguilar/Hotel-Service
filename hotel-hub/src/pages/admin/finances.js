@@ -74,7 +74,7 @@ function AdminFinances() {
 
 
       <div className='action-buttons' >
-        <button onClick={handlePriceClick} >Update Pricing</button>
+        <button onClick={handlePriceClick} >Update Room Pricing</button>
         <button >
           Invoices
         </button>
@@ -86,7 +86,7 @@ function AdminFinances() {
         {pricesModalOpen && (
           <div className="modal-overlay">
             <div className="modal-content">
-              <h4 className='modal-title'> Update Prices</h4>
+              <h4 className='modal-title'> Update Room Prices</h4>
               {roomTypes.map((type) => (
                 <div className="price-group" key={type.id}>
                   <label
