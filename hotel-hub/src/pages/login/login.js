@@ -67,6 +67,15 @@ function Login() {
       console.error("Login error: " + error.message);
     }
   }
+  onAuthStateChanged(auth, async (user)=> {
+    if(user){
+        console.log("Logged in User: ", user.email)
+        // await fetchUserData(user.uid)
+        
+    }else{
+        console.log("No user is signed in")
+    }
+  })
  
 
   return (
@@ -119,15 +128,7 @@ export async function logOut(){ // unused logout functionality, needs button and
     console.error("Logout error: " + error.message);
   }
 }
-onAuthStateChanged(auth, async (user)=> {
-  if(user){
-      console.log("Logged in User: ", user.email)
-      // await fetchUserData(user.uid)
-      
-  }else{
-      console.log("No user is signed in")
-  }
-})
+
 
 
 // Styles
