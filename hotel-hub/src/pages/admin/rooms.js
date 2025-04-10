@@ -5,105 +5,131 @@ import { db, collection, deleteDoc, query, where, onSnapshot, getDocs, setDoc, u
 
 function AdminRooms() {
     const navigate = useNavigate();
-    const [addModalOpen, setAddModalOpen] = useState(false);
-    const [floorNum, setFloorNum] = useState('');
-    const [roomType, setRoomType] = useState('');
+    const [viewModalOpen, setViewModalOpen] = useState(false);
+    const [roomsList, setRoomsList] = useState([]);
+    const [filteredRoomsList, setFilteredRoomsList] = useState([]);
+    const [selectedRoom, setSelectedRoom] = useState([]);
+    const [roomModalOpen, setRoomModalOpen] = useState(false);
 
-    const [accessibility, setAccessibility] = useState(false);
 
-    const handleAddClick = () => {
-        setAddModalOpen(true);
+    useEffect(() => {
+        const roomsCollection = collection(db, "rooms");
 
-    };
+        const unsubscribe = onSnapshot(roomsCollection, async (snapshot) => {
+            const newRooms = [];
+            for (const doc of snapshot.docs) {
+                const data = doc.data();
+                
+                if(!data.roomNumber){
+                    data.roomNumber = doc.id;
+                }
 
-    async function findRoomNumber() {
+                newRooms.push({
+                    id: doc.id,
+                    accessibility: data.accessibility,
+                    available: data.available,
+                    isClean: data.isClean,
+                    roomNumber: data.roomNumber,
+                    roomType: data.roomType
 
+                });
+            }
+            setRoomsList(newRooms)
+        });
+
+        return () => unsubscribe();
+    }, []);
+
+    const openViewModel = () => {
+        setViewModalOpen(true);
+    }
+    const closeViewModal = () =>{
+        setViewModalOpen(true);
+    }
+    const closeRoomModal = () =>{
+        setRoomModalOpen(false);
     }
 
-    const addRoom = async function () {
-        // is clean will be true on default and available will be true on default
-        try {
-            const roomNum = await findRoomNumber();
-            const roomsRef = doc(doc, "rooms", roomNum);
-
-            await setDoc(roomsRef, {
-                available: true,
-                isClean: true,
-                roomType: roomType,
-
-                accessibility: accessibility
-            })
-
-        } catch (error) {
-            console.error();
-
-        }
+    const handleRoomClick = async (room) =>
+    {
+        console.log("Selected Room: ", room);
+        setSelectedRoom(room);
+        setRoomModalOpen(true);
 
     }
+    
+
+
 
     return (
-        <div >
-            <h1>Rooms!</h1>
-            {/** Back Button*/}
-            <div className='back-button-container'>
-                <button className='back-button' onClick={() => navigate(-1)}>  ⬅Back </button>
-            </div>
-
-
-            <div >
-                <button onClick={handleAddClick}>
-                    Add Rooms
-                </button>
-                <button >
-                    View Rooms
-                </button>
-
-            </div>
-            {/*Add Room Section */}
-            {addModalOpen && (
-
-                <div class="container mt-4">
-                    <div class="card p--4 shadow-sm">
-                        <h3 class="text-center mb-3"> Add Room</h3>
-                        <form id="addRoom">
-                            <div class="mb-3">
-                                <label for="roomFloor" class="form-label">Floor:</label>
-                                <select className='fomr-control' id='floor' value={floorNum} onChange={(e) => setFloorNum(e.target.value)} >
-                                    <option value="">Select Floor</option>
-                                    <option value="1">1</option>
-                                    <option value="2">2</option>
-                                    <option value="3">3</option>
-                                    <option value="4">4</option>
-                                </select>
-
-                            </div>
-                            <div class="mb-3">
-                                <label for="roomType" class="form-label">Type:</label>
-                                <select className='fomr-control' id='roomType' value={roomType} onChange={(e) => setRoomType(e.target.value)} >
-                                    <option value="">Select Room Type</option>
-                                    <option value="Suite">Suite</option>
-                                    <option value="double deluxe">Double Deluxe</option>
-                                    <option value="single">Single</option>
-                                    <option value="standard"> Standard</option>
-                                </select>
-
-                            </div>
-
-                            <div className="mb-3 form-check">
-                                <input type="checkbox" className="form-check-input" id="accessibleCheck" checked={accessibility} onChange={(e) => setAccessibility(e.target.checked)}
-                                />
-                                <label className="form-check-label" htmlFor="accessibleCheck">
-                                    Accessible?
-                                </label>
-                            </div>
-
-                            <button type="submit" class="btn btn-success w-100" onClick={() => addRoom()}> Add Room</button>
-                        </form>
-                    </div>
+        <div className='container mt-5'>
+            <div className='card p-4 shadow-sm'>
+                {/** Back Button*/}
+                <div className='back-button-container'>
+                    <button className='back-button' onClick={() => navigate(-1)}>  ⬅Back </button>
                 </div>
-            )}
-            <style>
-            {`.back-button-container {
+
+                <h1>Rooms!</h1>
+
+                <div >
+                    <button >
+                        Search Rooms
+                    </button>
+                    <button onClick={openViewModel}>
+                        View Rooms
+                    </button>
+
+                </div>
+                {/*View Room Section */}
+                {viewModalOpen && (
+
+                    <div className="container mt-4">
+                        <div className="card p--4 shadow-sm">
+                            <h3 className="text-center mb-3"> All Rooms</h3>
+                            <div className='table-responsive'>
+                                <table className="table table-bordered table-striped text-center">
+                                    <thead className='table-header'>
+                                        <tr>
+                                            <th>Number</th>
+                                            <th>Type</th>
+                                            <th>Accessibility</th>
+                                            <th>Clean?</th>
+                                            <th>Available</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {roomsList.map((room) => (
+                                            <tr key={room.id} onClick={() => handleRoomClick(room) } style={{ cursor: "pointer" }}>
+                                                <td>{room.roomNumber}</td>
+                                                <td>{room.roomType.replace(/\b\w/g, char => char.toUpperCase())}</td>
+                                                <td>{room.accessibility ? "Yes" : "No"}</td>
+                                                <td>{room.isClean ? "Yes" : "No"}</td>
+                                                <td>{room.available ? "Yes" : "No"}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+
+                        </div>
+                        
+                    </div>
+                )}
+                {/* Room Modal  */}
+                {roomModalOpen && selectedRoom && (
+                            <div className='modal-overlay'>
+                                <div className='modal-content'>
+                                    <h4 className='modal-title'>Room:  {selectedRoom.roomNumber} </h4>
+
+                                    <button onClick={closeRoomModal} className="close-btn">Back</button>
+                                </div>
+                            </div>
+                        )}
+                <style>
+                    {`
+        .back-button-container {
         position: absolute;
         top: 20px;
         right: 20px;
@@ -126,10 +152,89 @@ function AdminRooms() {
         background-color: #e0e0e0;
         color: #000;
         box-shadow: 0 3px 7px rgba(0, 0, 0, 0.15);
-      }`}
-            </style>
+      }
+    .table {
+          width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+        .table th, .table td {
+          padding: 12px 15px;
+        border: 1px solid #ddd;
+        text-align: left;
+    }
+
+        .table th {
+          background-color:rgb(9, 109, 51);
+        color: #fff;
+        font-weight: bold;
+        text-align: center;
+    }
+       .table tbody tr:hover {
+          background-color:rgb(224, 127, 148) !important;
+          cursor: pointer;
+    }
+
+        .table-striped tbody tr:nth-child(odd) {
+          background-color: #f9f9f9;
+    }
+        .table-striped tbody tr:nth-child(even) {
+          background-color:rgb(219, 207, 207);
+    }
+
+        .table-responsive {
+          overflow - x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+        .table-header th {
+          text - align: center;
+    }
+            .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+          }
+            .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            text-align: left;
+          }
+          .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #111827;
+          }
+            .close-btn {
+            margin-top: 15px;
+            padding: 8px 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+          } 
+
+      
+      
+      `}
+                </style>
+            </div>
         </div>
-        
+
     );
 
 }
