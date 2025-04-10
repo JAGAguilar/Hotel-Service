@@ -1,6 +1,6 @@
 // Import necessary libraries and components from React and Firebase
 import React, { useState, useEffect } from 'react';
-import { db, collection, query, where, getDocs, auth } from '../../index.js';
+import { db, collection, query, where, getDocs, auth, functions,} from '../../index.js';
 // Import specific icons from the react-icons library to display visual icons on the UI
 import { FaSignInAlt, FaSignOutAlt, FaConciergeBell, FaEdit, FaEllipsisH, FaBell, FaCog, FaMoneyBill } from 'react-icons/fa';
 import {logOut} from './login'; //importing logout function 
@@ -21,18 +21,26 @@ function PostLoginAdmin(){
 
   const navigate = useNavigate();
 
+  const isAdminCheck = httpsCallable(functions, 'isAdmin')
+
 
   // useEffect hook runs once when the component first mounts
   useEffect(() => {
     // Retrieve the currently authenticated user from Firebase Auth
-    const user = auth.currentUser;
+    const user = auth.currentUser
     if (user) {
       // Store user's email into state
-      setUserEmail(user.email);
+      setUserEmail(user.email)
       // Fetch user's availability data based on email
-      fetchAvailability(user.email);
+      fetchAvailability(user.email)
+
+      isAdminCheck().then((result)=> {
+        setIsAdmin(result.data.isAdmin)
+      }).catch((error)=>{
+        console.log("Error checking admin status: ", error)
+      })
     }
-  }, []);
+  }, [isAdminCheck]);
 
   // Async function to fetch availability data from Firestore for the logged-in user
   const fetchAvailability = async (email) => {
