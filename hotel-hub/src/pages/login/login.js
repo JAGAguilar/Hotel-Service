@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import{ db, auth, collection, query, where, getDocs} from '../../index.js';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
-import { useNavigate } from '../../index.js';
+import { useNavigate, functions, httpsCallable } from '../../index.js';
 //import { useNavigate } from 'react-router-dom';  // Import useNavigate for routing
 
 
@@ -11,8 +11,7 @@ function Login() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const navigate = useNavigate()
   const [greeting, setGreeting] = useState('');
-
-
+  const checkAdminStatus = httpsCallable(functions, 'isAdmin')
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,6 +24,10 @@ function Login() {
   
       setEmail(""); // Reset form values
       setPassword("");
+
+      const isAdminResult = await checkAdminStatus()
+      const isAdmin = isAdminResult.data.isAdmin
+      console.log("Is Admin: ", isAdmin)
   
       // Query Firestore to find the document where uid == userCred.user.uid
       const usersRef = collection(db, "users"); 
@@ -39,7 +42,7 @@ function Login() {
         setGreeting(`Hi, ${userData.firstname}`);
 
         // Redirect based on user role
-        if (userData.admin) {
+        if (isAdmin) {
           navigate('/postloginadmin');
         } else {
           navigate('/postloginuser');
