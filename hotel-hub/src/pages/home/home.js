@@ -15,6 +15,9 @@ function Home() {
   const handleGoToBookingClick = () => {
     navigate('/book');
   };
+  const handleGoToAboutUsClick = () => {
+    navigate('/aboutus');
+  };
 
   return (
     <div className="home-container">
@@ -22,7 +25,7 @@ function Home() {
 
        {/* About Us Section */}
        <div className="about-us-container">
-        <h2>About Us</h2>
+        <h2></h2>
         <p>
           Welcome to <strong>Hotel Hub</strong>, your perfect destination for comfort and luxury. 
           Our mission is to provide an exceptional stay experience with top-notch service and elegant accommodations.
@@ -49,6 +52,10 @@ function Home() {
         <div className="button-item">
           <h2>Hotel Amenities</h2>
           <button onClick={handleViewResourcesClick}>View Amenities</button>
+        </div>
+        <div className="button-item">
+          <h2>Hotel Amenities</h2>
+          <button onClick={handleGoToAboutUsClick}>View About Us</button>
         </div>
       </div>
 
