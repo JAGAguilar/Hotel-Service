@@ -19,8 +19,8 @@ function AdminRooms() {
             const newRooms = [];
             for (const doc of snapshot.docs) {
                 const data = doc.data();
-                
-                if(!data.roomNumber){
+
+                if (!data.roomNumber) {
                     data.roomNumber = doc.id;
                 }
 
@@ -43,21 +43,31 @@ function AdminRooms() {
     const openViewModel = () => {
         setViewModalOpen(true);
     }
-    const closeViewModal = () =>{
+    const closeViewModal = () => {
         setViewModalOpen(true);
     }
-    const closeRoomModal = () =>{
+    const closeRoomModal = () => {
         setRoomModalOpen(false);
     }
 
-    const handleRoomClick = async (room) =>
-    {
+    const handleRoomClick = async (room) => {
         console.log("Selected Room: ", room);
         setSelectedRoom(room);
         setRoomModalOpen(true);
 
     }
-    
+    const handleAvailabilityToggle = async (roomId, newStatus) => {
+        try {
+          await updateDoc(doc(db, "rooms", roomId), {
+            available: newStatus
+          });
+          // Optionally update local state to reflect change immediately
+          setSelectedRoom(prev => ({ ...prev, available: newStatus }));
+        } catch (err) {
+          console.error("Error updating availability:", err);
+        }
+      };
+
 
 
 
@@ -92,7 +102,7 @@ function AdminRooms() {
                                         <tr>
                                             <th>Number</th>
                                             <th>Type</th>
-                                            <th>Accessibility</th>
+                                            <th>Accessible?</th>
                                             <th>Clean?</th>
                                             <th>Available</th>
 
@@ -100,7 +110,7 @@ function AdminRooms() {
                                     </thead>
                                     <tbody>
                                         {roomsList.map((room) => (
-                                            <tr key={room.id} onClick={() => handleRoomClick(room) } style={{ cursor: "pointer" }}>
+                                            <tr key={room.id} onClick={() => handleRoomClick(room)} style={{ cursor: "pointer" }}>
                                                 <td>{room.roomNumber}</td>
                                                 <td>{room.roomType.replace(/\b\w/g, char => char.toUpperCase())}</td>
                                                 <td>{room.accessibility ? "Yes" : "No"}</td>
@@ -114,19 +124,34 @@ function AdminRooms() {
 
 
                         </div>
-                        
+
                     </div>
                 )}
                 {/* Room Modal  */}
                 {roomModalOpen && selectedRoom && (
-                            <div className='modal-overlay'>
-                                <div className='modal-content'>
-                                    <h4 className='modal-title'>Room:  {selectedRoom.roomNumber} </h4>
-
-                                    <button onClick={closeRoomModal} className="close-btn">Back</button>
-                                </div>
+                    <div className='modal-overlay'>
+                        <div className='modal-content'>
+                            <h4 className='modal-title'>Room:  {selectedRoom.roomNumber} </h4>
+                            <p><strong>Type:</strong> {selectedRoom.roomType.replace(/\b\w/g, char => char.toUpperCase())}</p>
+                            <p><strong>Accessible:</strong> {selectedRoom.accessibility ? "Yes" : "No"}</p>
+                            <p><strong>Clean:</strong> {selectedRoom.isClean ? "Yes" : "No"}</p>
+                            <div className="availability-toggle-wrapper">
+                                <label className="availability-toggle">
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedRoom.available}
+                                        onChange={() => handleAvailabilityToggle(selectedRoom.id, !selectedRoom.available)}
+                                    />
+                                    <span className="slider"></span>
+                                </label>
+                                <span className="status-label">
+                                    {selectedRoom.available ? "Available" : "Unavailable"}
+                                </span>
                             </div>
-                        )}
+                            <button onClick={closeRoomModal} className="close-btn">Close</button>
+                        </div>
+                    </div>
+                )}
                 <style>
                     {`
         .back-button-container {
@@ -207,7 +232,7 @@ function AdminRooms() {
             background: white;
             padding: 30px;
             border-radius: 12px;
-            width: 500px;
+            width: 300px;
             max-width: 90%;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
             text-align: left;
@@ -227,6 +252,58 @@ function AdminRooms() {
             border-radius: 5px;
             cursor: pointer;
           } 
+
+          .availability-toggle {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 28px;
+  margin-right: 10px;
+}
+
+.availability-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.availability-toggle .slider {
+  position: absolute;
+  cursor: pointer;
+  background-color: #e74c3c;
+  border-radius: 28px;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transition: 0.4s;
+}
+
+.availability-toggle .slider::before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  background-color: white;
+  bottom: 4px;
+  left: 4px;
+  transition: 0.4s;
+}
+
+.availability-toggle input:checked + .slider {
+  background-color: #4caf50;
+}
+
+.availability-toggle input:checked + .slider::before {
+  transform: translateX(22px);
+}
+
+.status-label {
+  font-weight: bold;
+  vertical-align: middle;
+}
+
 
       
       
