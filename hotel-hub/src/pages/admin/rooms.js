@@ -71,6 +71,8 @@ function AdminRooms() {
             });
             /*update local state to reflect change immediately*/
             setSelectedRoom(prev => ({ ...prev, available: newStatus }));
+            
+            /*  */
         } catch (err) {
             console.error("Error updating availability:", err);
         }
