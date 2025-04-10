@@ -7,12 +7,18 @@ function AdminRooms() {
     const navigate = useNavigate();
     const [viewModalOpen, setViewModalOpen] = useState(false);
     const [roomsList, setRoomsList] = useState([]);
-    const [filteredRoomsList, setFilteredRoomsList] = useState([]);
+
     const [selectedRoom, setSelectedRoom] = useState([]);
     const [roomModalOpen, setRoomModalOpen] = useState(false);
 
+    const [filteredRoomsList, setFilteredRoomsList] = useState([]); /* List for rooms after filtering */
+    const [roomNumberFilter, setRoomNumberFilter] = useState(""); /*Storing number filter */
+    const [roomTypeFilter, setRoomTypeFilter] = useState(""); /* storing type filter */
+    const [availabilityFilter, setAvailabilityFilter] = useState("All"); /**storing availability filter */
+
 
     useEffect(() => {
+        /* Capturing room collections updates in real time */
         const roomsCollection = collection(db, "rooms");
 
         const unsubscribe = onSnapshot(roomsCollection, async (snapshot) => {
@@ -41,7 +47,8 @@ function AdminRooms() {
     }, []);
 
     const openViewModel = () => {
-        setViewModalOpen(true);
+
+        setViewModalOpen(!viewModalOpen);
     }
     const closeViewModal = () => {
         setViewModalOpen(true);
@@ -58,17 +65,44 @@ function AdminRooms() {
     }
     const handleAvailabilityToggle = async (roomId, newStatus) => {
         try {
-          await updateDoc(doc(db, "rooms", roomId), {
-            available: newStatus
-          });
-          // Optionally update local state to reflect change immediately
-          setSelectedRoom(prev => ({ ...prev, available: newStatus }));
+            /* Update room doc with new availability Status */
+            await updateDoc(doc(db, "rooms", roomId), {
+                available: newStatus
+            });
+            /*update local state to reflect change immediately*/
+            setSelectedRoom(prev => ({ ...prev, available: newStatus }));
         } catch (err) {
-          console.error("Error updating availability:", err);
+            console.error("Error updating availability:", err);
         }
-      };
+    };
 
+    const applyFilters = () => {
+        let filteredRooms = roomsList;
 
+        /* filter by room number including partial match*/
+        if (roomNumberFilter) {
+            filteredRooms = filteredRooms.filter(room =>
+                String(room.roomNumber).includes(roomNumberFilter)
+            );
+        }
+
+        /* Filter by room type*/
+        if (roomTypeFilter) {
+            filteredRooms = filteredRooms.filter(room =>
+                room.roomType.toLowerCase() === roomTypeFilter.toLowerCase()
+            );
+        }
+
+        /* Filter by availability */
+        if (availabilityFilter !== "All") {
+            filteredRooms = filteredRooms.filter(room =>
+                room.available ? availabilityFilter === "Available" : availabilityFilter === "Unavailable"
+            );
+        }
+
+        /* Update filter rooms list */
+        setFilteredRoomsList(filteredRooms);
+    }
 
 
     return (
@@ -81,35 +115,57 @@ function AdminRooms() {
 
                 <h1>Rooms!</h1>
 
-                <div >
-                    <button >
-                        Search Rooms
-                    </button>
-                    <button onClick={openViewModel}>
-                        View Rooms
-                    </button>
+                <div className='filter-container'>
+                    <div className='filter-item'>
+                        <label htmlFor='roomNumber'> Room Number</label>
+                        <input type='text' id='roomNumber' value={roomNumberFilter}
+                            onChange={(e) => setRoomNumberFilter(e.target.value)} placeholder='Search by Room Number ...' />
+                    </div>
+                    <div className='filter-item'>
+                        <label htmlFor='roomType'> Type</label>
+                        <select id='roomType' value={roomTypeFilter} onChange={(e) => setRoomTypeFilter(e.target.value)}>
+                            <option value=''> All</option>
+                            <option value='single'> Single</option>
+                            <option value='standard king'> Standard King</option>
+                            <option value='double deluxe'> Double Deluxe</option>
+                            <option value='Suite'> Suite</option>
+                        </select>
+                    </div>
+                    <div className='filter-item'>
+                        <label htmlFor='availability'> Availability</label>
+                        <select id='availability' value={availabilityFilter} onChange={(e) => setAvailabilityFilter(e.target.value)}>
+                            <option value='All'>All</option>
+                            <option value='Available'>Available</option>
+                            <option value='Unavailable'>Unavailable</option>
+
+                        </select>
+
+                    </div>
+
+                    <button onClick={applyFilters} className='filter-btn'>Apply Filters</button>
 
                 </div>
                 {/*View Room Section */}
-                {viewModalOpen && (
 
-                    <div className="container mt-4">
-                        <div className="card p--4 shadow-sm">
-                            <h3 className="text-center mb-3"> All Rooms</h3>
-                            <div className='table-responsive'>
-                                <table className="table table-bordered table-striped text-center">
-                                    <thead className='table-header'>
-                                        <tr>
-                                            <th>Number</th>
-                                            <th>Type</th>
-                                            <th>Accessible?</th>
-                                            <th>Clean?</th>
-                                            <th>Available</th>
 
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {roomsList.map((room) => (
+                <div className="container mt-4">
+                    <div className="card p--4 shadow-sm">
+                        <h3 className="text-center mb-3"> All Rooms</h3>
+                        <div className='table-responsive'>
+                            <table className="table table-bordered table-striped text-center">
+                                <thead className='table-header'>
+                                    <tr>
+                                        <th>Number</th>
+                                        <th>Type</th>
+                                        <th>Accessible?</th>
+                                        <th>Clean?</th>
+                                        <th>Available</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredRoomsList.length > 0 ? (
+                                        filteredRoomsList.map((room) => (
                                             <tr key={room.id} onClick={() => handleRoomClick(room)} style={{ cursor: "pointer" }}>
                                                 <td>{room.roomNumber}</td>
                                                 <td>{room.roomType.replace(/\b\w/g, char => char.toUpperCase())}</td>
@@ -117,16 +173,22 @@ function AdminRooms() {
                                                 <td>{room.isClean ? "Yes" : "No"}</td>
                                                 <td>{room.available ? "Yes" : "No"}</td>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                                        ))
+                                    ) : (
+                                        <tr>
+                                            <td colSpan='5'> No rooms match the filters</td>
+                                        </tr>
 
-
+                                )}
+                                </tbody>
+                            </table>
                         </div>
 
+
                     </div>
-                )}
+
+                </div>
+
                 {/* Room Modal  */}
                 {roomModalOpen && selectedRoom && (
                     <div className='modal-overlay'>
@@ -302,6 +364,51 @@ function AdminRooms() {
 .status-label {
   font-weight: bold;
   vertical-align: middle;
+}
+
+.filter-container {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+  justify-content: center; /* centers horizontally */
+  align-items: center;
+}
+
+.filter-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-item label {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.filter-item input,
+.filter-item select {
+  padding: 8px;
+  font-size: 14px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  width: 180px;
+}
+
+.filter-btn {
+  height: 30px;
+  padding: 0px 20px;
+  margin-top: 22px;
+  background-color: #007bff;
+  color: white;
+  font-size: 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.filter-btn:hover {
+  background-color: #0056b3;
 }
 
 
