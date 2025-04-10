@@ -3,54 +3,53 @@ import React from 'react';
 const teamMembers = [
   {
     name: 'Martin Mendez',
-    image: 'https://cdn.discordapp.com/attachments/1252398954524708917/1359734171114930257/IMG_5951.jpeg?ex=67f88ea1&is=67f73d21&hm=73ff37ebba79e919261923541cbaaa06753519adc713e7468e6092186b4418df&',
-    bio: 'Front-End Development Team. ',
+    image: 'https://i.imgur.com/LfN2sO2.jpeg',
+    bio: 'Front-End Development Team.',
   },
   {
     name: 'Jose Antonio Aguilar',
-    image: 'https://cdn.discordapp.com/attachments/1333529421981941832/1359600643769110538/IMG_5961.jpeg?ex=67f81245&is=67f6c0c5&hm=83a770bea3c7c68cc47cf616c162652b06339bc11c7da3175dd8a3d63de40ea2&',
-    bio: 'Back-End Development Team. I am a comp sci student with a concentration in software engineering and a minor in math focused in higher math. I love Machine Learning and hope to continue my career in something machine learning focused. I have a Bearded Dragon named Casca who hates water.',
-},
+    image: 'https://i.imgur.com/Fiixmqc.jpeg',
+    bio: 'Backend Development Team.  I am a computer science student with a major in software engineering and a minor in mathematics focusing on higher math.  I am passionate about machine learning and aim to pursue a career in this field.  Casca, my Bearded Dragon, hates water.',
+  },
   {
     name: 'Anaiah Quinn',
-    image: 'https://cdn.discordapp.com/attachments/1333529421981941832/1359600657925017681/IMG_5958.jpeg?ex=67f81249&is=67f6c0c9&hm=13c81a9fd5a5c7850b4ff26cb642a44d971d73a03f693648a8c4ada54435c8d6&',
-    bio: 'Team Leader ',
+    image: 'https://i.imgur.com/9Pz4uN3.jpeg',
+    bio: 'Team Leader.',
   },
   {
     name: 'Giovanna P Carballido',
-    image: 'https://cdn.discordapp.com/attachments/1333529421981941832/1359600656247296060/IMG_5955.jpeg?ex=67f81248&is=67f6c0c8&hm=5d53865933eff3d97345fc5383bedc3f7b58f777f279e0df9b3d8847d7ee8055&',
-    bio: 'Front-End Development Team. I’m 22 years old and currently a senior year student,  my hobbies are watching TV shows and taking my wiener  dog out for walks, I also enjoy traveling with my boyfriend and finding new spots to have dates. In a personal matter my goal is to have a great career in computer science and be overall happy.',
+    image: 'https://i.imgur.com/ACOgATP.jpeg',
+    bio: 'Front-End Development team.  I am 22 years old and am presently in my senior year of college.  My hobbies include watching television shows, walking my wiener dog (Oliver), and traveling with my boyfriend.  My ambition is to achieve a successful job in computer science and live a happy life.',
   },
   {
     name: 'Jahir Muniz',
-    image: 'https://cdn.discordapp.com/attachments/1333529421981941832/1359600645296095263/IMG_5965.jpeg?ex=67f81245&is=67f6c0c5&hm=d4c916ce8d20d511c04462dd715e1f6f292cc76bc80ffa6bc5c24de3e7d0b8a4&',
-    bio: 'Back-End Development Team. ',
+    image: 'https://i.imgur.com/yn1jKoq.jpeg',
+    bio: 'Back-End Development Team.',
   },
 ];
 
 function AboutUsPage() {
   return (
-    <div style={styles.aboutUsContainer}>
-      {/* Team Image */}
+    <div style={styles.container}>
+      {/* Heading first */}
+      <h1 style={styles.heading}>Meet Our Team</h1>
+
+      {/* Team Group Image */}
       <div style={styles.teamImage}>
-        <img 
-          src="https://cdn.discordapp.com/attachments/1333529421981941832/1359600229472534669/IMG_5948.jpeg?ex=67f811e2&is=67f6c062&hm=8e290f5a23b3a951eed4962edcd3e12b5cabd3c32d7c626d4dc9d10d4739f4ce&" // Replace with your team image URL
-          alt="Our Team"
-          style={styles.teamImg}
+        <img
+          src="https://i.imgur.com/RbJiqge.jpeg"
+          alt="Team"
+          style={styles.headerImage}
         />
       </div>
 
-      {/* Team Member Section */}
-      <div style={styles.teamMembers}>
+      {/* Team Members Grid */}
+      <div style={styles.grid}>
         {teamMembers.map((member, index) => (
-          <div key={index} style={styles.teamMember}>
-            <img
-              src={member.image}
-              alt={member.name}
-              style={styles.teamMemberImg}
-            />
-            <h3>{member.name}</h3>
-            <p>{member.bio}</p>
+          <div key={index} style={styles.card}>
+            <img src={member.image} alt={member.name} style={styles.avatar} />
+            <h3 style={styles.name}>{member.name}</h3>
+            <p style={styles.bio}>{member.bio}</p>
           </div>
         ))}
       </div>
@@ -58,36 +57,71 @@ function AboutUsPage() {
   );
 }
 
-// Inline Styles
 const styles = {
-  aboutUsContainer: {
+  container: {
+    backgroundImage: `url("https://cdn.discordapp.com/attachments/1333529421981941832/1359600229472534669/IMG_5948.jpeg?ex=67f811e2&is=67f6c062&hm=8e290f5a23b3a951eed4962edcd3e12b5cabd3c32d7c626d4dc9d10d4739f4ce&")`,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    padding: '60px 20px',
+    minHeight: '100vh',
+    backdropFilter: 'blur(6px)',
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    color: '#1a1a1a',
+    fontFamily: '"Inter", sans-serif',
+  },
+  heading: {
+    fontSize: '3rem',
+    fontWeight: '700',
     textAlign: 'center',
-    padding: '20px',
+    marginBottom: '40px',
+    color: '#0f0f0f',
+    letterSpacing: '1px',
   },
   teamImage: {
-    margin: '20px 0',
-  },
-  teamImg: {
-    width: '100%',
-    height: 'auto',
-    maxWidth: '1000px',
-  },
-  teamMembers: {
     display: 'flex',
     justifyContent: 'center',
-    flexWrap: 'wrap',
+    marginBottom: '50px',
   },
-  teamMember: {
-    width: '250px',
-    margin: '20px',
+  headerImage: {
+    width: '90%',
+    maxWidth: '1000px',
+    borderRadius: '20px',
+    boxShadow: '0 10px 25px rgba(0,0,0,0.3)',
+  },
+  grid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+    gap: '35px',
+    padding: '0 40px',
+  },
+  card: {
+    background: 'linear-gradient(145deg, #ffffff, #f2f2f2)',
+    borderRadius: '20px',
+    padding: '30px 20px',
+    boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
     textAlign: 'center',
+    transition: 'transform 0.3s ease',
+    cursor: 'default',
   },
-  teamMemberImg: {
-    width: '100%',
-    height: 'auto',
-    borderRadius: '50%',
-    maxWidth: '150px',
-    marginBottom: '10px',
+  avatar: {
+    width: '180px',
+    height: '180px',
+    objectFit: 'cover',
+    borderRadius: '12px',
+    marginBottom: '20px',
+    border: '4px solid #e0e0e0',
+    boxShadow: '0 4px 10px rgba(0, 0, 0, 0.1)',
+  },
+  name: {
+    fontSize: '1.35rem',
+    fontWeight: '600',
+    marginBottom: '12px',
+    color: '#333',
+  },
+  bio: {
+    fontSize: '0.95rem',
+    lineHeight: '1.7',
+    color: '#555',
   },
 };
 
