@@ -5,7 +5,7 @@ import { db, collection, deleteDoc, query, where, onSnapshot, getDocs, setDoc, u
 
 function AdminRooms() {
     const navigate = useNavigate();
-    const [viewModalOpen, setViewModalOpen] = useState(false);
+    
     const [roomsList, setRoomsList] = useState([]);
 
     const [selectedRoom, setSelectedRoom] = useState([]);
@@ -46,13 +46,8 @@ function AdminRooms() {
         return () => unsubscribe();
     }, []);
 
-    const openViewModel = () => {
-
-        setViewModalOpen(!viewModalOpen);
-    }
-    const closeViewModal = () => {
-        setViewModalOpen(true);
-    }
+    
+    
     const closeRoomModal = () => {
         setRoomModalOpen(false);
     }
@@ -120,7 +115,7 @@ function AdminRooms() {
                 <div className='filter-container'>
                     <div className='filter-item'>
                         <label htmlFor='roomNumber'> Room Number</label>
-                        <input type='text' id='roomNumber' value={roomNumberFilter}
+                        <input type='number' id='roomNumber' value={roomNumberFilter}
                             onChange={(e) => setRoomNumberFilter(e.target.value)} placeholder='Search by Room Number ...' />
                     </div>
                     <div className='filter-item'>
