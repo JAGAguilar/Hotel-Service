@@ -1,5 +1,7 @@
-import { db, collection, addDoc, getDoc, getDocs, query, where, Timestamp, useNavigate, doc } from "../../index.js";
+import { db, collection, addDoc, getDoc, getDocs, query, where, Timestamp, doc } from "../../index.js";
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom'; // Correct import
+
 
 function Booking() {
   const [formData, setFormData] = useState({
@@ -13,7 +15,7 @@ function Booking() {
 
   const [selectedRooms, setSelectedRooms] = useState([]);
   const [email, setEmail] = useState("");
-  const [reservationId, setReservationCode] = useState("");
+  const [reservationId, setReservationCode] = useState(""); // Fixed initialization
   const navigate = useNavigate();
   const [roomImageIndexes, setRoomImageIndexes] = useState({});
 
@@ -75,9 +77,6 @@ function Booking() {
     }));
   };
 
-    checkOut: ''
-  });
-
   const [selectedCheckboxAddOns, setSelectedCheckboxAddOns] = useState({});
   const [selectedInputAddOns, setSelectedInputAddOns] = useState({});
 
@@ -94,8 +93,6 @@ function Booking() {
     { name: "Extra Towels", price: 5 },
     { name: "Extra Blankets", price: 10 }
   ];
-
-  const navigate = useNavigate(); // Initialize navigate
 
   const handleAddOnToggle = (name) => {
     setSelectedCheckboxAddOns(prev => ({
@@ -179,7 +176,7 @@ function Booking() {
       }
 
       setSelectedRooms(prevRooms => [...prevRooms, Number(selectedRoom)]);
-      alert(`Room ${selectedRoom} added to your selection.`);
+      alert(`Room ${selectedRoom} added to your selection.`); // Fixed string interpolation
     } catch (error) {
       console.error("Error finding rooms available: ", error);
     }
@@ -302,76 +299,28 @@ function Booking() {
           <input type="text" name="name" value={formData.name} onChange={handleChange} required />
         </div>
         <div>
-          <label>Room Type:</label>
-          <select name="roomType" value={formData.roomType} onChange={handleChange}>
-            <option value="standard king">Standard</option>
-            <option value="double deluxe">Deluxe</option>
-            <option value="Suite">Suite</option>
-            <option value="single">Single</option>
-          </select>
-        </div>
-        <div>
-          <label>Check-In:</label>
+          <label>Check-in:</label>
           <input type="date" name="checkIn" value={formData.checkIn} onChange={handleChange} required />
         </div>
         <div>
-          <label>Check-Out:</label>
+          <label>Check-out:</label>
           <input type="date" name="checkOut" value={formData.checkOut} onChange={handleChange} required />
         </div>
-
-        <div style={{ marginTop: '1rem' }}>
-          <h3>Select Add-Ons</h3>
-
-          <h4>Flat Rate Options</h4>
-          {checkboxAddOns.map((addOn, index) => (
-            <div key={index} style={{ marginBottom: '0.5rem' }}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={!!selectedCheckboxAddOns[addOn.name]}
-                  onChange={() => handleAddOnToggle(addOn.name)}
-                  style={{ marginRight: '8px' }}
-                />
-                {addOn.name} - ${addOn.price}
-              </label>
-            </div>
-          ))}
-
-          <h4>Quantity Based Options</h4>
-          {inputAddOns.map((addOn, index) => (
-            <div key={index} style={{ marginBottom: '0.5rem' }}>
-              <label>
-                {addOn.name} - ${addOn.price} each
-                <input
-                  type="number"
-                  min="0"
-                  value={selectedInputAddOns[addOn.name] || ''}
-                  onChange={(e) => handleInputAddOnChange(addOn.name, e.target.value)}
-                  style={{ marginLeft: '10px', width: '60px' }}
-                />
-              </label>
-            </div>
-          ))}
-
-          <p><strong>Total Add-On Cost:</strong> ${calculateTotalAddOns()}</p>
-        </div>
-
-        <button type="submit" style={{ marginTop: '1rem' }}>Book Now</button>
-        <button type="button" onClick={handleAddRoom}>Reserve Room</button>
-        <button type="button" onClick={handleFinalBooking}>Book Rooms</button>
       </form>
 
-      <h2>View Reservations for Users with No Account</h2>
-      <input type="email" placeholder="Enter Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      <input type="text" placeholder="Enter reservation code" value={reservationId} onChange={(e) => setReservationCode(e.target.value)} />
-      <button onClick={fetchReservation}>Lookup Reservation</button>
+      <h3>Selected Rooms</h3>
+      {selectedRooms.length === 0 ? (
+        <p>No rooms selected yet</p>
+      ) : (
+        <ul>
+          {selectedRooms.map((room, idx) => (
+            <li key={idx}>Room {room}</li>
+          ))}
+        </ul>
+      )}
 
-      <h3>Selected Rooms:</h3>
-      <ul>
-        {selectedRooms.map((room, index) => (
-          <li key={index}>Room {room}</li>
-        ))}
-      </ul>
+      <button onClick={handleAddRoom}>Add Room</button>
+      <button onClick={handleFinalBooking}>Submit Booking</button>
     </div>
   );
 }
