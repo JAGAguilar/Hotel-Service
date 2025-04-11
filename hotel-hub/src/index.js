@@ -6,35 +6,7 @@ import { initializeApp } from "firebase/app";
 import { getFirestore, collection, addDoc, deleteDoc, getDocs, getDoc, updateDoc, setDoc,onSnapshot, query, where, doc, Timestamp } from "firebase/firestore";
 import { getAuth } from 'firebase/auth';
 import { useNavigate,useLocation } from 'react-router-dom';
-import { httpsCallable} from 'firebase/functions'
 
-const functions = require('firebase-functions')
-const admin = require('firebase-admin')
-admin.initializeApp()
-exports.isAdmin = functions.https.onCall(async(data,context) =>{
-   // Check if the user is authenticated
-   if (!context.auth) {
-    throw new functions.https.HttpsError('unauthenticated', 'You must be authenticated to call this function.');
-  }
-
-  try {
-    // Get the user's ID token from the client context
-    const token = context.auth.token;
-
-    // Verify the ID token and get the user's claims
-    const decodedToken = await admin.auth().verifyIdToken(token);
-
-    // Check if the custom claim 'admin' is true
-    if (decodedToken.admin === true) {
-      return { isAdmin: true };
-    } else {
-      return { isAdmin: false };
-    }
-  } catch (error) {
-    console.error('Error verifying ID token:', error);
-    throw new functions.https.HttpsError('internal', 'Error verifying user token.');
-  }
-})
 const firebaseConfig = { // Firebase config
   apiKey: "AIzaSyB0DQoeUlm0vnSMjk-OSwqIRjnX4zuuU0g",
   authDomain: "team4-d0e20.firebaseapp.com",
@@ -52,7 +24,7 @@ const auth = getAuth(app);
 // Exporting necessary Firebase functionalities
 export { db, getFirestore, collection, addDoc, getDocs, deleteDoc,updateDoc,
   getDoc, setDoc, query, where, doc, Timestamp,onSnapshot, 
-  auth, useNavigate,useLocation, admin,functions,httpsCallable};
+  auth, useNavigate,useLocation};
 
 // Use createRoot to render the app
 const root = ReactDOM.createRoot(document.getElementById('root')); // Create the root using createRoot
