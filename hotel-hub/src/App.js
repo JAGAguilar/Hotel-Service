@@ -4,6 +4,7 @@ import './App.css'; // Ensure you have styles
 import { Suspense } from 'react';
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from './index.js'; // make sure this points to your firebase config
+import {logOut} from './pages/login/login.js'; //importing logout function 
 
 // Lazy loading pages
 const HomePage = React.lazy(() => import('./pages/home/home.js'));
@@ -55,12 +56,18 @@ function App() {
             <ul>
               <li><Link to="/">Home</Link></li>
               {!user && (
-                <li><Link to="/login">Login</Link></li>
+              <li><Link to="/login">Login</Link></li>
+              )} {/* Login Disappears if user logged in */}
+              {user &&(
+                <li><Link to="/login" onClick={(e) => {
+                  
+                  logOut(); //logout function
+                  
+                }}>Logout</Link></li>
               )}
-              <li><Link to="/register">Register</Link></li>
               <li><Link to="/book">Booking</Link></li>
               <li><Link to="/resources">More Information</Link></li>
-              <li><Link to="/reservations">Admin Home Page</Link></li>
+              
               <li><Link to="/viewReservation">View Reservation</Link></li>
               <li><Link to="/cart">Cart</Link></li> {/* Link to Cart page */}
             </ul>
