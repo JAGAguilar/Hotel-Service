@@ -19,6 +19,7 @@ const NoLoginReservation = React.lazy(() => import('./pages/booking/reservationD
 const AdminFinances = React.lazy(() => import('./pages/admin/finances.js'));
 const AdminRooms = React.lazy(() => import('./pages/admin/rooms.js'));
 const AboutUsPage = React.lazy(() => import('./pages/aboutus/aboutUs.js'));
+const ReservationPage = React.lazy(() => import('./pages/booking/reservationDetails.js'));
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -68,7 +69,7 @@ function App() {
               )}
               <li><Link to="/book">Booking</Link></li>
               <li><Link to="/resources">More Information</Link></li>
-              <li><Link to="/viewReservation">View Reservation</Link></li>
+              <li><Link to="/reservationPage">View Reservation</Link></li>
               <li><Link to="/aboutus">About Us</Link></li>
             </ul>
           </nav>
@@ -90,6 +91,7 @@ function App() {
               <Route path="/finances" element={<AdminFinances />} />
               <Route path="/adminRooms" element={<AdminRooms />} />
               <Route path="/aboutus" element={<AboutUsPage />} />
+              <Route path="/reservationPage" element={<ReservationPage />} />
           </Routes>
           </Suspense>
         </div>
