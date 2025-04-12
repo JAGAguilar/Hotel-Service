@@ -90,20 +90,25 @@ function Booking() {
         where("checkIn", "<", checkOutTimestamp)
       )
       const conflictSnapshot = await getDocs(conflictQuery)
+      console.log(`Found ${conflictSnapshot.docs.length} overlapping active bookings.`)
 
       const bookedCounts = {}
       conflictSnapshot.docs.forEach(docSnap => {
         const bookingData = docSnap.data()
-        if(bookingData.booked && typeof bookingData.bookedRooms === 'object'){
+        if(bookingData.bookedRooms && typeof bookingData.bookedRooms === 'object'){
           Object.entries(bookingData.bookedRooms).forEach(([type, quantity]) => {
-            bookedCounts[type] = (bookedCounts[type] || 0) + quantity
+            const numQuantity = Number(quantity)
+            const trimmedType = type.trim()
+            bookedCounts[trimmedType] = (bookedCounts[trimmedType] || 0) + numQuantity
         })
+        }else{
+          console.log(`Skipping doc ${docSnap.id} due to missing/invalid bookedRooms`)
         }
       })
       const currentAvailable = {}
       allRoomTypesData.forEach(room => {
         const total = room.totalCount || 0
-        const booked = bookedCounts[room.type] || 0
+        const booked = bookedCounts[room.type.trim()] || 0
         currentAvailable[room.type] = Math.max(0, total - booked)
       })
 
@@ -359,34 +364,112 @@ function Booking() {
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
-      {/* Left Panel Booking */}
-      <div style={{ width: '350px', padding: '1rem', backgroundColor: '#f0f0f0' }}>
-        <h1>Booking Page</h1>
-        <form>
-          <div>
-            <label>Email:</label>
-            <input type="email" name="email" value={formData.email} onChange={handleChange} required />
-          </div>
-          <div>
-            <label>Name:</label>
-            <input type="text" name="name" value={formData.name} onChange={handleChange} required />
-          </div>
-          <div>
-            <label>Check-In:</label>
-            <input type="date" name="checkIn" value={formData.checkIn} onChange={handleChange} required />
-          </div>
-          <div>
-            <label>Check-Out:</label>
-            <input type="date" name="checkOut" value={formData.checkOut} onChange={handleChange} required />
-          </div>
-          <button type="button" onClick={handleFinalBooking}>Book Rooms</button>
-        </form>
-
-        <h2>View Reservations for Users with No Account</h2>
-        <input type="email" placeholder="Enter Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input type="text" placeholder="Enter reservation code" value={reservationId} onChange={(e) => setReservationCode(e.target.value)} />
-        <button onClick={fetchReservation}>Lookup Reservation</button>
+    {/* Left Panel Booking */}
+    <div style={{ 
+      width: '350px', 
+      padding: '2rem', 
+      backgroundColor: 'rgba(255, 255, 255, 0.75)', 
+      backdropFilter: 'blur(10px)', 
+      WebkitBackdropFilter: 'blur(10px)',
+      boxShadow: '2px 0 8px rgba(0,0,0,0.1)',
+      fontFamily: 'Segoe UI, sans-serif',
+      borderRight: '1px solid rgba(0,0,0,0.1)'
+    }}>
+      <h1 style={{ fontSize: '1.8rem', marginBottom: '1rem', color: '#333' }}>Booking Page</h1>
+      <form style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <label style={{ marginBottom: '0.25rem', fontWeight: 'bold' }}>Email:</label>
+          <input 
+            type="email" 
+            name="email" 
+            value={formData.email} 
+            onChange={handleChange} 
+            required 
+            style={{ padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc' }}
+          />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <label style={{ marginBottom: '0.25rem', fontWeight: 'bold' }}>Name:</label>
+          <input 
+            type="text" 
+            name="name" 
+            value={formData.name} 
+            onChange={handleChange} 
+            required 
+            style={{ padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc' }}
+          />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <label style={{ marginBottom: '0.25rem', fontWeight: 'bold' }}>Check-In:</label>
+          <input 
+            type="date" 
+            name="checkIn" 
+            value={formData.checkIn} 
+            onChange={handleChange} 
+            required 
+            style={{ padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc' }}
+          />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <label style={{ marginBottom: '0.25rem', fontWeight: 'bold' }}>Check-Out:</label>
+          <input 
+            type="date" 
+            name="checkOut" 
+            value={formData.checkOut} 
+            onChange={handleChange} 
+            required 
+            style={{ padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc' }}
+          />
+        </div>
+        <button 
+          type="button" 
+          onClick={handleFinalBooking}
+          style={{ 
+            backgroundColor: '#6f42c1', 
+            color: '#fff', 
+            padding: '0.5rem', 
+            border: 'none', 
+            borderRadius: '5px', 
+            cursor: 'pointer' 
+          }}
+        >
+          Book Rooms
+        </button>
+      </form>
+  
+      <h2 style={{ fontSize: '1.2rem', marginTop: '2rem', color: '#333' }}>View Reservations</h2>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1rem' }}>
+        <input 
+          type="email" 
+          placeholder="Enter Email" 
+          value={email} 
+          onChange={(e) => setEmail(e.target.value)}
+          style={{ padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc' }}
+        />
+        <input 
+          type="text" 
+          placeholder="Enter reservation code" 
+          value={reservationId} 
+          onChange={(e) => setReservationCode(e.target.value)}
+          style={{ padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc' }}
+        />
+        <button 
+          onClick={fetchReservation}
+          style={{ 
+            backgroundColor: '#6f42c1', 
+            color: '#fff', 
+            padding: '0.5rem', 
+            border: 'none', 
+            borderRadius: '5px', 
+            cursor: 'pointer' 
+          }}
+        >
+          Lookup Reservation
+        </button>
       </div>
+    </div>
+  
+
 
       {/* Right Panel */}
       <div style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
@@ -397,46 +480,44 @@ function Booking() {
             const currentIndex = roomImageIndexes[room.type] || 0;
 
             return (
-              <div key={room.type} style={{ width: '100%', maxWidth: '600px', border: '1px solid #ccc', borderRadius: '10px', padding: '1rem', backgroundColor: '#fff' }}>
-                <img
-                  src={images[currentIndex]}
-                  alt={room.name}
-                  style={{ width: '100%', borderRadius: '8px', height: '160px', objectFit: 'cover' }}
-                />
-                {images.length > 1 && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', margin: '0.5rem 0' }}>
-                    <button onClick={() => handleImageChange(room.type, -1)}>◀</button>
-                    <button onClick={() => handleImageChange(room.type, 1)}>▶</button>
-                  </div>
-                )}
-                <h3>{room.name}</h3>
-                <p>{room.description}</p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                  <label>Quantity:</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="5"
-                    value={roomSelection[room.type]}
-                    onChange={(e) => updateRoomQuantity(room.type, parseInt(e.target.value))}
-                    style={{ width: '60px' }}
-                  />
-                  <button
-                    type="button"
-                    onClick={null}
-                    style={{
-                      padding: '0.4rem 0.75rem',
-                      borderRadius: '6px',
-                      backgroundColor: '#6c4ebf',
-                      color: '#fff',
-                      border: 'none',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    Reserve
-                  </button>
-                </div>
-              </div>
+              <div
+      key={room.type}
+      style={{
+        width: '100%',
+        maxWidth: '600px',
+        border: '1px solid #ccc',
+        borderRadius: '10px',
+        padding: '1rem',
+        backgroundColor: 'rgba(255, 255, 255, 0.75)',
+        backdropFilter: 'blur(10px)',
+        WebkitBackdropFilter: 'blur(10px)'
+      }}
+    >
+      <img
+        src={images[currentIndex]}
+        alt={room.name}
+        style={{ width: '100%', borderRadius: '8px', height: '160px', objectFit: 'cover' }}
+      />
+      {images.length > 1 && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', margin: '0.5rem 0' }}>
+          <button onClick={() => handleImageChange(room.type, -1)}>◀</button>
+          <button onClick={() => handleImageChange(room.type, 1)}>▶</button>
+        </div>
+      )}
+      <h3>{room.name}</h3>
+      <p>{room.description}</p>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+        <label>Quantity:</label>
+        <input
+          type="number"
+          min="0"
+          max="5"
+          value={roomSelection[room.type]}
+          onChange={(e) => updateRoomQuantity(room.type, parseInt(e.target.value))}
+          style={{ width: '60px' }}
+        />
+      </div>
+    </div>
             );
           })}
         </div>
