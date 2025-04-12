@@ -294,7 +294,9 @@ function Booking() {
         const reservationData = reservationSnapshot.data()
         if(reservationData.email.toLowerCase().trim() === email.toLowerCase().trim() &&
       reservationData.active === true){
-        navigate(`/NoLoginReservation/${reservationId.trim()}`)
+        navigate(`/NoLoginReservation/${reservationId.trim()}`,{
+          state: {reservation: reservationData}
+        })
       } else{
         alert("No active reservation found matching email or reservation code.")
       }

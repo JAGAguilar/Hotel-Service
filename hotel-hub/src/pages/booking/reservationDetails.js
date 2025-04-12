@@ -23,7 +23,13 @@ function ReservationDetails() {
       <p>Customer Name: {reservation.name} </p>
       <p>Check-In: {new Date(reservation.checkIn.seconds * 1000).toLocaleDateString()}</p>
       <p>Check-Out: {new Date(reservation.checkOut.seconds * 1000).toLocaleDateString()}</p>
-      <p>Rooms: {reservation.roomNumbers.join(", ")}</p>
+      <p>Rooms: </p> 
+      <ul>
+      {reservation.bookedRooms && Object.entries(reservation.bookedRooms)
+      .map(([roomType,count])=>(
+        <li key={roomType}>{roomType}: {count}</li>
+      ))}
+      </ul>
       <button onClick={redirectBack}>Go Back</button>
     </div>
   )
