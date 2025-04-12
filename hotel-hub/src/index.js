@@ -3,7 +3,9 @@ import ReactDOM from 'react-dom/client'; // Use createRoot for React 18
 import './index.css'; // Optional global styling
 import App from './App';
 import { initializeApp } from "firebase/app";
-import { getFirestore, collection, addDoc, deleteDoc, getDocs, getDoc, updateDoc, setDoc,onSnapshot, query, where, doc, Timestamp } from "firebase/firestore";
+import { getFirestore, collection, addDoc, deleteDoc,
+   getDocs, getDoc, updateDoc, setDoc,onSnapshot, 
+   query, where, doc, Timestamp } from "firebase/firestore";
 import { getAuth } from 'firebase/auth';
 import { useNavigate,useLocation } from 'react-router-dom';
 
