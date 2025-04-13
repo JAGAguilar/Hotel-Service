@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import{ db, auth, collection, query, where, getDocs } from '../../index.js';
+import{ db, auth, collection, query, where, getDocs} from '../../index.js';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
-import { useNavigate } from '../../index.js';
+import { useNavigate} from '../../index.js';
 //import { useNavigate } from 'react-router-dom';  // Import useNavigate for routing
 
 
@@ -11,10 +11,6 @@ function Login() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const navigate = useNavigate()
   const [greeting, setGreeting] = useState('');
-
-
-  
-
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -120,7 +116,6 @@ function Login() {
 }
 
 export async function logOut(){ // unused logout functionality, needs button and redirectoin back to guest home page
-    
   try{
       await signOut(auth)
       //optional redirection window.location.href = "homepage"

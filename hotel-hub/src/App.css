@@ -203,3 +203,96 @@ body {
   color: white; /* White text on hover */
   border-color: #0056b3; /* Darker blue border on hover */
 }
+
+.getting-here-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 60px 40px;
+  background-color: #111;
+  color: white;
+}
+
+.location-info {
+  flex: 1;
+  min-width: 300px;
+}
+
+.location-info h4 {
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+  color: #ccc;
+}
+
+.location-info h2 {
+  font-size: 2rem;
+  margin-top: 10px;
+}
+
+.location-info p, .location-info ul {
+  margin-top: 20px;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.location-info ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.location-info li {
+  padding: 12px 0;
+  border-bottom: 1px solid #444;
+}
+
+.map-container {
+  flex: 1;
+  min-width: 500px;
+}
+
+.feature-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3rem;
+  background-color: #111;
+  color: white;
+  gap: 2rem;
+}
+
+.feature-text {
+  flex: 1;
+  max-width: 50%;
+}
+
+.feature-text h2 {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+
+.feature-text p {
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.feature-button {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background-color: #f5a623;
+  border: none;
+  color: #fff;
+  font-weight: bold;
+  border-radius: 25px;
+  cursor: pointer;
+}
+
+.feature-image {
+  flex: 1;
+}
+
+.feature-image img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
