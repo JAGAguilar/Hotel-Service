@@ -1,7 +1,6 @@
 import { db, collection, addDoc, getDoc, getDocs, query, where, Timestamp, doc } from "../../index.js";
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom'; // Correct import
-
+import { useNavigate } from 'react-router-dom';
 
 function Booking() {
   const [formData, setFormData] = useState({
@@ -15,7 +14,7 @@ function Booking() {
 
   const [selectedRooms, setSelectedRooms] = useState([]);
   const [email, setEmail] = useState("");
-  const [reservationId, setReservationCode] = useState(""); // Fixed initialization
+  const [reservationId, setReservationCode] = useState("");
   const navigate = useNavigate();
   const [roomImageIndexes, setRoomImageIndexes] = useState({});
 
@@ -23,6 +22,7 @@ function Booking() {
     {
       type: "standard king",
       name: "Standard King",
+      price: 120,
       image: [
         "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-king-guestroom-6520-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
         "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-king-guestroom-6517-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
@@ -33,6 +33,7 @@ function Booking() {
     {
       type: "double deluxe",
       name: "Double Deluxe",
+      price: 150,
       image: [
         "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-double-guestroom-6523-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
         "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-double-guestbathroom-6524-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
@@ -43,6 +44,7 @@ function Booking() {
     {
       type: "Suite",
       name: "Suite",
+      price: 250,
       image: [
         "https://cache.marriott.com/content/dam/marriott-renditions/FEZMC/fezmc-suite-0009-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
         "https://cache.marriott.com/content/dam/marriott-renditions/FEZMC/fezmc-suite-0008-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
@@ -54,6 +56,7 @@ function Booking() {
     {
       type: "single",
       name: "Single",
+      price: 90,
       image: [
         "https://static.travelclick.com/be/v2/113792/media/room/image/bedford_room_single3_0423.jpg?impolicy=tcimpolicy_v1&cropX=0&cropY=235&cropW=4500&cropH=2531&outH=253&outW=450*",
         "https://static.travelclick.com/be/v2/113792/media/room/image/bedford_room_single5_0423.jpg?impolicy=tcimpolicy_v1&cropX=0&cropY=235&cropW=4500&cropH=2531&outH=253&outW=450",
@@ -75,50 +78,6 @@ function Booking() {
       ...prev,
       [type]: quantity
     }));
-  };
-
-  const [selectedCheckboxAddOns, setSelectedCheckboxAddOns] = useState({});
-  const [selectedInputAddOns, setSelectedInputAddOns] = useState({});
-
-  const checkboxAddOns = [
-    { name: "Breakfast", price: 50 },
-    { name: "Valet Parking", price: 30 },
-    { name: "Memory Foam Mattress", price: 75 },
-    { name: "Stocked Mini Fridge (Non-Alcoholic)", price: 50 },
-    { name: "Stocked Mini Fridge (Alcoholic)", price: 75 }
-  ];
-
-  const inputAddOns = [
-    { name: "Extra Pillows", price: 5 },
-    { name: "Extra Towels", price: 5 },
-    { name: "Extra Blankets", price: 10 }
-  ];
-
-  const handleAddOnToggle = (name) => {
-    setSelectedCheckboxAddOns(prev => ({
-      ...prev,
-      [name]: !prev[name]
-    }));
-  };
-
-  const handleInputAddOnChange = (name, value) => {
-    setSelectedInputAddOns(prev => ({
-      ...prev,
-      [name]: value ? parseInt(value, 10) : 0
-    }));
-  };
-
-  const calculateTotalAddOns = () => {
-    let total = 0;
-    checkboxAddOns.forEach(addOn => {
-      if (selectedCheckboxAddOns[addOn.name]) {
-        total += addOn.price;
-      }
-    });
-    inputAddOns.forEach(addOn => {
-      total += (selectedInputAddOns[addOn.name] || 0) * addOn.price;
-    });
-    return total;
   };
 
   const handleChange = (e) => {
@@ -176,7 +135,7 @@ function Booking() {
       }
 
       setSelectedRooms(prevRooms => [...prevRooms, Number(selectedRoom)]);
-      alert(`Room ${selectedRoom} added to your selection.`); // Fixed string interpolation
+      alert(`Room ${selectedRoom} added to your selection.`);
     } catch (error) {
       console.error("Error finding rooms available: ", error);
     }
@@ -212,7 +171,7 @@ function Booking() {
   };
 
   const sendConfirmationEmail = async (email, reservationId, rooms) => {
-    // TODO: implement email sending logic
+    // Implement this later
   };
 
   const fetchReservation = async () => {
@@ -253,37 +212,23 @@ function Booking() {
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
-      {/* Left Panel Booking */}
       <div style={{ width: '350px', padding: '1rem', backgroundColor: '#f0f0f0' }}>
         <h1>Booking Page</h1>
         <form>
-          <div>
-            <label>Email:</label>
-            <input type="email" name="email" value={formData.email} onChange={handleChange} required />
-          </div>
-          <div>
-            <label>Name:</label>
-            <input type="text" name="name" value={formData.name} onChange={handleChange} required />
-          </div>
+          <div><label>Email:</label><input type="email" name="email" value={formData.email} onChange={handleChange} required /></div>
+          <div><label>Name:</label><input type="text" name="name" value={formData.name} onChange={handleChange} required /></div>
           <div>
             <label>Room Type:</label>
             <select name="roomType" value={formData.roomType} onChange={handleChange}>
-              <option value="standard king">Standard</option>
-              <option value="double deluxe">Deluxe</option>
-              <option value="Suite">Suite</option>
-              <option value="single">Single</option>
+              {roomTypes.map(rt => (
+                <option key={rt.type} value={rt.type}>{rt.name}</option>
+              ))}
             </select>
           </div>
-          <div>
-            <label>Check-In:</label>
-            <input type="date" name="checkIn" value={formData.checkIn} onChange={handleChange} required />
-          </div>
-          <div>
-            <label>Check-Out:</label>
-            <input type="date" name="checkOut" value={formData.checkOut} onChange={handleChange} required />
-          </div>
+          <div><label>Check-In:</label><input type="date" name="checkIn" value={formData.checkIn} onChange={handleChange} required /></div>
+          <div><label>Check-Out:</label><input type="date" name="checkOut" value={formData.checkOut} onChange={handleChange} required /></div>
           <button type="button" onClick={handleAddRoom}>Reserve Room</button>
-          <button type="button" onClick={handleFinalBooking}>Book Rooms</button>
+          <button type="button" onClick={() => navigate('/cart', { state: { selectedRooms, formData } })}>Go to Cart</button>
         </form>
 
         <h2>View Reservations for Users with No Account</h2>
@@ -292,28 +237,18 @@ function Booking() {
         <button onClick={fetchReservation}>Lookup Reservation</button>
 
         <h3>Selected Rooms:</h3>
-        <ul>
-          {selectedRooms.map((room, index) => (
-            <li key={index}>Room {room}</li>
-          ))}
-        </ul>
+        <ul>{selectedRooms.map((room, index) => (<li key={index}>Room {room}</li>))}</ul>
       </div>
 
-      {/* Right Panel */}
       <div style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
         <h2>Select Rooms</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          {roomTypes.map((room) => {
+          {roomTypes.map(room => {
             const images = Array.isArray(room.image) ? room.image : [room.image];
             const currentIndex = roomImageIndexes[room.type] || 0;
-
             return (
               <div key={room.type} style={{ width: '100%', maxWidth: '600px', border: '1px solid #ccc', borderRadius: '10px', padding: '1rem', backgroundColor: '#fff' }}>
-                <img
-                  src={images[currentIndex]}
-                  alt={room.name}
-                  style={{ width: '100%', borderRadius: '8px', height: '160px', objectFit: 'cover' }}
-                />
+                <img src={images[currentIndex]} alt={room.name} style={{ width: '100%', borderRadius: '8px', height: '160px', objectFit: 'cover' }} />
                 {images.length > 1 && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', margin: '0.5rem 0' }}>
                     <button onClick={() => handleImageChange(room.type, -1)}>◀</button>
@@ -322,6 +257,7 @@ function Booking() {
                 )}
                 <h3>{room.name}</h3>
                 <p>{room.description}</p>
+                <p><strong>Price:</strong> ${room.price} / night</p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                   <label>Quantity:</label>
                   <input
@@ -335,14 +271,7 @@ function Booking() {
                   <button
                     type="button"
                     onClick={handleAddRoom}
-                    style={{
-                      padding: '0.4rem 0.75rem',
-                      borderRadius: '6px',
-                      backgroundColor: '#6c4ebf',
-                      color: '#fff',
-                      border: 'none',
-                      cursor: 'pointer'
-                    }}
+                    style={{ padding: '0.4rem 0.75rem', borderRadius: '6px', backgroundColor: '#6c4ebf', color: '#fff', border: 'none', cursor: 'pointer' }}
                   >
                     Reserve
                   </button>
