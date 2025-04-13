@@ -24,7 +24,7 @@ const teamMembers = [
   {
     name: 'Jahir Muniz',
     image: 'https://i.imgur.com/yn1jKoq.jpeg',
-    bio: 'Back-End Development Team.',
+    bio: 'Back-End Development Team. I am Jahir Muniz, a senior at the University of Texas at El Paso pursing my second bachelors in Computer Science while completing my minor in mathematics and nutrition. I want to continue to grow in the field and leave my mark in this life.',
   },
 ];
 
