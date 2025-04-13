@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import { db ,addDoc, collection } from '../../index.js';
 import { auth } from '../../index.js';
 import{createUserWithEmailAndPassword} from 'firebase/auth';
+import {  handleEmail } from './emailHandler.js';
+import { useNavigate } from '../../index.js';
 function Register() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -33,6 +36,11 @@ function Register() {
 
       // Show success message after adding the document
       alert(`Registration successful! Welcome, ${formData.name}`);
+      /* Send verification email here */
+      
+      /*handleEmail(formData.name, formData.email);*/
+
+      navigate('/login');
     } catch (error) {
       // Show error message if something goes wrong
       alert("Error: " + error.message);
