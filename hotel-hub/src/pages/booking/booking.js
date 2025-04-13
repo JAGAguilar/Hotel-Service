@@ -244,7 +244,8 @@ function Booking() {
         bookedRooms: requestedBooking
       })
 
-      alert("Your booking has been submitted!");
+      alert("Your booking has been submitted! \nConfirmation Number: " + docRef.id);
+
       sendConfirmationEmail(formData.email, docRef.id, requestedBooking, curCheckIn, curCheckOut);
       setFormData({email: '', name: '', checkIn: '', checkOut: ''})
       setRoomSelection(prev => {
