@@ -4,7 +4,7 @@ const teamMembers = [
   {
     name: 'Martin Mendez',
     image: 'https://i.imgur.com/LfN2sO2.jpeg',
-    bio: 'Front-End Development Team.',
+    bio: 'Front-End Development Team. I am a Computer Science major with a minor in Mathematics, with a strong interest in both software and hardware. In my spare time, I enjoy building custom computers and exploring emerging hardware technologies.Outside of tech, I look forward to traveling across the U.S. to explore its diverse landscapes and cultures, combining my love for adventure with curiosity and continuous learning.',
   },
   {
     name: 'Jose Antonio Aguilar',
@@ -14,24 +14,27 @@ const teamMembers = [
   {
     name: 'Anaiah Quinn',
     image: 'https://i.imgur.com/9Pz4uN3.jpeg',
-    bio: 'Team Leader.',
+    bio: 'Anaiah is the team lead for this project, working on both the Front and Back End. She is an enthusiastic Computer Science major with a strong passion for Software Engineering. In her free time, she enjoys solving Rubik’s cubes, tackling puzzles, and playing Sudoku.',
   },
   {
     name: 'Giovanna P Carballido',
     image: 'https://i.imgur.com/ACOgATP.jpeg',
-    bio: 'Front-End Development team.  I am 22 years old and am presently in my senior year of college.  My hobbies include watching television shows, walking my wiener dog (Oliver), and traveling with my boyfriend.  My ambition is to achieve a successful job in computer science and live a happy life.',
+    bio: 'Front-End Development Team.  I am 22 years old and am presently in my senior year of college.  My hobbies include watching television shows, walking my wiener dog (Oliver), and traveling with my boyfriend.  My ambition is to achieve a successful job in computer science and live a happy life.',
   },
   {
     name: 'Jahir Muniz',
     image: 'https://i.imgur.com/yn1jKoq.jpeg',
-    bio: 'Back-End Development Team.',
+    bio: 'Back-End Development Team. I am Jahir Muniz, a senior at the University of Texas at El Paso pursing my second bachelors in Computer Science while completing my minor in mathematics and nutrition. I want to continue to grow in the field and leave my mark in this life.',
   },
 ];
 
 function AboutUsPage() {
   return (
     <div style={styles.container}>
-      {/* Heading first */}
+      {/* Blurred background layer */}
+      <div style={styles.background} />
+
+      {/* Heading */}
       <h1 style={styles.heading}>Meet Our Team</h1>
 
       {/* Team Group Image */}
@@ -59,15 +62,12 @@ function AboutUsPage() {
 
 const styles = {
   container: {
-    backgroundImage: `url("https://cdn.discordapp.com/attachments/1333529421981941832/1359600229472534669/IMG_5948.jpeg?ex=67f811e2&is=67f6c062&hm=8e290f5a23b3a951eed4962edcd3e12b5cabd3c32d7c626d4dc9d10d4739f4ce&")`,
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
+    position: 'relative',
     padding: '60px 20px',
     minHeight: '100vh',
-    backdropFilter: 'blur(6px)',
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    color: '#1a1a1a',
     fontFamily: '"Inter", sans-serif',
+    color: '#1a1a1a',
+    overflow: 'hidden',
   },
   heading: {
     fontSize: '3rem',
@@ -76,6 +76,12 @@ const styles = {
     marginBottom: '40px',
     color: '#0f0f0f',
     letterSpacing: '1px',
+    padding: '10px 20px',
+    border: '3px solid #1a1a1a',
+    display: 'inline-block',
+    backgroundColor: 'rgba(255, 255, 255, 0.6)',
+    borderRadius: '12px',
+    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
   },
   teamImage: {
     display: 'flex',
@@ -95,14 +101,15 @@ const styles = {
     padding: '0 40px',
   },
   card: {
-    background: 'linear-gradient(145deg, #ffffff, #f2f2f2)',
+    backgroundColor: 'rgba(255, 255, 255, 0.7)', // semi-transparent white
     borderRadius: '20px',
     padding: '30px 20px',
     boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
     textAlign: 'center',
     transition: 'transform 0.3s ease',
     cursor: 'default',
-  },
+    backdropFilter: 'blur(4px)', // gives a frosted glass look
+  },  
   avatar: {
     width: '180px',
     height: '180px',

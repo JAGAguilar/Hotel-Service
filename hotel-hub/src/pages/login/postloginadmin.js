@@ -1,6 +1,6 @@
 // Import necessary libraries and components from React and Firebase
 import React, { useState, useEffect } from 'react';
-import { db, collection, query, where, getDocs, auth } from '../../index.js';
+import { db, collection, query, where, getDocs, auth} from '../../index.js';
 // Import specific icons from the react-icons library to display visual icons on the UI
 import { FaSignInAlt, FaSignOutAlt, FaConciergeBell, FaEdit, FaEllipsisH, FaBell, FaCog, FaMoneyBill } from 'react-icons/fa';
 import {logOut} from './login'; //importing logout function 
