@@ -122,6 +122,11 @@ The **Admin Reservation Page** displays a table of all reservation past and pres
 The **Reservation Details Page**  allows for quests and register users to view a specific reservation given the confirmation numbers..
 
 ---
+### Admin Rooms Page
+The **Admin Rooms Page** diaplays a table of all rooms in the hotel. It includes the rooms numbers, types, accessability status and availiabilty.
+- Admin can change the availability status of a room
+- Admin can filter rooms by number,rooom type and availability
+--- 
 ## Installation
 
 ### Prerequisites
