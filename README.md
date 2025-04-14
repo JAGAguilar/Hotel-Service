@@ -39,7 +39,9 @@ Reservation: HDwVewywGfHWZhsKn45t
 
 **View All Reservations:** Admin can view all current and past reservations as a table only after logging in.
 
-**Modify Reservation:** Admin can remove rooms current reservations or delete the entire reservation all together. 
+**Modify Reservation:** Admin can delete an entire reservation all together. 
+
+**Modify Room Availabilty:** Admin can change the availability status of any of the hotels 160 rooms
 
 ## Tech Stack
 
