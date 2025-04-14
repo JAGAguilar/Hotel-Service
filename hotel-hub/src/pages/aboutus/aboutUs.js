@@ -109,7 +109,7 @@ const styles = {
     transition: 'transform 0.3s ease',
     cursor: 'default',
     backdropFilter: 'blur(4px)', // gives a frosted glass look
-  },  
+  },
   avatar: {
     width: '180px',
     height: '180px',

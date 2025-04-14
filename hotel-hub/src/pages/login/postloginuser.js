@@ -1,71 +1,46 @@
-// Import necessary libraries and components from React and Firebase
 import React, { useState, useEffect } from 'react';
 import { db, collection, query, where, getDocs, auth } from '../../index.js';
-// Import specific icons from the react-icons library to display visual icons on the UI
-//import { FaSignInAlt, FaSignOutAlt, FaStar, FaConciergeBell, FaKey, FaEdit, FaEllipsisH, FaBell, FaCog } from 'react-icons/fa';
 
-// Define the main React functional component
 function PostLoginUser() {
-
-  // State to hold user's availability information from Firestore
   const [availability, setAvailability] = useState([]);
-
-  // State to store current logged-in user's email
   const [userEmail, setUserEmail] = useState('');
   const [selectedTab, setSelectedTab] = useState('availability');
   const [selectedAddOns, setSelectedAddOns] = useState({});
-
-  // State to display dummy information upon clicking icons
   const [displayInfo, setDisplayInfo] = useState(null);
 
-  // useEffect hook runs once when the component first mounts
   useEffect(() => {
-    // Retrieve the currently authenticated user from Firebase Auth
     const user = auth.currentUser;
     if (user) {
-      // Store user's email into state
       setUserEmail(user.email);
-      // Fetch user's availability data based on email
       fetchAvailability(user.email);
     }
   }, []);
 
-  // Async function to fetch availability data from Firestore for the logged-in user
   const fetchAvailability = async (email) => {
     try {
-      // Reference the 'availability' collection in Firestore
       const availabilityRef = collection(db, "availability");
-
-      // Create a query to filter availability data based on user's email
       const availabilityQuery = query(availabilityRef, where("email", "==", email));
-
-      // Execute the query and get the documents
       const availabilitySnapshot = await getDocs(availabilityQuery);
-
-      // Check if documents are found
       if (!availabilitySnapshot.empty) {
-        // Map and set the availability data from Firestore into state
         const availabilityData = availabilitySnapshot.docs.map(doc => doc.data());
         setAvailability(availabilityData);
       } else {
-        // Log message if no data is found
         console.log("No availability found for this user.");
       }
     } catch (error) {
-      // Catch and log any errors during the fetch operation
       console.error("Error fetching availability:", error);
     }
   };
 
   const addOns = [
-    { name: "Extra Pillows", price: 5 },
-    { name: "Extra Towels", price: 5 },
-    { name: "Extra Blankets", price: 10 },
-    { name: "Breakfast per Day", price: 20 },
-    { name: "Valet Parking", price: 30 },
-    { name: "Memory Foam Mattress", price: 75 },
-    { name: "Stocked Mini Fridge (Non-Alcoholic) per Day", price: 50 },
-    { name: "Stocked Mini Fridge (Alcoholic) per Day", price: 75 }
+    { name: "Extra Pillows", price: 5, image: "https://imgur.com/ojXxdWz.png" },
+    { name: "Extra Towels", price: 5, image: "https://images.ctfassets.net/9hll0m1ctx1b/5p97qIDMvVFN99YHtud40T/79b3ec2e3ba73f57dae4dafaf37fefae/white-towels.jpg?w=1000&h=667&q=80&fm=webp" },
+    { name: "Extra Blankets", price: 10, image: "https://imgur.com/xq77vtV.png" },
+    { name: "Breakfast per Day", price: 20, image: "https://imgur.com/ZPZLIp8.png" },
+    { name: "Valet Parking", price: 30, image: "https://imgur.com/3Etcssf.png" },
+    { name: "Memory Foam Mattress", price: 75, image: "https://m.media-amazon.com/images/I/81q5HqHdu4L._AC_SL1500_.jpg" },
+    { name: "Stocked Mini Fridge (Non-Alcoholic) per Day", price: 50, image: "https://imgur.com/T709O13.png" },
+    { name: "Stocked Mini Fridge (Alcoholic) per Day", price: 75, image: "https://imgur.com/jg7SMzC.png" }
   ];
 
   const handleAddOnChange = (name, value) => {
@@ -81,25 +56,27 @@ function PostLoginUser() {
     }, 0);
   };
 
-  // Function to handle clicks on icons, displaying dummy information
   const handleClick = (info) => {
     setDisplayInfo(info);
   };
 
-  // Return the JSX layout of the component
   return (
     <div style={styles.container}>
       <div style={styles.tabContainer}>
-        <button onClick={() => setSelectedTab('availability')} style={styles.tabButton}>Availability</button>
-        <button onClick={() => setSelectedTab('addons')} style={styles.tabButton}>Add-Ons</button>
+        <button onClick={() => setSelectedTab('availability')} style={styles.tabButton}>
+          Availability
+        </button>
+        <button onClick={() => setSelectedTab('addons')} style={styles.tabButton}>
+          Add-Ons
+        </button>
       </div>
 
       {selectedTab === 'availability' ? (
         <div>
-          <h2>Your Availability</h2>
+          <h2 style={styles.heading}>Your Availability</h2>
           {availability.length > 0 ? (
             availability.map((avail, index) => (
-              <div key={index} style={styles.availabilityCard}>
+              <div key={index} style={styles.card}>
                 <p><strong>Room Number:</strong> {avail.roomNumber}</p>
                 <p><strong>Active:</strong> {avail.active ? 'Yes' : 'No'}</p>
                 <p><strong>Check-In:</strong> {avail.checkIn.toDate().toString()}</p>
@@ -107,67 +84,105 @@ function PostLoginUser() {
               </div>
             ))
           ) : (
-            <p>No availability found for this user.</p>
+            <p style={{ fontStyle: 'italic' }}>No availability found for this user.</p>
           )}
         </div>
       ) : (
         <div>
-          <h2>Hotel Room Add-Ons & Pricing</h2>
+          <h2 style={styles.heading}>Hotel Room Add-Ons & Pricing</h2>
           {addOns.map((addOn, index) => (
-            <div key={index} style={styles.addOnCard}>
-              <label>
+            <div key={index} style={styles.card}>
+              <img
+                src={addOn.image}
+                alt={addOn.name}
+                style={styles.addOnImage}
+              />
+              <label style={styles.addOnLabel}>
                 {addOn.name} - ${addOn.price} each
-                <input 
-                  type="number" 
-                  min="0" 
-                  value={selectedAddOns[addOn.name] || ''} 
-                  onChange={(e) => handleAddOnChange(addOn.name, e.target.value)} 
+                <input
+                  type="number"
+                  min="0"
+                  value={selectedAddOns[addOn.name] || ''}
+                  onChange={(e) => handleAddOnChange(addOn.name, e.target.value)}
                   style={styles.inputField}
                 />
               </label>
             </div>
           ))}
-          <h3>Total: ${calculateTotal()}</h3>
+          <h3 style={{ marginTop: '1.5rem', fontWeight: '600' }}>
+            Total: ${calculateTotal()}
+          </h3>
         </div>
       )}
     </div>
   );
 }
 
-// Inline CSS styles used throughout the component for layout and design
 const styles = {
   container: {
     padding: '2rem',
     textAlign: 'center',
+    fontFamily: 'Arial, sans-serif',
+    backgroundImage: 'url("https://images.unsplash.com/photo-1501117716987-c8e1ecb0e76c?auto=format&fit=crop&w=1950&q=80")',
+    backgroundSize: 'cover',
+    minHeight: '100vh'
   },
   tabContainer: {
     display: 'flex',
     justifyContent: 'center',
-    marginBottom: '1rem',
+    gap: '1rem',
+    marginBottom: '2rem',
   },
   tabButton: {
-    margin: '0 1rem',
-    padding: '0.5rem 1rem',
+    padding: '0.75rem 1.5rem',
+    fontWeight: '600',
+    fontSize: '1rem',
+    border: '1px solid #aaa',
+    borderRadius: '10px',
+    backgroundColor: '#ffffffdd',
     cursor: 'pointer',
+    transition: 'all 0.3s ease-in-out',
   },
-  availabilityCard: {
-    backgroundColor: '#f8f8f8',
-    padding: '1rem',
-    marginBottom: '1rem',
-    borderRadius: '8px',
-    boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.1)',
+  heading: {
+    fontSize: '1.8rem',
+    fontWeight: '700',
+    marginBottom: '1.5rem',
+    color: '#222',
+    textShadow: '0 1px 2px rgba(0,0,0,0.1)'
   },
-  addOnCard: {
-    backgroundColor: '#e8e8e8',
-    padding: '1rem',
-    marginBottom: '0.5rem',
-    borderRadius: '8px',
-    boxShadow: '0px 2px 5px rgba(0, 0, 0, 0.1)',
+  card: {
+    backgroundColor: 'rgba(255, 255, 255, 0.75)',
+    backdropFilter: 'blur(10px)',
+    WebkitBackdropFilter: 'blur(10px)',
+    padding: '1.5rem',
+    margin: '1rem auto',
+    borderRadius: '16px',
+    maxWidth: '700px',
+    boxShadow: '0 8px 20px rgba(0,0,0,0.1)',
+    textAlign: 'left'
+  },
+  addOnImage: {
+    width: '100%',
+    height: '180px',
+    objectFit: 'cover',
+    borderRadius: '12px',
+    marginBottom: '1rem'
+  },
+  addOnLabel: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    fontWeight: '500',
+    fontSize: '1rem'
   },
   inputField: {
     marginLeft: '10px',
-    width: '50px',
+    width: '60px',
+    height: '30px',
+    borderRadius: '6px',
+    border: '1px solid #ccc',
     textAlign: 'center',
+    fontSize: '1rem'
   }
 };
 
