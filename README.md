@@ -13,17 +13,13 @@ Email: "admin@gmail.com"
 Email: "test@gmail.com"  
   Password: "Testing1"
 
-**Reservations:** Below are emails and confirmation codes for both account users and non account guest to view their reservation details
-
-This reservation should fail because the user has an account  
-Email:jahirmuniz22@yahoo.com
-Reservation code: 6OGbjEeMcCSkb8Se8Hig  
+**Reservations:** Below are emails and confirmation codes for non account guest to view their reservation details  
 
 These should pass as the reservations are active and the user has no account  
 Email: tony.aguilar4820@gmail.com
-Reservation code: KrX8WhxpFcLT7wC4NARR  
+Reservation code: D6UOIFpuMlBX5EKiEb59
 Email: tony.aguilar4820@gmail.com
-Reservation: T6b6qkxsv98kMH73W3RW  
+Reservation: HDwVewywGfHWZhsKn45t  
 
 
 ## Features
