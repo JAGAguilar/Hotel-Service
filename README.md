@@ -116,7 +116,6 @@ The **Post Login User Page**  serves as a home page that registered users are  r
 
 The **Admin Reservation Page** displays a table of all reservation past and present for the hotel. It includes the room numbers, email, name , checkin date, check out date/time and active status for each reservation.
 - Selecting a reservation gives a pop up of the reservation details
-- Admin can remove rooms from a reservation
 - Admin can cancel a reservation all together
 
 ---
