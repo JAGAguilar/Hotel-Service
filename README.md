@@ -13,17 +13,13 @@ Email: "admin@gmail.com"
 Email: "test@gmail.com"  
   Password: "Testing1"
 
-**Reservations:** Below are emails and confirmation codes for both account users and non account guest to view their reservation details
-
-This reservation should fail because the user has an account  
-Email:jahirmuniz22@yahoo.com
-Reservation code: 6OGbjEeMcCSkb8Se8Hig  
+**Reservations:** Below are emails and confirmation codes for non account guest to view their reservation details  
 
 These should pass as the reservations are active and the user has no account  
 Email: tony.aguilar4820@gmail.com
-Reservation code: KrX8WhxpFcLT7wC4NARR  
+Reservation code: D6UOIFpuMlBX5EKiEb59
 Email: tony.aguilar4820@gmail.com
-Reservation: T6b6qkxsv98kMH73W3RW  
+Reservation: HDwVewywGfHWZhsKn45t  
 
 
 ## Features
@@ -43,7 +39,9 @@ Reservation: T6b6qkxsv98kMH73W3RW
 
 **View All Reservations:** Admin can view all current and past reservations as a table only after logging in.
 
-**Modify Reservation:** Admin can remove rooms current reservations or delete the entire reservation all together. 
+**Modify Reservation:** Admin can delete an entire reservation all together. 
+
+**Modify Room Availabilty:** Admin can change the availability status of any of the hotels 160 rooms
 
 ## Tech Stack
 
@@ -118,7 +116,6 @@ The **Post Login User Page**  serves as a home page that registered users are  r
 
 The **Admin Reservation Page** displays a table of all reservation past and present for the hotel. It includes the room numbers, email, name , checkin date, check out date/time and active status for each reservation.
 - Selecting a reservation gives a pop up of the reservation details
-- Admin can remove rooms from a reservation
 - Admin can cancel a reservation all together
 
 ---
@@ -126,6 +123,11 @@ The **Admin Reservation Page** displays a table of all reservation past and pres
 The **Reservation Details Page**  allows for quests and register users to view a specific reservation given the confirmation numbers..
 
 ---
+### Admin Rooms Page
+The **Admin Rooms Page** diaplays a table of all rooms in the hotel. It includes the rooms numbers, types, accessability status and availiabilty.
+- Admin can change the availability status of a room
+- Admin can filter rooms by number,rooom type and availability
+--- 
 ## Installation
 
 ### Prerequisites
