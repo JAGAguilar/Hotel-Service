@@ -4,9 +4,30 @@ import { db, collection, query, where, getDocs, auth } from '../../index.js';
 function PostLoginUser() {
   const [availability, setAvailability] = useState([]);
   const [userEmail, setUserEmail] = useState('');
+  const [userName, setUserName] = useState('');
   const [selectedTab, setSelectedTab] = useState('availability');
   const [selectedAddOns, setSelectedAddOns] = useState({});
   const [displayInfo, setDisplayInfo] = useState(null);
+  const [totalPoints, setTotalPoints] = useState(0); // ✅ New state for total loyalty points
+
+  const roomTypes = {
+    "standard king": {
+      name: "Standard King",
+      image: "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-king-guestroom-6520-hor-wide.jpg"
+    },
+    "double deluxe": {
+      name: "Double Deluxe",
+      image: "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-double-guestroom-6523-hor-wide.jpg"
+    },
+    "suite": {
+      name: "Suite",
+      image: "https://cache.marriott.com/content/dam/marriott-renditions/FEZMC/fezmc-suite-0009-hor-wide.jpg"
+    },
+    "single": {
+      name: "Single",
+      image: "https://static.travelclick.com/be/v2/113792/media/room/image/bedford_room_single3_0423.jpg"
+    }
+  };
 
   useEffect(() => {
     const user = auth.currentUser;
@@ -24,6 +45,11 @@ function PostLoginUser() {
       if (!availabilitySnapshot.empty) {
         const availabilityData = availabilitySnapshot.docs.map(doc => doc.data());
         setAvailability(availabilityData);
+        setUserName(availabilityData[0].name || 'User');
+        
+        // ✅ Calculate total loyalty points
+        const total = availabilityData.reduce((sum, item) => sum + (item.loyaltyPoints || 0), 0);
+        setTotalPoints(total);
       } else {
         console.log("No availability found for this user.");
       }
@@ -62,34 +88,72 @@ function PostLoginUser() {
 
   return (
     <div style={styles.container}>
-      <div style={styles.tabContainer}>
-        <button onClick={() => setSelectedTab('availability')} style={styles.tabButton}>
-          Availability
-        </button>
-        <button onClick={() => setSelectedTab('addons')} style={styles.tabButton}>
-          Add-Ons
-        </button>
+      {/* ✅ Floating panel for total loyalty points */}
+      <div style={styles.loyaltyPanel}>
+        <p style={styles.loyaltyText}><strong>Total Loyalty Points:</strong> {totalPoints}</p>
+      </div>
+
+      <div style={styles.wrapper}>
+        <h1 style={styles.welcome}>Welcome, {userName}!</h1>
+
+        <div style={styles.tabContainer}>
+          <button onClick={() => setSelectedTab('availability')} style={styles.tabButton}>
+            Availability
+          </button>
+          <button onClick={() => setSelectedTab('addons')} style={styles.tabButton}>
+            Add-Ons
+          </button>
+        </div>
+
+        {selectedTab === 'availability' ? (
+          <h2 style={styles.heading}>Your Availability</h2>
+        ) : (
+          <h2 style={styles.heading}>Hotel Room Add-Ons & Pricing</h2>
+        )}
       </div>
 
       {selectedTab === 'availability' ? (
-        <div>
-          <h2 style={styles.heading}>Your Availability</h2>
-          {availability.length > 0 ? (
-            availability.map((avail, index) => (
-              <div key={index} style={styles.card}>
-                <p><strong>Room Number:</strong> {avail.roomNumber}</p>
-                <p><strong>Active:</strong> {avail.active ? 'Yes' : 'No'}</p>
-                <p><strong>Check-In:</strong> {avail.checkIn.toDate().toString()}</p>
-                <p><strong>Check-Out:</strong> {avail.checkOut.toDate().toString()}</p>
+        availability.length > 0 ? (
+          availability.map((avail, index) => (
+            <div key={index} style={styles.card}>
+              <p><strong>Room Number:</strong> {avail.roomNumber}</p>
+              {avail.image && (
+                <img src={avail.image} alt="Room" style={styles.roomImage} />
+              )}
+              {avail.bookedRooms && (
+                <div style={{ marginTop: '1rem' }}>
+                  <p><strong>Room(s) Booked:</strong></p>
+                  {Object.entries(avail.bookedRooms).map(([type, quantity]) => {
+                    const roomInfo = roomTypes[type.trim().toLowerCase()];
+                    return (
+                      <div key={type} style={{ marginBottom: '1rem' }}>
+                        {roomInfo?.image && (
+                          <img src={roomInfo.image} alt={roomInfo.name} style={styles.roomImage} />
+                        )}
+                        <p><strong>Type:</strong> {roomInfo?.name || type}</p>
+                        <p><strong>Quantity:</strong> {quantity}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <p><strong>Loyalty Points:</strong> {avail.loyaltyPoints || 0}</p>
+              <p><strong>Active:</strong> {avail.active ? 'Yes' : 'No'}</p>
+              <p><strong>Check-In:</strong> {avail.checkIn.toDate().toString()}</p>
+              <p><strong>Check-Out:</strong> {avail.checkOut.toDate().toString()}</p>
+
+              <div style={styles.buttonGroup}>
+                <button style={styles.actionButton}>Check-In</button>
+                <button style={styles.actionButton}>Check-Out</button>
+                <button style={styles.serviceButton}>Request Service</button>
               </div>
-            ))
-          ) : (
-            <p style={{ fontStyle: 'italic' }}>No availability found for this user.</p>
-          )}
-        </div>
+            </div>
+          ))
+        ) : (
+          <p style={{ fontStyle: 'italic' }}>No availability found for this user.</p>
+        )
       ) : (
         <div>
-          <h2 style={styles.heading}>Hotel Room Add-Ons & Pricing</h2>
           {addOns.map((addOn, index) => (
             <div key={index} style={styles.card}>
               <img
@@ -120,6 +184,7 @@ function PostLoginUser() {
 
 const styles = {
   container: {
+    position: 'relative',
     padding: '2rem',
     textAlign: 'center',
     fontFamily: 'Arial, sans-serif',
@@ -127,9 +192,38 @@ const styles = {
     backgroundSize: 'cover',
     minHeight: '100vh'
   },
+  loyaltyPanel: {
+    position: 'absolute',
+    top: '1.5rem',
+    right: '2rem',
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    padding: '0.75rem 1.25rem',
+    borderRadius: '12px',
+    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+    fontWeight: '600',
+    zIndex: 10
+  },
+  loyaltyText: {
+    margin: 0,
+    fontSize: '1.15rem',
+    color: '#2c3e50',
+    fontWeight: '700',
+    letterSpacing: '0.5px'
+  },
+  wrapper: {
+    maxWidth: '700px',
+    margin: '0 auto',
+    textAlign: 'left',
+  },
+  welcome: {
+    fontSize: '3.5rem',
+    fontWeight: '800',
+    color: '#FFC0CB',
+    textShadow: '2px 2px 8px rgba(0,0,0,0.5)',
+    marginBottom: '2.5rem'
+  },
   tabContainer: {
     display: 'flex',
-    justifyContent: 'center',
     gap: '1rem',
     marginBottom: '2rem',
   },
@@ -144,22 +238,31 @@ const styles = {
     transition: 'all 0.3s ease-in-out',
   },
   heading: {
-    fontSize: '1.8rem',
+    fontSize: '2.2rem',
     fontWeight: '700',
     marginBottom: '1.5rem',
-    color: '#222',
-    textShadow: '0 1px 2px rgba(0,0,0,0.1)'
+    color: '#2c3e50',
+    textShadow: '1px 1px 6px rgba(0,0,0,0.1)',
+    borderBottom: '3px solid #FFC0CB',
+    paddingBottom: '0.5rem',
+    maxWidth: 'fit-content'
   },
   card: {
-    backgroundColor: 'rgba(255, 255, 255, 0.75)',
-    backdropFilter: 'blur(10px)',
-    WebkitBackdropFilter: 'blur(10px)',
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    backdropFilter: 'blur(8px)',
     padding: '1.5rem',
     margin: '1rem auto',
     borderRadius: '16px',
     maxWidth: '700px',
     boxShadow: '0 8px 20px rgba(0,0,0,0.1)',
     textAlign: 'left'
+  },
+  roomImage: {
+    width: '100%',
+    height: '200px',
+    objectFit: 'cover',
+    borderRadius: '12px',
+    margin: '1rem 0'
   },
   addOnImage: {
     width: '100%',
@@ -183,6 +286,30 @@ const styles = {
     border: '1px solid #ccc',
     textAlign: 'center',
     fontSize: '1rem'
+  },
+  buttonGroup: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    marginTop: '1.5rem',
+    gap: '1rem'
+  },
+  actionButton: {
+    backgroundColor: '#2c3e50',
+    color: '#fff',
+    border: 'none',
+    padding: '0.6rem 1.4rem',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    fontWeight: '600'
+  },
+  serviceButton: {
+    backgroundColor: '#16a085',
+    color: '#fff',
+    border: 'none',
+    padding: '0.6rem 1.4rem',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    fontWeight: '600'
   }
 };
 
