@@ -94,6 +94,11 @@ function PostLoginUser() {
     setDisplayInfo(info);
   };
 
+  // Function to handle click for Room Service button
+  const handleRoomServiceClick = () => {
+    openModel("room service");
+  };
+
   // Function to handle click for housekeeping button
   const handleHousekeepingClick = () => {
     openModel("housekeeping");
@@ -120,6 +125,7 @@ function PostLoginUser() {
       description: serviceDescription,
       housekeeping: type === 'housekeeping',
       maintenance: type === 'maintenance',
+      roomService: type === 'room service',
       reservations: selectedRoom,
       email: userEmail,
       timestamp: new Date()
@@ -144,6 +150,7 @@ function PostLoginUser() {
         <button onClick={() => setSelectedTab('addons')} style={styles.tabButton}>Add-Ons</button>
         <button onClick={handleHousekeepingClick} style={styles.tabButton}>Request Housekeeping</button>
         <button onClick={handleMaintenanceClick} style={styles.tabButton}>Request Maintenance</button>
+        <button onClick={() => handleRoomServiceClick()} style={styles.tabButton}>Request Room Service</button>
       </div>
 
       {selectedTab === 'availability' ? (

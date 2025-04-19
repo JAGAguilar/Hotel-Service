@@ -7,6 +7,7 @@ import { db, collection, addDoc, Timestamp } from "../../index.js";
  * @param {string} requestData.description - The description of the request.
  * @param {boolean} requestData.housekeeping - Whether housekeeping is needed.
  * @param {boolean} requestData.maintenance - Whether maintenance is needed.
+ * @param {boolean} requestData.roomservice - Whether roomservice is requested.
  * @param {string} requestData.reservations - Reservation or room info.
  */
 
@@ -17,6 +18,7 @@ export async function submitServiceRequest(requestData) {
       description: requestData.description || "",
       housekeeping: requestData.housekeeping || false,
       maintenance: requestData.maintenance || false,
+      roomService: requestData.roomService || false,
       reservations: requestData.reservations || ""
     });
 
