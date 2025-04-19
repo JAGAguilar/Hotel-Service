@@ -1,12 +1,15 @@
 import { db, collection, getDoc, query, where, doc, updateDoc } from "../../index.js";
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { v4 as uuidv4 } from 'uuid'
+import QRCode from 'qrcode.react'
 
 function ReservationCheckedIn() {
     const { reservationId } = useParams(); /* Get ID from the url; */
     const [reservation, setReservation] = useState(null);
     const [loading, setLoading] = useState(null);
     const [keyModalOpen, setKeyModalOpen] = useState(false);
+    const [selectedRoom, setSelectedRoom] = useState(null);
 
     useEffect(() => {
         async function fetchReservation() {
