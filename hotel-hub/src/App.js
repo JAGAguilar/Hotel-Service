@@ -17,14 +17,19 @@ const PostLoginAdmin = React.lazy(() => import('./pages/login/postloginadmin.js'
 const PostLoginUser = React.lazy(() => import('./pages/login/postloginuser.js'));
 const CartPage = React.lazy(() => import('./pages/booking/Cart.js')); // Make sure this file exists
 const NoLoginReservation = React.lazy(() => import('./pages/booking/reservationDetails.js')); // potentially edit this
-const AdminFinances = React.lazy(() => import('./pages/admin/finances.js'));
-const AdminRooms = React.lazy(() => import('./pages/admin/rooms.js'));
+const AdminFinances = React.lazy(()  => import('./pages/admin/finances.js'));
+const AdminRooms = React.lazy(()  => import('./pages/admin/rooms.js'));
+const AboutUsPage = React.lazy(() => import('./pages/aboutus/aboutUs.js'));
+const ReservationPage = React.lazy(() => import('./pages/booking/reservationDetails.js'));
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [user, setUser] = useState(null);
 
   useEffect(() => {
+    if(!auth){
+      return;
+    }
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
     });
@@ -67,8 +72,8 @@ function App() {
               )}
               <li><Link to="/book">Booking</Link></li>
               <li><Link to="/resources">More Information</Link></li>
-              
-              <li><Link to="/viewReservation">View Reservation</Link></li>
+              <li><Link to="/reservationPage">View Reservation</Link></li>
+              <li><Link to="/aboutus">About Us</Link></li>
               <li><Link to="/cart">Cart</Link></li> {/* Link to Cart page */}
             </ul>
           </nav>
@@ -87,10 +92,12 @@ function App() {
               <Route path="/postloginadmin" element={<PostLoginAdmin />} />
               <Route path="/postloginuser" element={<PostLoginUser />} />
               <Route path="/cart" element={<CartPage />} /> {/* Route to Cart page */}
-              <Route path="/NoLoginReservation/:id" element={<NoLoginReservation />} />
-              <Route path="/finances" element={<AdminFinances />} />
+              <Route path="/NoLoginReservation/:id" element={<NoLoginReservation  />} />
+              <Route path="/finances" element={<AdminFinances  />} />
               <Route path="/adminRooms" element={<AdminRooms />} />
-            </Routes>
+              <Route path="/aboutus" element={<AboutUsPage />} />
+              <Route path="/reservationPage" element={<ReservationPage  />} />
+          </Routes>
           </Suspense>
         </div>
       </div>

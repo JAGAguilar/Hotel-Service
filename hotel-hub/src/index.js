@@ -4,7 +4,9 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import { initializeApp } from "firebase/app";
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, getDoc, updateDoc, setDoc, query, where, Timestamp, onSnapshot } from "firebase/firestore";
+import { getFirestore, collection, addDoc, deleteDoc,
+   getDocs, getDoc, updateDoc, setDoc,onSnapshot, 
+   query, where, doc, Timestamp } from "firebase/firestore";
 import { getAuth } from 'firebase/auth';
 
 const firebaseConfig = { 
@@ -20,7 +22,9 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
-export { db, collection, addDoc, getDocs, deleteDoc, doc, getDoc, updateDoc, setDoc, query, where, Timestamp, onSnapshot, auth };
+// Exporting necessary Firebase functionalities
+export { db, getFirestore, collection, addDoc, getDocs, deleteDoc,updateDoc,
+  getDoc, setDoc, query, where, doc, Timestamp ,onSnapshot, auth};
 
 // Use createRoot to render the app
 const root = ReactDOM.createRoot(document.getElementById('root'));

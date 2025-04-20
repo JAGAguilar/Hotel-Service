@@ -1,197 +1,285 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { getFirestore, collection, getDocs, addDoc } from 'firebase/firestore'; // Update Firebase import
-import { db } from '../../index.js'; // Ensure correct import path
+import { doc, getDoc, collection, getDocs, updateDoc } from 'firebase/firestore';
+import { db } from '../../index.js';
 
-const Cart = () => {
-  const { state } = useLocation();
+const TEXAS_TAX_RATE = 0.0825;
+
+const CheckoutForm = () => {
+  const location = useLocation();
+  const bookingId = location.state;
+  const [bookingData, setBookingData] = useState(null);
+  const [roomTypesData, setRoomTypesData] = useState([]);
+  const [loadingBooking, setLoadingBooking] = useState(true);
   const navigate = useNavigate();
 
-  const [selectedCheckboxAddOns, setSelectedCheckboxAddOns] = useState({});
-  const [selectedInputAddOns, setSelectedInputAddOns] = useState({});
-  const [roomPrices, setRoomPrices] = useState({});
+  // Payment and UI states
+  const [cardNumber, setCardNumber] = useState('');
+  const [expiry, setExpiry] = useState('');
+  const [cvv, setCvv] = useState('');
+  const [zip, setZip] = useState('');
+  const [coupon, setCoupon] = useState('');
+  const [couponMessage, setCouponMessage] = useState('');
+  const [error, setError] = useState('');
+
+  // Coupon discount
+  const [discountPercent, setDiscountPercent] = useState(0);
 
   useEffect(() => {
-    const fetchRoomPrices = async () => {
-      const prices = {};
+    const fetchBookingAndRooms = async () => {
+      if (!bookingId) return;
+
       try {
-        const querySnapshot = await getDocs(collection(db, "rooms"));
-        querySnapshot.forEach(doc => {
-          prices[doc.id] = doc.data().price; // Assuming 'price' field exists in each room document
-        });
+        const docRef = doc(db, 'availability', bookingId);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          setBookingData(docSnap.data());
+        }
+
+        const roomTypesCol = collection(db, 'roomTypes');
+        const roomTypesSnap = await getDocs(roomTypesCol);
+        const roomTypes = roomTypesSnap.docs.map(doc => ({
+          type: doc.id.trim(),
+          price: doc.data().price || 0,
+        }));
+
+        setRoomTypesData(roomTypes);
       } catch (error) {
-        console.error("Error fetching room prices: ", error);
+        console.error('Error fetching booking or room data:', error);
+      } finally {
+        setLoadingBooking(false);
       }
-      setRoomPrices(prices);
     };
-    fetchRoomPrices();
-  }, []);
 
-  // Early return moved after the hooks
-  if (!state) return <p>No cart data found. Please go back to booking.</p>;
+    fetchBookingAndRooms();
+  }, [bookingId]);
 
-  const { selectedRooms, formData } = state;
-
-  const checkboxAddOns = [
-    { name: "Breakfast", price: 50 },
-    { name: "Valet Parking", price: 30 },
-    { name: "Memory Foam Mattress", price: 75 },
-    { name: "Stocked Mini Fridge (Non-Alcoholic)", price: 50 },
-    { name: "Stocked Mini Fridge (Alcoholic)", price: 75 }
-  ];
-
-  const inputAddOns = [
-    { name: "Extra Pillows", price: 5 },
-    { name: "Extra Towels", price: 5 },
-    { name: "Extra Blankets", price: 10 }
-  ];
-
-  const handleAddOnToggle = (name) => {
-    setSelectedCheckboxAddOns(prev => {
-      const updated = { ...prev, [name]: !prev[name] };
-
-      // Mutually exclusive fridge logic
-      if (name === "Stocked Mini Fridge (Alcoholic)" && updated[name]) {
-        updated["Stocked Mini Fridge (Non-Alcoholic)"] = false;
-      } else if (name === "Stocked Mini Fridge (Non-Alcoholic)" && updated[name]) {
-        updated["Stocked Mini Fridge (Alcoholic)"] = false;
-      }
-
-      return updated;
-    });
+  const getPriceForRoomType = (type) => {
+    const room = roomTypesData.find(rt => rt.type === type);
+    return room?.price || 0;
   };
 
-  const handleInputAddOnChange = (name, value) => {
-    const parsedValue = parseInt(value, 10);
-    if (parsedValue > 4) return;
+  const calculateTotals = () => {
+    if (!bookingData?.bookedRooms) return { subtotal: 0, discount: 0, tax: 0, grandTotal: 0, loyaltyPoints: 0 };
 
-    setSelectedInputAddOns(prev => ({
-      ...prev,
-      [name]: parsedValue || 0
-    }));
+    const subtotal = Object.entries(bookingData.bookedRooms).reduce((sum, [type, qty]) => {
+      const price = getPriceForRoomType(type);
+      return sum + price * qty;
+    }, 0);
+
+    const discount = subtotal * (discountPercent / 100);
+    const discountedSubtotal = subtotal - discount;
+    const tax = discountedSubtotal * TEXAS_TAX_RATE;
+    const grandTotal = discountedSubtotal + tax;
+    const loyaltyPoints = Math.round(subtotal * 0.10);
+
+    return { subtotal, discount, tax, grandTotal, loyaltyPoints };
   };
 
-  const calculateTotalAddOns = () => {
-    let total = 0;
-    checkboxAddOns.forEach(addOn => {
-      if (selectedCheckboxAddOns[addOn.name]) {
-        total += addOn.price;
-      }
-    });
-    inputAddOns.forEach(addOn => {
-      total += (selectedInputAddOns[addOn.name] || 0) * addOn.price;
-    });
-    return total;
-  };
-
-  const calculateTotalRoomCost = () => {
-    let totalRoomCost = 0;
-    selectedRooms.forEach(room => {
-      if (roomPrices[room]) {
-        totalRoomCost += roomPrices[room]; // Add price of selected room to total
-      }
-    });
-    return totalRoomCost;
-  };
-
-  const handleBooking = async () => {
-    const curCheckIn = new Date(formData.checkIn);
-    curCheckIn.setHours(15, 0, 0, 0);
-    const curCheckOut = new Date(formData.checkOut);
-    curCheckOut.setHours(13, 0, 0, 0);
-
-    const selectedAddOns = {
-      checkbox: Object.keys(selectedCheckboxAddOns).filter(key => selectedCheckboxAddOns[key]),
-      input: Object.entries(selectedInputAddOns)
-        .filter(([_, value]) => value > 0)
-        .map(([name, value]) => ({ name, quantity: value }))
-    };
+  const handleApplyCoupon = async () => {
+    const code = coupon.trim().toUpperCase();
+    if (!code) return;
 
     try {
-      const db = getFirestore(); // Initialize Firestore here
-      await addDoc(collection(db, "availability"), {
-        name: formData.name,
-        email: formData.email,
-        active: true,
-        checkIn: curCheckIn,
-        checkOut: curCheckOut,
-        roomNumbers: selectedRooms,
-        addOns: selectedAddOns
-      });
+      const couponRef = doc(db, 'coupons', code);
+      const couponSnap = await getDoc(couponRef);
 
-      alert("Booking confirmed!");
-      navigate('/');
-    } catch (err) {
-      console.error("Error submitting booking: ", err);
+      if (couponSnap.exists()) {
+        const data = couponSnap.data();
+        const discount = data.discount;
+        setDiscountPercent(discount);
+        setCouponMessage(`✅ Coupon applied! ${discount}% off`);
+      } else {
+        setDiscountPercent(0);
+        setCouponMessage('❌ Invalid coupon code');
+      }
+    } catch (error) {
+      console.error('Error applying coupon:', error);
+      setCouponMessage('❌ Error checking coupon');
     }
   };
 
-  const totalRoomCost = calculateTotalRoomCost();
-  const totalAddOns = calculateTotalAddOns();
-  const grandTotal = totalRoomCost + totalAddOns;
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setError('');
+
+    if (cardNumber.length !== 16) return setError('Card number must be 16 digits.');
+    if (!/^\d{2}\/\d{2}$/.test(expiry)) return setError('Expiration must be in MM/YY format.');
+    if (cvv.length < 3 || cvv.length > 4) return setError('CVV must be 3 or 4 digits.');
+    if (zip.length !== 5) return setError('Billing ZIP must be 5 digits.');
+
+    alert('✅ Payment submitted successfully!');
+  };
+
+  const handleCancel = async () => {
+    const confirmCancel = window.confirm('Are you sure you want to cancel and go back to the booking page?');
+    if (confirmCancel) {
+      try {
+        await updateDoc(doc(db, 'availability', bookingId), { active: false });
+        navigate('/book');
+      } catch (error) {
+        console.error('Error updating booking status:', error);
+        alert('Something went wrong while canceling the booking.');
+      }
+    }
+  };
+
+  const handleCardNumberChange = (e) => {
+    const value = e.target.value.replace(/\D/g, '');
+    if (value.length <= 16) setCardNumber(value);
+  };
+
+  const handleExpiryChange = (e) => setExpiry(e.target.value);
+  const handleCvvChange = (e) => {
+    const value = e.target.value.replace(/\D/g, '');
+    if (value.length <= 4) setCvv(value);
+  };
+  const handleZipChange = (e) => {
+    const value = e.target.value.replace(/\D/g, '');
+    if (value.length <= 5) setZip(value);
+  };
+
+  if (loadingBooking) {
+    return <div className="text-center text-lg mt-10">Loading booking details...</div>;
+  }
+
+  const { subtotal, discount, tax, grandTotal, loyaltyPoints } = calculateTotals();
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <h2>Your Cart</h2>
-      <p><strong>Name:</strong> {formData.name}</p>
-      <p><strong>Email:</strong> {formData.email}</p>
-      <p><strong>Check-In:</strong> {formData.checkIn}</p>
-      <p><strong>Check-Out:</strong> {formData.checkOut}</p>
-
-      <h3>Selected Rooms:</h3>
-      <ul>
-        {selectedRooms.map((room, idx) => (
-          <li key={idx}>Room {room} — ${roomPrices[room] || 'N/A'}</li>
-        ))}
-      </ul>
-
-      <h3>Optional Add-Ons</h3>
-
-      <h4>Flat-Rate Add-Ons:</h4>
-      {checkboxAddOns.map((addOn, idx) => (
-        <div key={idx}>
-          <label>
-            <input
-              type="checkbox"
-              checked={!!selectedCheckboxAddOns[addOn.name]}
-              onChange={() => handleAddOnToggle(addOn.name)}
-              disabled={
-                (addOn.name === "Stocked Mini Fridge (Alcoholic)" && selectedCheckboxAddOns["Stocked Mini Fridge (Non-Alcoholic)"]) ||
-                (addOn.name === "Stocked Mini Fridge (Non-Alcoholic)" && selectedCheckboxAddOns["Stocked Mini Fridge (Alcoholic)"])
-              }
-            />
-            {addOn.name} — ${addOn.price}
-          </label>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-blue-300 px-4 py-10">
+      <div className="w-full max-w-5xl flex flex-col md:flex-row gap-8">
+        {/* Booking Summary */}
+        <div className="flex-1 bg-white/70 backdrop-blur-xl shadow-2xl rounded-3xl p-8 space-y-6">
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">🛏️ Booked Rooms</h2>
+          {bookingData ? (
+            <>
+              <p><strong>Name:</strong> {bookingData.name}</p>
+              <p><strong>Email:</strong> {bookingData.email}</p>
+              <p><strong>Check-In:</strong> {bookingData.checkIn.toDate().toLocaleDateString()}</p>
+              <p><strong>Check-Out:</strong> {bookingData.checkOut.toDate().toLocaleDateString()}</p>
+              <div>
+                <strong>Booked Rooms:</strong>
+                <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
+                  {Object.entries(bookingData.bookedRooms).map(([type, qty]) => {
+                    const price = getPriceForRoomType(type);
+                    return (
+                      <li key={type}>
+                        {type} (x{qty}) — ${price} × {qty} = <strong>${price * qty}</strong>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+              <div className="mt-4 border-t pt-4 text-xl font-semibold space-y-1">
+                <p>Subtotal: ${subtotal.toFixed(2)}</p>
+                {discount > 0 && <p>Coupon Discount: -${discount.toFixed(2)} ({discountPercent}%)</p>}
+                <p>Tax (8.25%): ${tax.toFixed(2)}</p>
+                <p className="text-2xl mt-2">Grand Total: <span className="text-blue-700">${grandTotal.toFixed(2)}</span></p>
+                <p className="text-lg text-green-600 font-medium">🎁 Loyalty Points Earned: {loyaltyPoints}</p>
+              </div>
+            </>
+          ) : (
+            <p className="text-red-600">⚠️ Failed to load booking info.</p>
+          )}
         </div>
-      ))}
-      <p style={{ fontStyle: 'italic', color: '#555' }}>
-        * Only one mini fridge option can be selected.
-      </p>
 
-      <h4>Quantity-Based Add-Ons:</h4>
-      {inputAddOns.map((addOn, idx) => (
-        <div key={idx}>
-          <label>
-            {addOn.name} (${addOn.price} each):
+        {/* Payment Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="flex-1 w-full max-w-md bg-white/70 backdrop-blur-xl shadow-2xl rounded-3xl p-8 space-y-6"
+        >
+          <h2 className="text-3xl font-extrabold text-center text-gray-800">Secure Checkout</h2>
+
+          <div>
+            <label className="block text-base font-semibold text-gray-700 mb-1">Card Number</label>
             <input
-              type="number"
-              min="0"
-              max="4"
-              value={selectedInputAddOns[addOn.name] || ""}
-              onChange={(e) => handleInputAddOnChange(addOn.name, e.target.value)}
-              style={{ marginLeft: '0.5rem', width: '60px' }}
+              type="text"
+              value={cardNumber}
+              onChange={handleCardNumberChange}
+              placeholder="1234 5678 9012 3456"
+              className="w-full px-4 py-3 rounded-xl bg-gray-100 text-lg font-medium"
             />
-          </label>
-        </div>
-      ))}
+          </div>
 
-      <h3>Total Room Cost: ${totalRoomCost}</h3>
-      <h3>Total Add-On Cost: ${totalAddOns}</h3>
-      <h3>Grand Total: ${grandTotal}</h3>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-base font-semibold text-gray-700 mb-1">Expiration (MM/YY)</label>
+              <input
+                type="text"
+                value={expiry}
+                onChange={handleExpiryChange}
+                placeholder="MM/YY"
+                className="w-full px-4 py-3 rounded-xl bg-gray-100 text-lg font-medium"
+              />
+            </div>
+            <div>
+              <label className="block text-base font-semibold text-gray-700 mb-1">CVV</label>
+              <input
+                type="text"
+                value={cvv}
+                onChange={handleCvvChange}
+                placeholder="123"
+                className="w-full px-4 py-3 rounded-xl bg-gray-100 text-lg font-medium"
+              />
+            </div>
+          </div>
 
-      <button onClick={handleBooking}>Book Now</button>
+          <div>
+            <label className="block text-base font-semibold text-gray-700 mb-1">Billing ZIP</label>
+            <input
+              type="text"
+              value={zip}
+              onChange={handleZipChange}
+              placeholder="90210"
+              className="w-full px-4 py-3 rounded-xl bg-gray-100 text-lg font-medium"
+            />
+          </div>
+
+          <div>
+            <label className="block text-base font-semibold text-gray-700 mb-1">Coupon Code</label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={coupon}
+                onChange={(e) => setCoupon(e.target.value)}
+                placeholder="Enter code"
+                className="flex-1 px-4 py-3 rounded-xl bg-gray-100 text-lg font-medium"
+              />
+              <button
+                type="button"
+                onClick={handleApplyCoupon}
+                className="bg-blue-600 text-white px-4 py-2 rounded-xl font-semibold hover:bg-blue-700 transition"
+              >
+                Apply
+              </button>
+            </div>
+            {couponMessage && (
+              <p className={`mt-1 text-sm font-medium ${couponMessage.includes('✅') ? 'text-green-600' : 'text-red-600'}`}>
+                {couponMessage}
+              </p>
+            )}
+          </div>
+
+          {error && <p className="text-red-600 font-semibold text-center">{error}</p>}
+
+          <button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 transition text-white font-bold py-3 rounded-xl text-lg"
+          >
+            Submit Payment
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="w-full bg-gray-400 hover:bg-gray-500 transition text-white font-bold py-3 rounded-xl text-lg mt-2"
+          >
+            Cancel
+          </button>
+        </form>
+      </div>
     </div>
   );
 };
 
-export default Cart;
+export default CheckoutForm;
