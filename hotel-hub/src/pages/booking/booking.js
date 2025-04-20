@@ -1,5 +1,6 @@
-import { db, collection, addDoc, getDoc, getDocs, query, where, Timestamp, useNavigate, doc } from "../../index.js";
+import { db, collection, addDoc, getDoc, getDocs, query, where, Timestamp, doc } from "../../index.js";
 import React, { useState, useEffect, useCallback} from 'react';
+import { useNavigate } from 'react-router-dom';
 
 function Booking() {
   const [formData, setFormData] = useState({
@@ -254,6 +255,7 @@ function Booking() {
         })
         return resetSelection
       })
+      navigate('/cart',{state: docRef.id})
 
     } catch (error) {
       console.error("Error booking rooms: ", error)
@@ -313,6 +315,7 @@ function Booking() {
     {
       type: "standard king",
       name: "Standard King",
+      price: 120,
       image: [
         "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-king-guestroom-6520-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
         "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-king-guestroom-6517-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
@@ -323,6 +326,7 @@ function Booking() {
     {
       type: "double deluxe",
       name: "Double Deluxe",
+      price: 150,
       image: [
         "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-double-guestroom-6523-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
         "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-double-guestbathroom-6524-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
@@ -333,6 +337,7 @@ function Booking() {
     {
       type: "Suite",
       name: "Suite",
+      price: 250,
       image: [
         "https://cache.marriott.com/content/dam/marriott-renditions/FEZMC/fezmc-suite-0009-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
         "https://cache.marriott.com/content/dam/marriott-renditions/FEZMC/fezmc-suite-0008-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
@@ -344,6 +349,7 @@ function Booking() {
     {
       type: "single",
       name: "Single",
+      price: 90,
       image: [
         "https://static.travelclick.com/be/v2/113792/media/room/image/bedford_room_single3_0423.jpg?impolicy=tcimpolicy_v1&cropX=0&cropY=235&cropW=4500&cropH=2531&outH=253&outW=450*",
         "https://static.travelclick.com/be/v2/113792/media/room/image/bedford_room_single5_0423.jpg?impolicy=tcimpolicy_v1&cropX=0&cropY=235&cropW=4500&cropH=2531&outH=253&outW=450",
@@ -352,6 +358,7 @@ function Booking() {
       description: "Simple room with one bed, perfect for solo travelers."
     }
   ];
+
 
   const handleImageChange = (roomType, direction) => {
     const room = roomTypes.find(r => r.type === roomType);
@@ -473,14 +480,12 @@ function Booking() {
   
 
 
-      {/* Right Panel */}
       <div style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
         <h2>Select Rooms</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          {roomTypes.map((room) => {
+          {roomTypes.map(room => {
             const images = Array.isArray(room.image) ? room.image : [room.image];
             const currentIndex = roomImageIndexes[room.type] || 0;
-
             return (
               <div
       key={room.type}
