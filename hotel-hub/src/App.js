@@ -19,7 +19,7 @@ const NoLoginReservation = React.lazy(() => import('./pages/booking/reservationD
 const AdminFinances = React.lazy(() => import('./pages/admin/finances.js'));
 const AdminRooms = React.lazy(() => import('./pages/admin/rooms.js'));
 const AboutUsPage = React.lazy(() => import('./pages/aboutus/aboutUs.js'));
-const ReservationPage = React.lazy(() => import('./pages/booking/reservationDetails.js'));
+const ReservationPage = React.lazy(() => import('./pages/login/postloginuser.js'));
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
