@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { db, collection, query, where, getDocs, auth } from '../../index.js';
 import { submitServiceRequest } from './user_service_request.js';
-import { reservationCheckIn } from '../booking/checkIn'
+import { reservationCheckIn, reservationCheckOut } from '../booking/checkIn'
 import { useNavigate } from 'react-router-dom';
 // Import specific icons from the react-icons library to display visual icons on the UI
 //import { FaSignInAlt, FaSignOutAlt, FaStar, FaConciergeBell, FaKey, FaEdit, FaEllipsisH, FaBell, FaCog } from 'react-icons/fa';
@@ -171,6 +171,11 @@ function PostLoginUser() {
     }
   }
 
+  const handleCheckOut = async (reservation) => {
+    console.log("Check Out button pressed for this reservation", reservation.id);
+    const success = await reservationCheckOut(reservation);
+  }
+
   return (
     <div style={styles.container}>
       {/* ✅ Floating panel for total loyalty points */}
@@ -229,7 +234,7 @@ function PostLoginUser() {
 
               <div style={styles.buttonGroup}>
                 <button onClick={() => handleCheckIn(avail)} style={styles.actionButton}>Check-In</button>
-                <button style={styles.actionButton}>Check-Out</button>
+                <button onClick={() => handleCheckOut(avail)}style={styles.actionButton}>Check-Out</button>
                 <button style={styles.serviceButton}>Request Service</button>
               </div>
             </div>

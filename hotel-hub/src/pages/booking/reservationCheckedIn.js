@@ -1,7 +1,7 @@
 import { db, collection, getDoc, query, where, doc, updateDoc } from "../../index.js";
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { v4 as uuidv4 } from 'uuid'
+
 import QRCode from "react-qr-code";
 function ReservationCheckedIn() {
     const { reservationId } = useParams(); /* Get ID from the url; */
