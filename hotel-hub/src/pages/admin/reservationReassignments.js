@@ -1,10 +1,7 @@
 // src/utils/roomAssignmentUtils.js
 import { db, collection, getDocs, doc, updateDoc } from "../../index.js"; // Adjust path as needed
 
-/**
- * Fetches all rooms from the 'rooms' collection, regardless of availability.
- * @returns {Promise<Array<Object>>} A promise resolving to an array of room documents.
- */
+
 export async function getAllRooms() {
     try {
         const roomsRef = collection(db, "rooms");
@@ -23,11 +20,7 @@ export async function getAllRooms() {
     }
 }
 
-/**
- * Groups rooms by floor and room type, sorting room numbers numerically within each type.
- * @param {Array<Object>} rooms - An array of room objects (e.g., from getAllRooms).
- * @returns {Object} An object structured as { floor: { roomType: [roomNumbers] } }.
- */
+
 export function groupingRoomsByFloor(rooms) {
     const groupedRoomsPerFloor = {};
 
@@ -80,13 +73,7 @@ export function groupingRoomsByFloor(rooms) {
     return groupedRoomsPerFloor;
 }
 
-/**
- * Tries to find a single floor that can satisfy all the required room types and quantities.
- * Works on the grouped list of ALL rooms.
- * @param {Object} groupedRooms - Rooms grouped by floor and type (from groupingRoomsByFloor).
- * @param {Object} bookedRoomsRequirement - Object like { roomType: quantity }.
- * @returns {number|null} The floor number if a single floor can fulfill the request, otherwise null.
- */
+
 export function findBestFitFloor(groupedRooms, bookedRoomsRequirement) {
     for (const floor in groupedRooms) {
         if (groupedRooms.hasOwnProperty(floor)) {
@@ -113,15 +100,7 @@ export function findBestFitFloor(groupedRooms, bookedRoomsRequirement) {
     return null;
 }
 
-/**
- * Assigns rooms from a single specified floor based on the booked room requirements.
- * Assumes the specified floor *can* fulfill the request (as determined by findBestFitFloor).
- * Selects the lowest numbered rooms first due to sorting in groupingRoomsByFloor.
- * @param {number} floorNum - The floor number to assign rooms from.
- * @param {Object} groupedRooms - Rooms grouped by floor and type (from groupingRoomsByFloor).
- * @param {Object} bookedRoomsRequirement - Object like { roomType: quantity }.
- * @returns {Object} An object structured as { roomType: [assignedRoomNumbers] }.
- */
+
 export function assignFromSingleFloor(floorNum, groupedRooms, bookedRoomsRequirement) {
     const assignment = {};
     const floorRooms = groupedRooms[floorNum];
@@ -148,14 +127,7 @@ export function assignFromSingleFloor(floorNum, groupedRooms, bookedRoomsRequire
     return assignment;
 }
 
-/**
- * Fallback assignment logic when a single floor cannot fulfill the request.
- * Assigns rooms across multiple floors, prioritizing floors with more of a needed type
- * and selecting the lowest numbered available rooms first.
- * @param {Object} groupedRooms - Rooms grouped by floor and type (from groupingRoomsByFloor).
- * @param {Object} bookedRoomsRequirement - Object like { roomType: quantity }.
- * @returns {Object} An object structured as { roomType: [assignedRoomNumbers] }.
- */
+
 export function assignFallBack(groupedRooms, bookedRoomsRequirement) {
     const assignment = {};
     const usedRooms = new Set(); // Track rooms used in this specific assignment run
@@ -199,14 +171,7 @@ export function assignFallBack(groupedRooms, bookedRoomsRequirement) {
     return assignment;
 }
 
-/**
- * Finds and assigns rooms for a reservation based on booked room requirements.
- * Tries a single floor first, then falls back to a multi-floor assignment.
- * Works on the list of ALL rooms to find the best fit.
- * @param {Array<Object>} allRooms - An array of all room objects.
- * @param {Object} bookedRoomsRequirement - Object like { roomType: quantity }.
- * @returns {{success: boolean, assignedRooms: Object, assignedRoomNumbersFlat: Array<number>}} Assignment result.
- */
+
 export function findAndAssignRoomsForReassignment(allRooms, bookedRoomsRequirement) {
     const groupedRooms = groupingRoomsByFloor(allRooms);
     let assignedRooms = {};
@@ -262,11 +227,7 @@ export function findAndAssignRoomsForReassignment(allRooms, bookedRoomsRequireme
 }
 
 
-/**
- * Updates the availability status of a list of rooms in the 'rooms' collection.
- * @param {Array<number>} roomNumbers - An array of room numbers to update.
- * @param {boolean} availableStatus - The availability status to set (true or false).
- */
+
 async function updateRoomsAvailabilityStatus(roomNumbers, availableStatus) {
      if (!Array.isArray(roomNumbers) || roomNumbers.length === 0) {
          console.log(`No rooms to update availability status to ${availableStatus}.`);
@@ -286,12 +247,7 @@ async function updateRoomsAvailabilityStatus(roomNumbers, availableStatus) {
     }
 }
 
-/**
- * Manages the availability updates for old and newly assigned rooms.
- * Marks old rooms as available and new rooms as unavailable.
- * @param {Array<number>} oldRoomNumbers - Array of room numbers previously assigned.
- * @param {Array<number>} newRoomNumbers - Array of room numbers newly assigned.
- */
+
 export async function updateRoomAvailabilityForReassignment(oldRoomNumbers, newRoomNumbers) {
     const roomsToMakeAvailable = oldRoomNumbers.filter(room => !newRoomNumbers.includes(room));
     const roomsToMakeUnavailable = newRoomNumbers.filter(room => !oldRoomNumbers.includes(room));
