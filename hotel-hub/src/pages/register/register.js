@@ -3,7 +3,7 @@ import { db ,addDoc, collection } from '../../index.js';
 import { auth } from '../../index.js';
 import{createUserWithEmailAndPassword} from 'firebase/auth';
 import {  handleEmail } from './emailHandler.js';
-import { useNavigate } from '../../index.js';
+import { useNavigate } from 'react-router-dom';
 function Register() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
