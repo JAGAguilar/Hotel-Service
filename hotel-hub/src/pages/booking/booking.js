@@ -1,6 +1,8 @@
 import { db, collection, addDoc, getDoc, getDocs, query, where, Timestamp, doc } from "../../index.js";
 import React, { useState, useEffect, useCallback} from 'react';
 import { useNavigate } from 'react-router-dom';
+import { handleEmail,sendVerificationEmail } from "../register/emailHandler.js";
+import { getCurrentUser } from "../login/authStatus.js";
 
 function Booking() {
   const [formData, setFormData] = useState({
@@ -19,6 +21,7 @@ function Booking() {
   const [reservationId, setReservationCode] = useState("");
   const navigate = useNavigate();
   const [roomImageIndexes, setRoomImageIndexes] = useState({});
+  const user = getCurrentUser()
 
   //automatically starts fetching roomType data to ease loading later
   useEffect(()=>{
@@ -169,11 +172,18 @@ function Booking() {
       alert(`Cannot proceed: ${roomTypesError}`)
       return
     }
-    if(!formData.email || !formData.name || !formData.checkIn 
-      || !formData.checkOut || formData.checkOut <= formData.checkIn){
-        alert("Please fill in all valid booking details (Email, Name, Check-In, Check-Out).")
-        return
-      }
+    if(!user){
+      if(!formData.checkIn || !formData.checkOut || formData.checkOut <= formData.checkIn){
+          alert("Please fill in all valid booking details (Check-In, Check-Out).")
+          return
+        }
+    }else{
+      if(!formData.email || !formData.name || !formData.checkIn 
+        || !formData.checkOut || formData.checkOut <= formData.checkIn){
+          alert("Please fill in all valid booking details (Email, Name, Check-In, Check-Out).")
+          return
+        }
+    }
     const requestedBooking = Object.entries(roomSelection)
     .filter(([_, quantity]) => quantity>0)
     .reduce((acc,[type, quantity])=> {
@@ -236,8 +246,8 @@ function Booking() {
 
       console.log("All Check Passed. Creating Booking")
       const docRef = await addDoc(availabilityCol, {
-        name: formData.name,
-        email: formData.email.toLowerCase().trim(),
+        name: user ? user.name || '' : formData.name,
+        email: user ? user.email || '' : formData.email.toLowerCase().trim(),
         active: true,
         checkedIn: false,
         checkIn: checkInTimestamp,
@@ -245,7 +255,8 @@ function Booking() {
         bookedRooms: requestedBooking
       })
 
-      alert("Your booking has been submitted!");
+      alert("Your booking has been submitted! \nConfirmation Number: " + docRef.id);
+
       sendConfirmationEmail(formData.email, docRef.id, requestedBooking, curCheckIn, curCheckOut);
       setFormData({email: '', name: '', checkIn: '', checkOut: ''})
       setRoomSelection(prev => {
