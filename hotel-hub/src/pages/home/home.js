@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { db } from "../../index.js";
-import { collection, addDoc } from "firebase/firestore";
+import { collection, addDoc, getDocs } from "firebase/firestore";
 import "./home.css";
 
 function Home() {
@@ -59,15 +59,49 @@ function Home() {
     }
   };  
 
+  // Live Rating for Reviews
+  const [avgRating, setAvgRating] = useState(0);
+  const [reviewCount, setReviewCount] = useState(0);
+
+  const fetchReviews = async () => {
+    try {
+      const snapshot = await getDocs(collection(db, "reviews"));
+      const reviews = snapshot.docs.map((doc) => doc.data().rating);
+      const count = reviews.length;
+      const total = reviews.reduce((sum, r) => sum + r, 0);
+      setReviewCount(count);
+      setAvgRating(count > 0 ? (total / count).toFixed(1) : 0);
+    } catch (err) {
+      console.error("Error fetching reviews:", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchReviews();
+  }, []);
+
+
   return (
     <div className="home-container">
 
       {/* Top-right Rating Display */}
-      <div style={{ position: 'absolute', top: 20, right: 20, background: '#ffd6e8', padding: '1rem', borderRadius: '10px', boxShadow: '0 0 10px rgba(0,0,0,0.2)' }}>
-        <h3 style={{ margin: 0 }}>⭐ Hotel Rating</h3>
-        <p style={{ fontSize: '1.2rem', fontWeight: 'bold', margin: 0 }}>4.7 / 5</p>
-        <p style={{ fontSize: '0.85rem', margin: 0 }}>Based on 1,248 reviews</p>
-      </div>
+      <div style={{
+            position: 'absolute',
+            top: 20,
+            right: 20,
+            background: '#ffd6e8',
+            padding: '1rem',
+            borderRadius: '10px',
+            boxShadow: '0 0 10px rgba(0,0,0,0.2)'
+            }}>
+            <h3 style={{ margin: 0 }}>⭐ Hotel Rating</h3>
+            <p style={{ fontSize: '1.2rem', fontWeight: 'bold', margin: 0 }}>
+              {avgRating} / 5
+            </p>
+            <p style={{ fontSize: '0.85rem', margin: 0 }}>
+              Based on {reviewCount} review{reviewCount === 1 ? '' : 's'}
+            </p>
+          </div>
 
       <h1 className="title">Hotel Hub</h1>
 
