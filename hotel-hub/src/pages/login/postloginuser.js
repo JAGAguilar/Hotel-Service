@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { db, collection, query, where, getDocs, auth } from '../../index.js';
 import { submitServiceRequest } from './user_service_request.js';
+import { reservationCheckIn, reservationCheckOut } from '../booking/checkIn'
+import { useNavigate } from 'react-router-dom';
 // Import specific icons from the react-icons library to display visual icons on the UI
 //import { FaSignInAlt, FaSignOutAlt, FaStar, FaConciergeBell, FaKey, FaEdit, FaEllipsisH, FaBell, FaCog } from 'react-icons/fa';
 
@@ -18,6 +20,8 @@ function PostLoginUser() {
   // State to display dummy information upon clicking icons
   const [displayInfo, setDisplayInfo] = useState(null);
   const [totalPoints, setTotalPoints] = useState(0); // ✅ New state for total loyalty points
+
+  const navigate = useNavigate();
 
   const roomTypes = {
     "standard king": {
@@ -57,13 +61,17 @@ function PostLoginUser() {
         where("active", "==", true)
       );
 
-      // Execute the query and get the documents
+      // Execute the query and get the documents. {edited to include doc.id}
       const availabilitySnapshot = await getDocs(availabilityQuery);
       if (!availabilitySnapshot.empty) {
-        const availabilityData = availabilitySnapshot.docs.map(doc => doc.data());
+        const availabilityData = availabilitySnapshot.docs.map(doc => ({
+          id: doc.id, ...doc.data()
+        }));
         setAvailability(availabilityData);
         setUserName(availabilityData[0].name || 'User');
-        
+
+
+
         // ✅ Calculate total loyalty points
         const total = availabilityData.reduce((sum, item) => sum + (item.loyaltyPoints || 0), 0);
         setTotalPoints(total);
@@ -112,7 +120,7 @@ function PostLoginUser() {
   const handleHousekeepingClick = () => {
     openModel("housekeeping");
   };
-  
+
   // Function to handle click for Maintenance button
   const handleMaintenanceClick = () => {
     openModel("maintenance");
@@ -121,7 +129,7 @@ function PostLoginUser() {
   const openModel = (type) => {
     setRequestType(type);
     setShowModel(true);
-  };  
+  };
 
   // Handle service request submission
   const handleServiceRequest = async (type) => {
@@ -129,7 +137,7 @@ function PostLoginUser() {
       alert("Please select a room and enter a description.");
       return;
     }
-  
+
     const requestData = {
       description: serviceDescription,
       housekeeping: type === 'housekeeping',
@@ -139,7 +147,7 @@ function PostLoginUser() {
       email: userEmail,
       timestamp: new Date()
     };
-  
+
     try {
       const docId = await submitServiceRequest(requestData);
       alert(`Service request submitted! ID: ${docId}`);
@@ -149,7 +157,24 @@ function PostLoginUser() {
       console.error("Failed to submit service request:", error);
       alert("Failed to submit service request.");
     }
-  };  
+  };
+
+  const handleCheckIn = async (reservation) => {
+    const reservationId = reservation.id;
+    console.log("Check In button pressed for this reservation", reservation.id);
+    const success = await reservationCheckIn(reservationId);
+
+    if (success) {
+      navigate(`/reservation-checkedIn/${reservationId}`);
+    } else {
+      alert("Check-in failed. Please try again.");
+    }
+  }
+
+  const handleCheckOut = async (reservation) => {
+    console.log("Check Out button pressed for this reservation", reservation.id);
+    const success = await reservationCheckOut(reservation);
+  }
 
   return (
     <div style={styles.container}>
@@ -208,8 +233,8 @@ function PostLoginUser() {
               <p><strong>Check-Out:</strong> {avail.checkOut.toDate().toString()}</p>
 
               <div style={styles.buttonGroup}>
-                <button style={styles.actionButton}>Check-In</button>
-                <button style={styles.actionButton}>Check-Out</button>
+                <button onClick={() => handleCheckIn(avail)} style={styles.actionButton}>Check-In</button>
+                <button onClick={() => handleCheckOut(avail)}style={styles.actionButton}>Check-Out</button>
                 <button style={styles.serviceButton}>Request Service</button>
               </div>
             </div>
@@ -251,32 +276,32 @@ function PostLoginUser() {
             <h3>Request {requestType.charAt(0).toUpperCase() + requestType.slice(1)}</h3>
             <label>
               Room Number:
-              <input 
-                type="text" 
-                value={selectedRoom || ''} 
-                onChange={(e) => setSelectedRoom(e.target.value)} 
+              <input
+                type="text"
+                value={selectedRoom || ''}
+                onChange={(e) => setSelectedRoom(e.target.value)}
                 style={styles.inputField}
               />
             </label>
             <br />
             <label>
               Description:
-              <textarea 
-                value={serviceDescription} 
-                onChange={(e) => setServiceDescription(e.target.value)} 
-                rows="4" 
-                style={{ ...styles.inputField, width: '80%' }} 
+              <textarea
+                value={serviceDescription}
+                onChange={(e) => setServiceDescription(e.target.value)}
+                rows="4"
+                style={{ ...styles.inputField, width: '80%' }}
               />
             </label>
             <br />
-            <button 
-              onClick={() => handleServiceRequest(requestType)} 
+            <button
+              onClick={() => handleServiceRequest(requestType)}
               style={styles.serviceButton}
             >
               Submit Request
             </button>
-            <button 
-              onClick={() => setShowModel(false)} 
+            <button
+              onClick={() => setShowModel(false)}
               style={styles.cancelButton}
             >
               Cancel

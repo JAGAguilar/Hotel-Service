@@ -1,5 +1,5 @@
 import { db, collection, getDoc, getDocs, query, where, Timestamp, doc, updateDoc } from "../../index.js";
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState} from 'react';
 import { useNavigate } from 'react-router-dom';
 
 
@@ -351,6 +351,60 @@ export function canCheckInToday(reservation) {
     /*All conditions must be true for check-in to be allowed */
     return isWithinCheckInWindow&& isActive && isCheckedIn;
 
+}
+/* function to checkout a reservation */
+export async function reservationCheckOut(reservation){
+    if(reservation.active !== true){
+        alert("Cant check out an inactive reservation");
+        console.log("Cant check out an inactive reservation");
+        return;
+    }
+    if(reservation.checkedIn !==true){
+        alert("This reservation hasnt been checked In");
+        return;
+
+    }
+    const isActive = reservation.active;
+    console.log('Is the reservation active', isActive);
+
+    const isCheckedIn = reservation.checkedIn === true;
+    console.log('Has the reservation already been checked in', isCheckedIn);
+
+    
+    const confirmCheckout = window.confirm(
+        `Are you sure you want to checkout reservation ${reservation.id} ?`
+    );
+    if(!confirmCheckout){
+        console.log("Checkout cancelled.");
+        return; // Stop if user cancels
+    }
+    try {
+        /* for every room type in assigned rooms */
+        for(const[roomType, rooms] of Object.entries(reservation.assignedRooms)){
+            /* for every room number in the current type */
+            for(const roomNumber of rooms){
+                /* referen */
+                const roomDocRef = doc(db, "rooms", roomNumber.toString());
+
+                /* update the availability of each room to false */
+                await updateDoc(roomDocRef, {
+                    available:true
+                });
+
+                console.log(`Marked rooms ${roomNumber} is now available.`);
+            }
+        }
+         /* update reservation doc in firestore with and set active to false */
+         await updateDoc(doc(db, "availability", reservation.id), {
+            
+            active:false
+        });
+        console.log("Checkout Successful");
+        alert("Check out successful");
+
+    } catch (error) {
+        console.error("Error updating room availability:", error);
+    }
 }
 
 
