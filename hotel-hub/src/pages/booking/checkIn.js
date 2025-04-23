@@ -1,5 +1,5 @@
 import { db, collection, getDoc, getDocs, query, where, Timestamp, doc, updateDoc } from "../../index.js";
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState} from 'react';
 import { useNavigate } from 'react-router-dom';
 
 
@@ -354,12 +354,12 @@ export function canCheckInToday(reservation) {
 }
 /* function to checkout a reservation */
 export async function reservationCheckOut(reservation){
-    if(reservation.active != true){
+    if(reservation.active !== true){
         alert("Cant check out an inactive reservation");
         console.log("Cant check out an inactive reservation");
         return;
     }
-    if(reservation.checkedIn !=true){
+    if(reservation.checkedIn !==true){
         alert("This reservation hasnt been checked In");
         return;
 
