@@ -27,12 +27,24 @@ function Booking() {
 
   //automatically starts fetching roomType data to ease loading later
   useEffect(() => {
-    if (!auth) {
-      return;
-    }
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      console.log("Current User,", user);
+
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (currentUser) {
+        /* get the user doc from firestore */
+        const q = query(collection(db, "users"), where("uid", "==", currentUser.uid));
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
+          const userDoc = querySnapshot.docs[0];
+          const userData = userDoc.data();
+          console.log("Found user data:", userData);
+          setUser(userData);
+        } 
+
+        
+
+
+      }
+
     });
 
     const fetchRoomTypes = async () => {
@@ -177,17 +189,11 @@ function Booking() {
   const handleFinalBooking = async () => {
     if (user) {
       formData.email = user.email;
-      //get user data from firestore dor user with user email
-      const usersRef = collection(db, "users");
-      const q = query(usersRef, where("email", "==", user.email.toLowerCase()));
-      const querySnapshot = await getDocs(q);
-
-      if (!querySnapshot.empty) {
-        formData.name = user.name
-
-      }
+      formData.name = user.name;
+      console.log("Form Data", formData);
       
-     
+
+
     }
     if (isLoadingRoomTypes || isCheckingAvailability) {
       alert("Please wait, room data or availability is still loading.")
