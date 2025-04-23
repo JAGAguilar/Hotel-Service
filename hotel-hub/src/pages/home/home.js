@@ -1,12 +1,32 @@
-import React, { useState } from 'react';
+import React, { useState , useEffect} from 'react';
 import { useNavigate } from 'react-router-dom';
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from '../../index.js'; // make sure this points to your firebase config
 import "./home.css"; // Ensure this CSS file exists for styling
 
+
 function Home() {
+  const [user, setUser] = useState(null);
   const navigate = useNavigate();
+  useEffect(() => {
+    if (!auth) {
+      return;
+    }
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+
+    return () => unsubscribe(); // cleanup listener on unmount
+  }, []);
 
   const handleViewReservationClick = () => {
-    navigate('/reservationPage');
+    /* If user logged in  */
+    if(user){
+      navigate('/postloginuser');
+    }else{
+      navigate('/reservationPage');
+    }
+    
   };
   const handleViewResourcesClick = () => {
     navigate('/resources');
@@ -60,9 +80,9 @@ function Home() {
 
       {/* About Us Section */}
       <div className="about-us-container">
-        <h2></h2>
+        <h2> </h2>
         <p>
-          Welcome to <strong>Hotel Hub</strong>, your perfect destination for comfort and luxury. 
+          Welcome to <strong>Hotel Hub</strong>, your perfect destination for comfort and luxury.
           Our mission is to provide an exceptional stay experience with top-notch service and elegant accommodations.
         </p>
         <p>
@@ -144,158 +164,158 @@ function Home() {
       </div>
 
       {/* Feedback Section */}
-<div style={{
-  marginTop: '4rem',
-  backgroundColor: 'rgba(255, 255, 255, 0.15)',
-  backdropFilter: 'blur(10px)',
-  WebkitBackdropFilter: 'blur(10px)',
-  padding: '3rem 2rem',
-  maxWidth: '800px',
-  marginLeft: 'auto',
-  marginRight: 'auto',
-  borderRadius: '16px',
-  border: '1px solid rgba(255, 255, 255, 0.3)',
-  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
-}}>
-  <h2 style={{ textAlign: 'center', marginBottom: '2rem', fontSize: '2rem', fontWeight: 'bold' }}>We Value Your Feedback</h2>
+      <div style={{
+        marginTop: '4rem',
+        backgroundColor: 'rgba(255, 255, 255, 0.15)',
+        backdropFilter: 'blur(10px)',
+        WebkitBackdropFilter: 'blur(10px)',
+        padding: '3rem 2rem',
+        maxWidth: '800px',
+        marginLeft: 'auto',
+        marginRight: 'auto',
+        borderRadius: '16px',
+        border: '1px solid rgba(255, 255, 255, 0.3)',
+        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
+      }}>
+        <h2 style={{ textAlign: 'center', marginBottom: '2rem', fontSize: '2rem', fontWeight: 'bold' }}>We Value Your Feedback</h2>
 
-  <form onSubmit={handleFeedbackSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-    
-    {/* Name & Email */}
-    <div style={{
-      display: 'flex',
-      flexWrap: 'wrap',
-      justifyContent: 'space-between',
-      columnGap: '2rem',
-      rowGap: '1.5rem',
-      marginBottom: '1rem',
-    }}>
-      <div style={{ flex: '1 1 100%', maxWidth: '48%' }}>
-        <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Name</label>
-        <input
-          type="text"
-          name="name"
-          value={feedback.name}
-          onChange={handleInputChange}
-          required
-          style={{
-            width: '100%',
-            padding: '0.9rem 1rem',
-            borderRadius: '10px',
-            border: '1px solid black',
-            fontSize: '1rem',
-            backgroundColor: '#fff',
-            outline: 'none'
-          }}
-        />
+        <form onSubmit={handleFeedbackSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+
+          {/* Name & Email */}
+          <div style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            columnGap: '2rem',
+            rowGap: '1.5rem',
+            marginBottom: '1rem',
+          }}>
+            <div style={{ flex: '1 1 100%', maxWidth: '48%' }}>
+              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Name</label>
+              <input
+                type="text"
+                name="name"
+                value={feedback.name}
+                onChange={handleInputChange}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.9rem 1rem',
+                  borderRadius: '10px',
+                  border: '1px solid black',
+                  fontSize: '1rem',
+                  backgroundColor: '#fff',
+                  outline: 'none'
+                }}
+              />
+            </div>
+
+            <div style={{ flex: '1 1 100%', maxWidth: '48%' }}>
+              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Email</label>
+              <input
+                type="email"
+                name="email"
+                value={feedback.email}
+                onChange={handleInputChange}
+                required
+                style={{
+                  width: '100%',
+                  padding: '0.9rem 1rem',
+                  borderRadius: '10px',
+                  border: '1px solid black',
+                  fontSize: '1rem',
+                  backgroundColor: '#fff',
+                  outline: 'none'
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Room Number */}
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Room Number</label>
+            <input
+              type="text"
+              name="room"
+              value={feedback.room}
+              onChange={handleInputChange}
+              required
+              style={{
+                width: '100%',
+                padding: '0.9rem 1rem',
+                borderRadius: '10px',
+                border: '1px solid black',
+                fontSize: '1rem',
+                backgroundColor: '#fff',
+                outline: 'none'
+              }}
+            />
+          </div>
+
+          {/* Comments */}
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Comments</label>
+            <textarea
+              name="comments"
+              value={feedback.comments}
+              onChange={handleInputChange}
+              rows={4}
+              required
+              style={{
+                width: '100%',
+                padding: '0.9rem 1rem',
+                borderRadius: '10px',
+                border: '1px solid black',
+                fontSize: '1rem',
+                backgroundColor: '#fff',
+                outline: 'none',
+                resize: 'vertical'
+              }}
+            />
+          </div>
+
+          {/* Rating */}
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Rating</label>
+            <div style={{ fontSize: '2rem' }}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <span
+                  key={star}
+                  onClick={() => handleRatingClick(star)}
+                  onMouseOver={(e) => e.target.style.cursor = 'pointer'}
+                  style={{
+                    color: star <= feedback.rating ? '#f0c420' : '#ccc',
+                    marginRight: '0.3rem',
+                    transition: 'color 0.2s ease'
+                  }}
+                >
+                  ★
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Submit Button */}
+          <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
+            <button
+              type="submit"
+              style={{
+                padding: '0.9rem 2rem',
+                backgroundColor: 'white',
+                color: 'black',
+                border: '2px solid black',
+                borderRadius: '10px',
+                fontSize: '1rem',
+                cursor: 'pointer',
+                fontWeight: 'bold',
+                transition: 'all 0.2s ease'
+              }}
+            >
+              Submit Feedback
+            </button>
+          </div>
+        </form>
       </div>
-
-      <div style={{ flex: '1 1 100%', maxWidth: '48%' }}>
-        <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Email</label>
-        <input
-          type="email"
-          name="email"
-          value={feedback.email}
-          onChange={handleInputChange}
-          required
-          style={{
-            width: '100%',
-            padding: '0.9rem 1rem',
-            borderRadius: '10px',
-            border: '1px solid black',
-            fontSize: '1rem',
-            backgroundColor: '#fff',
-            outline: 'none'
-          }}
-        />
-      </div>
-    </div>
-
-    {/* Room Number */}
-    <div>
-      <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Room Number</label>
-      <input
-        type="text"
-        name="room"
-        value={feedback.room}
-        onChange={handleInputChange}
-        required
-        style={{
-          width: '100%',
-          padding: '0.9rem 1rem',
-          borderRadius: '10px',
-          border: '1px solid black',
-          fontSize: '1rem',
-          backgroundColor: '#fff',
-          outline: 'none'
-        }}
-      />
-    </div>
-
-    {/* Comments */}
-    <div>
-      <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Comments</label>
-      <textarea
-        name="comments"
-        value={feedback.comments}
-        onChange={handleInputChange}
-        rows={4}
-        required
-        style={{
-          width: '100%',
-          padding: '0.9rem 1rem',
-          borderRadius: '10px',
-          border: '1px solid black',
-          fontSize: '1rem',
-          backgroundColor: '#fff',
-          outline: 'none',
-          resize: 'vertical'
-        }}
-      />
-    </div>
-
-    {/* Rating */}
-    <div>
-      <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Rating</label>
-      <div style={{ fontSize: '2rem' }}>
-        {[1, 2, 3, 4, 5].map((star) => (
-          <span
-            key={star}
-            onClick={() => handleRatingClick(star)}
-            onMouseOver={(e) => e.target.style.cursor = 'pointer'}
-            style={{
-              color: star <= feedback.rating ? '#f0c420' : '#ccc',
-              marginRight: '0.3rem',
-              transition: 'color 0.2s ease'
-            }}
-          >
-            ★
-          </span>
-        ))}
-      </div>
-    </div>
-
-    {/* Submit Button */}
-    <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-      <button
-        type="submit"
-        style={{
-          padding: '0.9rem 2rem',
-          backgroundColor: 'white',
-          color: 'black',
-          border: '2px solid black',
-          borderRadius: '10px',
-          fontSize: '1rem',
-          cursor: 'pointer',
-          fontWeight: 'bold',
-          transition: 'all 0.2s ease'
-        }}
-      >
-        Submit Feedback
-      </button>
-    </div>
-  </form>
-</div>
 
 
     </div>

@@ -20,7 +20,7 @@ const NoLoginReservation = React.lazy(() => import('./pages/booking/reservationD
 const AdminFinances = React.lazy(()  => import('./pages/admin/finances.js'));
 const AdminRooms = React.lazy(()  => import('./pages/admin/rooms.js'));
 const AboutUsPage = React.lazy(() => import('./pages/aboutus/aboutUs.js'));
-const ReservationPage = React.lazy(() => import('./pages/login/postloginuser.js'));
+const ReservationPage = React.lazy(() => import('./pages/booking/viewReservationGuest.js'));
 const CheckInPage = React.lazy(() => import('./pages/booking/checkIn.js'));
 const ReservationCheckedIn = React.lazy(()=> import('./pages/booking/reservationCheckedIn.js'));
 
