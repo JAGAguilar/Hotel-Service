@@ -400,6 +400,7 @@ export async function reservationCheckOut(reservation){
             active:false
         });
         console.log("Checkout Successful");
+        alert("Check out successful");
 
     } catch (error) {
         console.error("Error updating room availability:", error);
