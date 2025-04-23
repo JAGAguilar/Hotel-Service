@@ -235,7 +235,9 @@ function PostLoginUser() {
               <div style={styles.buttonGroup}>
                 <button onClick={() => handleCheckIn(avail)} style={styles.actionButton}>Check-In</button>
                 <button onClick={() => handleCheckOut(avail)}style={styles.actionButton}>Check-Out</button>
-                <button style={styles.serviceButton}>Request Service</button>
+                <button onClick={handleHousekeepingClick} style={styles.actionButton}>Request Housekeeping</button>
+                <button onClick={handleMaintenanceClick} style={styles.actionButton}>Request Maintenance</button>
+                <button onClick={() => handleRoomServiceClick()} style={styles.actionButton}>Request Room Service</button>
               </div>
             </div>
           ))
@@ -269,39 +271,39 @@ function PostLoginUser() {
         </div>
       )}
 
-      { /* This is the pop-up for when you click on the request maintenance/housekeeping */}
+    { /* This is the pop-up for when you click on the request maintenance/housekeeping */}
       {showModel && (
         <div style={styles.modelOverlay}>
           <div style={styles.modelContent}>
             <h3>Request {requestType.charAt(0).toUpperCase() + requestType.slice(1)}</h3>
             <label>
               Room Number:
-              <input
-                type="text"
-                value={selectedRoom || ''}
-                onChange={(e) => setSelectedRoom(e.target.value)}
+              <input 
+                type="text" 
+                value={selectedRoom || ''} 
+                onChange={(e) => setSelectedRoom(e.target.value)} 
                 style={styles.inputField}
               />
             </label>
             <br />
             <label>
               Description:
-              <textarea
-                value={serviceDescription}
-                onChange={(e) => setServiceDescription(e.target.value)}
-                rows="4"
-                style={{ ...styles.inputField, width: '80%' }}
+              <textarea 
+                value={serviceDescription} 
+                onChange={(e) => setServiceDescription(e.target.value)} 
+                rows="4" 
+                style={{ ...styles.inputField, width: '80%' }} 
               />
             </label>
             <br />
-            <button
-              onClick={() => handleServiceRequest(requestType)}
+            <button 
+              onClick={() => handleServiceRequest(requestType)} 
               style={styles.serviceButton}
             >
               Submit Request
             </button>
-            <button
-              onClick={() => setShowModel(false)}
+            <button 
+              onClick={() => setShowModel(false)} 
               style={styles.cancelButton}
             >
               Cancel
@@ -416,7 +418,48 @@ const styles = {
     borderRadius: '6px',
     border: '1px solid #ccc',
     textAlign: 'center',
+  },
+  modelOverlay: {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1000
+  },
+  modelContent: {
+    backgroundColor: '#fff',
+    padding: '2rem',
+    borderRadius: '12px',
+    width: '90%',
+    maxWidth: '500px',
+    boxShadow: '0 10px 30px rgba(0,0,0,0.3)',
+    textAlign: 'left'
+  },
+  serviceButton: {
+    marginRight: '1rem',
+    padding: '0.5rem 1rem',
+    borderRadius: '8px',
+    backgroundColor: '#28a745',
+    color: '#fff',
+    border: 'none',
+    fontWeight: '600',
+    cursor: 'pointer'
+  },
+  cancelButton: {
+    padding: '0.5rem 1rem',
+    borderRadius: '8px',
+    backgroundColor: '#dc3545',
+    color: '#fff',
+    border: 'none',
+    fontWeight: '600',
+    cursor: 'pointer'
   }
+  
 };
 
 export default PostLoginUser;
