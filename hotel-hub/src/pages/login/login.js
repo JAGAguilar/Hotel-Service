@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import{ db, auth, collection, query, where, getDocs} from '../../index.js';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom'; // Direct import from react-router-dom
+import { setCurrentUser } from './authStatus.js';
 
 //import { useNavigate } from 'react-router-dom';  // Import useNavigate for routing
 
@@ -19,6 +20,7 @@ function Login() {
     console.log(password);
     try {
       const userCred = await loginUser(email, password); // Authenticate user
+      setCurrentUser(userCred.user)
       console.log("User logged in: ", userCred.user.uid);
       setIsLoggedIn(true);
   
