@@ -488,8 +488,8 @@ function Booking() {
     const images = Array.isArray(room.image) ? room.image : [room.image];
     const currentIndex = roomImageIndexes[room.type] || 0;
     const available = availableCounts[room.type];
-           
-    return (
+
+            return (
               <div
       key={room.type}
       style={{
@@ -527,7 +527,6 @@ function Booking() {
           style={{ width: '60px' }}
         />
       </div>
-
       {formData.checkIn && formData.checkOut && formData.checkOut > formData.checkIn && (
   <div style={{
     position: 'absolute',
@@ -544,6 +543,7 @@ function Booking() {
     Rooms Available: {availableCounts[room.type]}
   </div>
 )}
+
     </div>
             );
           })}
