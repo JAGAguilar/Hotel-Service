@@ -494,9 +494,18 @@ function Booking() {
       <div style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
         <h2>Select Rooms</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          {roomTypes.map(room => {
-            const images = Array.isArray(room.image) ? room.image : [room.image];
-            const currentIndex = roomImageIndexes[room.type] || 0;
+        {roomTypes
+  .filter(room => {
+    // Only show rooms with availability if check-in/out are selected
+    const available = availableCounts[room.type];
+    const hasDates = formData.checkIn && formData.checkOut && formData.checkOut > formData.checkIn;
+    return !hasDates || (available && available > 0);
+  })
+  .map((room) => {
+    const images = Array.isArray(room.image) ? room.image : [room.image];
+    const currentIndex = roomImageIndexes[room.type] || 0;
+    const available = availableCounts[room.type];
+
             return (
               <div
       key={room.type}
@@ -535,6 +544,23 @@ function Booking() {
           style={{ width: '60px' }}
         />
       </div>
+      {formData.checkIn && formData.checkOut && formData.checkOut > formData.checkIn && (
+  <div style={{
+    position: 'absolute',
+    bottom: '10px',
+    right: '10px',
+    backgroundColor: '#6f42c1',
+    color: 'white',
+    padding: '0.4rem 0.75rem',
+    borderRadius: '6px',
+    fontSize: '0.85rem',
+    fontWeight: 'bold',
+    boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
+  }}>
+    Rooms Available: {availableCounts[room.type]}
+  </div>
+)}
+
     </div>
             );
           })}

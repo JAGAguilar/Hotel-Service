@@ -1,5 +1,5 @@
-// src/utils/roomAssignmentUtils.js
-import { db, collection, getDocs, doc, updateDoc } from "../../index.js"; // Adjust path as needed
+import { db, collection, getDocs, doc, updateDoc } from "../../index.js"; 
+import React, {useState , useEffect} from 'react'
 
 
 export async function getAllRooms() {
@@ -267,3 +267,160 @@ export async function updateRoomAvailabilityForReassignment(oldRoomNumbers, newR
         throw error; // Re-throw for caller to handle
     }
 }
+
+async function getAlternativeRooms(currentRoomNumber, checkIn, checkOut, currentRoomType) {
+    const currentFloor = String(currentRoomNumber)[0]
+    const allRoomsRef = collection(db, 'rooms')
+  
+    const snapshot = await getDocs(allRoomsRef)
+  
+    const sameFloorRooms = []
+    snapshot.forEach(doc => {
+      const roomData = doc.data()
+      const roomNum = roomData.roomNumber
+      const floorOfRoom = String(roomNum)[0]
+  
+      // Same floor and same room type, and not the same room
+      if (
+        floorOfRoom === currentFloor &&
+        roomNum !== currentRoomNumber &&
+        roomData.roomType === currentRoomType
+      ) {
+        sameFloorRooms.push({ id: doc.id, ...roomData })
+      }
+    })
+  
+    // Filter sameFloorRooms based on availability
+    const availabilityRef = collection(db, 'availability')
+    const availableRooms = []
+  
+    for (const room of sameFloorRooms) {
+      const conflictQuery = query(
+        availabilityRef,
+        where('roomNumbers', 'array-contains', room.roomNumber),
+        where('checkOut', '>', checkIn),
+        where('checkIn', '<', checkOut)
+      )
+  
+      const conflictSnap = await getDocs(conflictQuery)
+  
+      if (conflictSnap.empty) {
+        availableRooms.push(room)
+      }
+    }
+  
+    return availableRooms
+  }
+  
+  export function getAvailableRoomsForTimeWindow({
+    allRooms,
+    currentReservations,
+    checkIn,
+    checkOut,
+    excludeRooms = []
+  }) {
+    const isOverlapping = (resCheckIn, resCheckOut) =>
+      checkIn < resCheckOut && checkOut > resCheckIn
+  
+    const reservedRoomNumbers = new Set()
+  
+    for (const res of currentReservations) {
+      if (isOverlapping(res.checkIn.toDate(), res.checkOut.toDate())) {
+        res.roomNumbers.forEach(num => reservedRoomNumbers.add(num))
+      }
+    }
+  
+    return allRooms.filter(
+      room =>
+        !reservedRoomNumbers.has(room.number) &&
+        !excludeRooms.includes(room.number)
+    )
+  }
+  
+  export function replaceRoomInReservation(reservation, oldRoom, newRoom) {
+    const newRooms = reservation.roomNumbers.map(num =>
+      num === oldRoom ? newRoom : num
+    )
+  
+    return { ...reservation, roomNumbers: newRooms }
+  }
+  
+
+  export function calculateRoomTypeDifference(oldRoom, newRoom, roomDetails) {
+    const typeOrder = getDoc(db,)
+    const getRank = type => typeOrder.indexOf(type)
+  
+    const oldRank = getRank(roomDetails[oldRoom].roomType)
+    const newRank = getRank(roomDetails[newRoom].roomType)
+  
+    return newRank - oldRank // positive = upgrade, negative = downgrade
+  }
+  
+
+
+
+export const RoomReassignSidebar = ({
+  reservation,
+  allRooms,
+  onClose,
+  onRoomReplace,
+}) => {
+  const [availableRooms, setAvailableRooms] = useState([]);
+  const [selectedRoom, setSelectedRoom] = useState(null);
+
+  // Get available rooms for the current time window
+  useEffect(() => {
+    const available = getAvailableRoomsForTimeWindow({
+      allRooms,
+      currentReservations: reservation,
+      checkIn: reservation.checkIn,
+      checkOut: reservation.checkOut,
+    });
+    setAvailableRooms(available);
+  }, [allRooms, reservation]);
+
+  const handleRoomSelect = (room) => {
+    setSelectedRoom(room);
+  };
+
+  const handleReplaceRoom = () => {
+    if (selectedRoom) {
+      onRoomReplace(selectedRoom);
+      setSelectedRoom(null);  // Clear selection after replacement
+    }
+  };
+
+  return (
+    <div className="sidebar-container">
+      <div className="sidebar-header">
+        <h4>Available Rooms</h4>
+        <button onClick={onClose} className="close-btn">X</button>
+      </div>
+      <div className="available-rooms">
+        {availableRooms.length === 0 ? (
+          <p>No rooms available</p>
+        ) : (
+          availableRooms.map(room => (
+            <div
+              key={room.number}
+              className={`room-option ${room.number === selectedRoom?.number ? 'selected' : ''}`}
+              onClick={() => handleRoomSelect(room)}
+            >
+              <p>Room {room.number} - {room.roomType}</p>
+              <p>{room.available ? 'Available' : 'Occupied'}</p>
+            </div>
+          ))
+        )}
+      </div>
+      <button 
+        className="replace-room-btn" 
+        onClick={handleReplaceRoom}
+        disabled={!selectedRoom}
+      >
+        Replace Room
+      </button>
+    </div>
+  );
+};
+
+

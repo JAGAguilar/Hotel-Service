@@ -136,11 +136,12 @@ const styles = {
     justifyContent: 'center',
     alignItems: 'center',
     height: '100vh',
-    backgroundColor: '#f8f8f8'
+    backgroundColor: 'transparent'
   },
   formContainer: {
     width: '350px',
-    backgroundColor: '#fff',
+    backgroundColor: 'rgba(255, 182, 193, 0.25)',
+    WebkitBackdropFilter: 'blur(12px)',
     padding: '2rem',
     borderRadius: '8px',
     boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.1)',
