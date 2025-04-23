@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { db, collection, query, where, getDocs, auth } from '../../index.js';
+import { db, collection, query, where, getDocs, auth, getDoc, doc } from '../../index.js';
 import { submitServiceRequest } from './user_service_request.js';
 import { reservationCheckIn, reservationCheckOut } from '../booking/checkIn'
 import { useNavigate } from 'react-router-dom';
+import { onAuthStateChanged } from 'firebase/auth';
 // Import specific icons from the react-icons library to display visual icons on the UI
 //import { FaSignInAlt, FaSignOutAlt, FaStar, FaConciergeBell, FaKey, FaEdit, FaEllipsisH, FaBell, FaCog } from 'react-icons/fa';
 
@@ -43,12 +44,34 @@ function PostLoginUser() {
   };
 
   useEffect(() => {
-    const user = auth.currentUser;
-    if (user) {
-      setUserEmail(user.email);
-      fetchAvailability(user.email);
-    }
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        setUserEmail(user.email);
+        fetchAvailability(user.email);
+  
+        // This actually finds the names and sets them accordingly
+        const q = query(collection(db, "users"), where("uid", "==", user.uid));
+        const querySnapshot = await getDocs(q);
+  
+        if (!querySnapshot.empty) {
+          const userDoc = querySnapshot.docs[0]; 
+          const userData = userDoc.data();
+          console.log("Found user data:", userData);
+          setUserName(userData.name || "User");
+        } else {
+          console.log("No matching user document found.");
+          setUserName("User");
+        }
+      } else {
+        console.log("No user is signed in.");
+        setUserEmail(null);
+        setUserName("User");
+      }
+    });
+  
+    return () => unsubscribe();
   }, []);
+  
 
   const fetchAvailability = async (email) => {
     try {
@@ -68,9 +91,6 @@ function PostLoginUser() {
           id: doc.id, ...doc.data()
         }));
         setAvailability(availabilityData);
-        setUserName(availabilityData[0].name || 'User');
-
-
 
         // ✅ Calculate total loyalty points
         const total = availabilityData.reduce((sum, item) => sum + (item.loyaltyPoints || 0), 0);
