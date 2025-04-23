@@ -134,13 +134,13 @@ function PostLoginAdmin(){
           </button>
           
           {/* Button for Check In icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Check In details: Dummy check-in data')}>
+          <button style={styles.iconItem} onClick={() => navigate('/admin-checkIn')}>
             <FaSignInAlt style={styles.iconCircle} />
             <span>Check In</span>
           </button>
 
           {/* Button for Check Out icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Check Out details: Dummy check-out data')}>
+          <button style={styles.iconItem} onClick={() => navigate('/admin-checkOut')}>
             <FaSignOutAlt style={styles.iconCircle} />
             <span>Check Out</span>
           </button>
