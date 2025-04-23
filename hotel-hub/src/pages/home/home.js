@@ -4,6 +4,8 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth } from '../../index.js'; // make sure this points to your firebase config
 import { db } from "../../index.js";
 import { collection, addDoc, getDocs } from "firebase/firestore";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from '../../index.js'; // make sure this points to your firebase config
 import "./home.css";
 
 
