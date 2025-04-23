@@ -359,7 +359,7 @@ function AdminReservations() {
 
              // 2. Update room availability
              const oldFlatList = selectedReservation.roomNumbersFlat;
-             await updateRoomAvailabilityForReassignment(oldFlatList, newFlatRoomNumbers);
+             await updateRoomAvailabilityForReassignment(oldFlatList, newFlatRoomNumbers)
              console.log(`Room availability updated.`);
 
              // 3. Update local state
@@ -378,7 +378,7 @@ function AdminReservations() {
              setSelectedRoomToReplace(null);
              setAvailableReplacementRooms([]);
              setIsLoadingReplacements(false);
-
+             updateRoomsAvailabilityStatus(newFlatRoomNumbers, true)
              alert(`Room ${oldRoomId} successfully replaced with Room ${newRoomId}.`);
 
          } catch (error) {
