@@ -1,4 +1,4 @@
-import { db, collection, getDocs, doc, updateDoc } from "../../index.js"; 
+import { db, collection, getDocs, doc, updateDoc,where,query,getDoc } from "../../index.js"; 
 import React, {useState , useEffect} from 'react'
 
 
