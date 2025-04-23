@@ -135,61 +135,71 @@ const styles = {
     justifyContent: 'center',
     alignItems: 'center',
     height: '100vh',
-    backgroundColor: '#f8f8f8'
+    backgroundColor: 'transparent',
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
   },
   formContainer: {
-    width: '350px',
-    backgroundColor: '#fff',
+    width: '360px',
     padding: '2rem',
-    borderRadius: '8px',
-    boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.1)',
-    textAlign: 'center' // Centers the title
+    borderRadius: '15px',
+    backgroundColor: 'rgba(255, 182, 193, 0.25)', // lightpink with transparency
+    backdropFilter: 'blur(10px)',
+    WebkitBackdropFilter: 'blur(10px)',
+    boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.2)',
+    border: '1px solid rgba(255, 255, 255, 0.2)',
+    textAlign: 'center',
   },
+  
+
   title: {
-    fontSize: '2rem', // Large text for "Login"
-    marginBottom: '1rem'
+    fontSize: '2rem',
+    marginBottom: '1.5rem',
+    color: '#222',
   },
   form: {
     display: 'flex',
     flexDirection: 'column',
-    textAlign: 'left' // Aligns labels to the left
+    textAlign: 'left',
   },
   label: {
     fontSize: '0.9rem',
     marginBottom: '5px',
-    color: '#333'
+    color: '#222',
   },
   input: {
     padding: '10px',
     marginBottom: '15px',
     border: '1px solid #ccc',
-    borderRadius: '5px',
+    borderRadius: '8px',
     fontSize: '1rem',
     width: '100%',
-    backgroundColor: '#f4f4f4'
+    backgroundColor: 'rgba(255, 255, 255, 0.6)',
   },
   button: {
     padding: '12px',
-    backgroundColor: '#222',
+    backgroundColor: '#333',
     color: '#fff',
     fontSize: '1rem',
     border: 'none',
-    borderRadius: '5px',
+    borderRadius: '8px',
     cursor: 'pointer',
     marginTop: '10px',
-    width: '100%'
+    width: '100%',
+    transition: 'background-color 0.3s ease',
   },
   links: {
     display: 'flex',
     justifyContent: 'space-between',
-    marginTop: '15px'
+    marginTop: '15px',
   },
   link: {
     fontSize: '0.9rem',
-    color: '#333',
+    color: '#222',
     textDecoration: 'none',
-    cursor: 'pointer'
-  }
+    cursor: 'pointer',
+  },
 };
+
 
 export default Login;
