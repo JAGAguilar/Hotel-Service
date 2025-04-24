@@ -1,32 +1,14 @@
-import React, { useState , useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from '../../index.js'; // make sure this points to your firebase config
-import "./home.css"; // Ensure this CSS file exists for styling
-
+import { db } from "../../index.js";
+import { collection, addDoc, getDocs } from "firebase/firestore";
+import "./home.css";
 
 function Home() {
-  const [user, setUser] = useState(null);
   const navigate = useNavigate();
-  useEffect(() => {
-    if (!auth) {
-      return;
-    }
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-
-    return () => unsubscribe(); // cleanup listener on unmount
-  }, []);
 
   const handleViewReservationClick = () => {
-    /* If user logged in  */
-    if(user){
-      navigate('/postloginuser');
-    }else{
-      navigate('/reservationPage');
-    }
-    
+    navigate('/reservationPage');
   };
   const handleViewResourcesClick = () => {
     navigate('/resources');
@@ -38,51 +20,95 @@ function Home() {
     navigate('/aboutus');
   };
 
-  const [feedback, setFeedback] = useState({
+  const [review, setReview] = useState({
     name: '',
     email: '',
-    room: '',
     comments: '',
     rating: 0,
   });
 
   const handleInputChange = (e) => {
-    setFeedback({ ...feedback, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setReview((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleRatingClick = (value) => {
-    setFeedback({ ...feedback, rating: value });
+    setReview({ ...review, rating: value });
   };
 
-  const handleFeedbackSubmit = (e) => {
+  const handleReviewSubmit = async (e) => {
     e.preventDefault();
-    if (feedback.rating === 0) {
+    if (review.rating === 0) {
       alert("Please select a star rating before submitting.");
       return;
     }
+  
+    try {
+      await addDoc(collection(db, 'reviews'), {
+        name: review.name,
+        email: review.email,
+        comments: review.comments,
+        rating: review.rating,
+        timestamp: new Date()
+      });
+      alert("Thank you for your review!");
+      setReview({ name: '', email: '', comments: '', rating: 0 });
+    } catch (error) {
+      console.error("Error submitting review: ", error);
+      alert("Something went wrong. Please try again later.");
+    }
+  };  
 
-    console.log("Submitted Feedback:", feedback);
-    alert("Thank you for your feedback!");
-    setFeedback({ name: '', email: '', room: '', comments: '', rating: 0 });
-  };
+  // --- new state for live rating ---
+  const [avgRating, setAvgRating] = useState(0);
+  const [reviewCount, setReviewCount] = useState(0);
+
+  // fetch reviews once on component mount
+  useEffect(() => {
+    const fetchReviews = async () => {
+      try {
+        const snapshot = await getDocs(collection(db, "reviews"));
+        const reviews = snapshot.docs.map((doc) => doc.data().rating);
+        const count = reviews.length;
+        const total = reviews.reduce((sum, r) => sum + r, 0);
+        setReviewCount(count);
+        setAvgRating(count > 0 ? (total / count).toFixed(1) : 0);
+      } catch (err) {
+        console.error("Error fetching reviews:", err);
+      }
+    };
+    fetchReviews();
+  }, []);
 
   return (
     <div className="home-container">
 
       {/* Top-right Rating Display */}
-      <div style={{ position: 'absolute', top: 20, right: 20, background: '#ffd6e8', padding: '1rem', borderRadius: '10px', boxShadow: '0 0 10px rgba(0,0,0,0.2)' }}>
-        <h3 style={{ margin: 0 }}>⭐ Hotel Rating</h3>
-        <p style={{ fontSize: '1.2rem', fontWeight: 'bold', margin: 0 }}>4.7 / 5</p>
-        <p style={{ fontSize: '0.85rem', margin: 0 }}>Based on 1,248 reviews</p>
-      </div>
+      <div style={{
+            position: 'absolute',
+            top: 20,
+            right: 20,
+            background: '#ffd6e8',
+            padding: '1rem',
+            borderRadius: '10px',
+            boxShadow: '0 0 10px rgba(0,0,0,0.2)'
+            }}>
+            <h3 style={{ margin: 0 }}>⭐ Hotel Rating</h3>
+            <p style={{ fontSize: '1.2rem', fontWeight: 'bold', margin: 0 }}>
+              {avgRating} / 5
+            </p>
+            <p style={{ fontSize: '0.85rem', margin: 0 }}>
+              Based on {reviewCount} review{reviewCount === 1 ? '' : 's'}
+            </p>
+          </div>
 
       <h1 className="title">Hotel Hub</h1>
 
       {/* About Us Section */}
       <div className="about-us-container">
-        <h2> </h2>
+        <h2></h2>
         <p>
-          Welcome to <strong>Hotel Hub</strong>, your perfect destination for comfort and luxury.
+          Welcome to <strong>Hotel Hub</strong>, your perfect destination for comfort and luxury. 
           Our mission is to provide an exceptional stay experience with top-notch service and elegant accommodations.
         </p>
         <p>
@@ -177,10 +203,10 @@ function Home() {
         border: '1px solid rgba(255, 255, 255, 0.3)',
         boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
       }}>
-        <h2 style={{ textAlign: 'center', marginBottom: '2rem', fontSize: '2rem', fontWeight: 'bold' }}>We Value Your Feedback</h2>
+        <h2 style={{ textAlign: 'center', marginBottom: '2rem', fontSize: '2rem', fontWeight: 'bold' }}>We Value Your Review</h2>
 
-        <form onSubmit={handleFeedbackSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-
+        <form onSubmit={handleReviewSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          
           {/* Name & Email */}
           <div style={{
             display: 'flex',
@@ -195,7 +221,7 @@ function Home() {
               <input
                 type="text"
                 name="name"
-                value={feedback.name}
+                value={review.name}
                 onChange={handleInputChange}
                 required
                 style={{
@@ -215,7 +241,7 @@ function Home() {
               <input
                 type="email"
                 name="email"
-                value={feedback.email}
+                value={review.email}
                 onChange={handleInputChange}
                 required
                 style={{
@@ -231,33 +257,12 @@ function Home() {
             </div>
           </div>
 
-          {/* Room Number */}
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Room Number</label>
-            <input
-              type="text"
-              name="room"
-              value={feedback.room}
-              onChange={handleInputChange}
-              required
-              style={{
-                width: '100%',
-                padding: '0.9rem 1rem',
-                borderRadius: '10px',
-                border: '1px solid black',
-                fontSize: '1rem',
-                backgroundColor: '#fff',
-                outline: 'none'
-              }}
-            />
-          </div>
-
           {/* Comments */}
           <div>
             <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Comments</label>
             <textarea
               name="comments"
-              value={feedback.comments}
+              value={review.comments}
               onChange={handleInputChange}
               rows={4}
               required
@@ -284,7 +289,7 @@ function Home() {
                   onClick={() => handleRatingClick(star)}
                   onMouseOver={(e) => e.target.style.cursor = 'pointer'}
                   style={{
-                    color: star <= feedback.rating ? '#f0c420' : '#ccc',
+                    color: star <= review.rating ? '#f0c420' : '#ccc',
                     marginRight: '0.3rem',
                     transition: 'color 0.2s ease'
                   }}
@@ -311,12 +316,11 @@ function Home() {
                 transition: 'all 0.2s ease'
               }}
             >
-              Submit Feedback
+              Submit Review
             </button>
           </div>
         </form>
       </div>
-
 
     </div>
   );
