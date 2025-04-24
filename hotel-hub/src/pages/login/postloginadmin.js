@@ -169,11 +169,12 @@ function PostLoginAdmin(){
             <span>Modify Reservation</span>
           </button>
 
-          {/* Button for More icon */}
+          {/* Button for More icon
           <button style={styles.iconItem} onClick={() => handleClick('More: Dummy more options details')}>
             <FaEllipsisH style={styles.iconCircle} />
             <span>More</span>
-          </button>
+          </button> */}
+          
         </div>
 
         {/* Section to display dummy data when an icon is clicked */}
