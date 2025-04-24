@@ -91,7 +91,7 @@ function Amenities() {
           <h2 style={styles.sectionTitle}>Accessibility Information</h2>
           <p style={styles.infoText}>
             For more information about the physical features of our accessible rooms, common areas, or special services, 
-            please call +1 915-526-3399.
+            please call +1 (303) 271-3650.
           </p>
           <h3 style={styles.subsectionTitle}>Accessible Hotel Features</h3>
           <ul style={styles.list}>
@@ -124,7 +124,7 @@ function Amenities() {
             ))}
           </div>
           <h3 style={styles.contactTitle}>Contact Information</h3>
-          <p style={styles.contactText}><strong>Phone Number:</strong> +1 915-526-3399</p>
+          <p style={styles.contactText}><strong>Phone Number:</strong> +1 (303) 271-3650</p>
           <p style={styles.contactText}><strong>Email:</strong> hotelhub@gmail.com</p>
         </div>
       </div>
