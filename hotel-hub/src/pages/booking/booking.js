@@ -1,5 +1,8 @@
-import { db, collection, addDoc, getDoc, getDocs, query, where, Timestamp, useNavigate, doc } from "../../index.js";
+import { db, collection, addDoc, getDoc, getDocs, query, where, Timestamp, doc } from "../../index.js";
 import React, { useState, useEffect, useCallback} from 'react';
+import { useNavigate } from 'react-router-dom';
+import { handleEmail,sendVerificationEmail } from "../register/emailHandler.js";
+import { getCurrentUser } from "../login/authStatus.js";
 
 function Booking() {
   const [formData, setFormData] = useState({
@@ -18,6 +21,7 @@ function Booking() {
   const [reservationId, setReservationCode] = useState("");
   const navigate = useNavigate();
   const [roomImageIndexes, setRoomImageIndexes] = useState({});
+  const user = getCurrentUser()
 
   //automatically starts fetching roomType data to ease loading later
   useEffect(()=>{
@@ -168,11 +172,18 @@ function Booking() {
       alert(`Cannot proceed: ${roomTypesError}`)
       return
     }
-    if(!formData.email || !formData.name || !formData.checkIn 
-      || !formData.checkOut || formData.checkOut <= formData.checkIn){
-        alert("Please fill in all valid booking details (Email, Name, Check-In, Check-Out).")
-        return
-      }
+    if(!user){
+      if(!formData.checkIn || !formData.checkOut || formData.checkOut <= formData.checkIn){
+          alert("Please fill in all valid booking details (Check-In, Check-Out).")
+          return
+        }
+    }else{
+      if(!formData.email || !formData.name || !formData.checkIn 
+        || !formData.checkOut || formData.checkOut <= formData.checkIn){
+          alert("Please fill in all valid booking details (Email, Name, Check-In, Check-Out).")
+          return
+        }
+    }
     const requestedBooking = Object.entries(roomSelection)
     .filter(([_, quantity]) => quantity>0)
     .reduce((acc,[type, quantity])=> {
@@ -235,8 +246,8 @@ function Booking() {
 
       console.log("All Check Passed. Creating Booking")
       const docRef = await addDoc(availabilityCol, {
-        name: formData.name,
-        email: formData.email.toLowerCase().trim(),
+        name: user ? user.name || '' : formData.name,
+        email: user ? user.email || '' : formData.email.toLowerCase().trim(),
         active: true,
         checkedIn: false,
         checkIn: checkInTimestamp,
@@ -244,7 +255,8 @@ function Booking() {
         bookedRooms: requestedBooking
       })
 
-      alert("Your booking has been submitted!");
+      alert("Your booking has been submitted! \nConfirmation Number: " + docRef.id);
+
       sendConfirmationEmail(formData.email, docRef.id, requestedBooking, curCheckIn, curCheckOut);
       setFormData({email: '', name: '', checkIn: '', checkOut: ''})
       setRoomSelection(prev => {
@@ -254,6 +266,7 @@ function Booking() {
         })
         return resetSelection
       })
+      navigate('/cart',{state: docRef.id})
 
     } catch (error) {
       console.error("Error booking rooms: ", error)
@@ -313,6 +326,7 @@ function Booking() {
     {
       type: "standard king",
       name: "Standard King",
+      price: 120,
       image: [
         "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-king-guestroom-6520-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
         "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-king-guestroom-6517-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
@@ -323,6 +337,7 @@ function Booking() {
     {
       type: "double deluxe",
       name: "Double Deluxe",
+      price: 150,
       image: [
         "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-double-guestroom-6523-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
         "https://cache.marriott.com/content/dam/marriott-renditions/CJSFP/cjsfp-double-guestbathroom-6524-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
@@ -333,6 +348,7 @@ function Booking() {
     {
       type: "Suite",
       name: "Suite",
+      price: 250,
       image: [
         "https://cache.marriott.com/content/dam/marriott-renditions/FEZMC/fezmc-suite-0009-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
         "https://cache.marriott.com/content/dam/marriott-renditions/FEZMC/fezmc-suite-0008-hor-wide.jpg?output-quality=70&interpolation=progressive-bilinear&downsize=*:645",
@@ -344,6 +360,7 @@ function Booking() {
     {
       type: "single",
       name: "Single",
+      price: 90,
       image: [
         "https://static.travelclick.com/be/v2/113792/media/room/image/bedford_room_single3_0423.jpg?impolicy=tcimpolicy_v1&cropX=0&cropY=235&cropW=4500&cropH=2531&outH=253&outW=450*",
         "https://static.travelclick.com/be/v2/113792/media/room/image/bedford_room_single5_0423.jpg?impolicy=tcimpolicy_v1&cropX=0&cropY=235&cropW=4500&cropH=2531&outH=253&outW=450",
@@ -352,6 +369,7 @@ function Booking() {
       description: "Simple room with one bed, perfect for solo travelers."
     }
   ];
+
 
   const handleImageChange = (roomType, direction) => {
     const room = roomTypes.find(r => r.type === roomType);
@@ -473,7 +491,6 @@ function Booking() {
   
 
 
-      {/* Right Panel */}
       <div style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
         <h2>Select Rooms</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>

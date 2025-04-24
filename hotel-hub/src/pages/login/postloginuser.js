@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { db, collection, query, where, getDocs, auth } from '../../index.js';
+import { db, collection, query, where, getDocs, auth, getDoc, doc } from '../../index.js';
+import { submitServiceRequest } from './user_service_request.js';
+import { reservationCheckIn, reservationCheckOut } from '../booking/checkIn'
+import { useNavigate } from 'react-router-dom';
+import { onAuthStateChanged } from 'firebase/auth';
+// Import specific icons from the react-icons library to display visual icons on the UI
+//import { FaSignInAlt, FaSignOutAlt, FaStar, FaConciergeBell, FaKey, FaEdit, FaEllipsisH, FaBell, FaCog } from 'react-icons/fa';
 
 function PostLoginUser() {
   const [availability, setAvailability] = useState([]);
@@ -7,8 +13,16 @@ function PostLoginUser() {
   const [userName, setUserName] = useState('');
   const [selectedTab, setSelectedTab] = useState('availability');
   const [selectedAddOns, setSelectedAddOns] = useState({});
+  const [selectedRoom, setSelectedRoom] = useState('');
+  const [serviceDescription, setServiceDescription] = useState('');
+  const [showModel, setShowModel] = useState(false);
+  const [requestType, setRequestType] = useState('');
+
+  // State to display dummy information upon clicking icons
   const [displayInfo, setDisplayInfo] = useState(null);
   const [totalPoints, setTotalPoints] = useState(0); // ✅ New state for total loyalty points
+
+  const navigate = useNavigate();
 
   const roomTypes = {
     "standard king": {
@@ -30,23 +44,54 @@ function PostLoginUser() {
   };
 
   useEffect(() => {
-    const user = auth.currentUser;
-    if (user) {
-      setUserEmail(user.email);
-      fetchAvailability(user.email);
-    }
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        setUserEmail(user.email);
+        fetchAvailability(user.email);
+  
+        // This actually finds the names and sets them accordingly
+        const q = query(collection(db, "users"), where("uid", "==", user.uid));
+        const querySnapshot = await getDocs(q);
+  
+        if (!querySnapshot.empty) {
+          const userDoc = querySnapshot.docs[0]; 
+          const userData = userDoc.data();
+          console.log("Found user data:", userData);
+          setUserName(userData.name || "User");
+        } else {
+          console.log("No matching user document found.");
+          setUserName("User");
+        }
+      } else {
+        console.log("No user is signed in.");
+        setUserEmail(null);
+        setUserName("User");
+      }
+    });
+  
+    return () => unsubscribe();
   }, []);
+  
 
   const fetchAvailability = async (email) => {
     try {
       const availabilityRef = collection(db, "availability");
-      const availabilityQuery = query(availabilityRef, where("email", "==", email));
+
+      // Create a query to filter availability data based on user's email
+      const availabilityQuery = query(
+        availabilityRef,
+        where("email", "==", email),
+        where("active", "==", true)
+      );
+
+      // Execute the query and get the documents. {edited to include doc.id}
       const availabilitySnapshot = await getDocs(availabilityQuery);
       if (!availabilitySnapshot.empty) {
-        const availabilityData = availabilitySnapshot.docs.map(doc => doc.data());
+        const availabilityData = availabilitySnapshot.docs.map(doc => ({
+          id: doc.id, ...doc.data()
+        }));
         setAvailability(availabilityData);
-        setUserName(availabilityData[0].name || 'User');
-        
+
         // ✅ Calculate total loyalty points
         const total = availabilityData.reduce((sum, item) => sum + (item.loyaltyPoints || 0), 0);
         setTotalPoints(total);
@@ -85,6 +130,71 @@ function PostLoginUser() {
   const handleClick = (info) => {
     setDisplayInfo(info);
   };
+
+  // Function to handle click for Room Service button
+  const handleRoomServiceClick = () => {
+    openModel("room service");
+  };
+
+  // Function to handle click for housekeeping button
+  const handleHousekeepingClick = () => {
+    openModel("housekeeping");
+  };
+
+  // Function to handle click for Maintenance button
+  const handleMaintenanceClick = () => {
+    openModel("maintenance");
+  };
+
+  const openModel = (type) => {
+    setRequestType(type);
+    setShowModel(true);
+  };
+
+  // Handle service request submission
+  const handleServiceRequest = async (type) => {
+    if (!selectedRoom || !serviceDescription) {
+      alert("Please select a room and enter a description.");
+      return;
+    }
+
+    const requestData = {
+      description: serviceDescription,
+      housekeeping: type === 'housekeeping',
+      maintenance: type === 'maintenance',
+      roomService: type === 'room service',
+      reservations: selectedRoom,
+      email: userEmail,
+      timestamp: new Date()
+    };
+
+    try {
+      const docId = await submitServiceRequest(requestData);
+      alert(`Service request submitted! ID: ${docId}`);
+      setServiceDescription('');
+      setSelectedRoom(null);
+    } catch (error) {
+      console.error("Failed to submit service request:", error);
+      alert("Failed to submit service request.");
+    }
+  };
+
+  const handleCheckIn = async (reservation) => {
+    const reservationId = reservation.id;
+    console.log("Check In button pressed for this reservation", reservation.id);
+    const success = await reservationCheckIn(reservationId);
+
+    if (success) {
+      navigate(`/reservation-checkedIn/${reservationId}`);
+    } else {
+      alert("Check-in failed. Please try again.");
+    }
+  }
+
+  const handleCheckOut = async (reservation) => {
+    console.log("Check Out button pressed for this reservation", reservation.id);
+    const success = await reservationCheckOut(reservation);
+  }
 
   return (
     <div style={styles.container}>
@@ -144,8 +254,8 @@ function PostLoginUser() {
               <p><strong>Check-Out:</strong> {avail.checkOut.toDate().toString()}</p>
 
               <div style={styles.buttonGroup}>
-                <button style={styles.actionButton}>Check-In</button>
-                <button style={styles.actionButton}>Check-Out</button>
+                <button onClick={() => handleCheckIn(avail)} style={styles.actionButton}>Check-In</button>
+                <button onClick={() => handleCheckOut(avail)}style={styles.actionButton}>Check-Out</button>
                 <button style={styles.serviceButton}>Request Service</button>
               </div>
             </div>
@@ -177,6 +287,47 @@ function PostLoginUser() {
           <h3 style={{ marginTop: '1.5rem', fontWeight: '600' }}>
             Total: ${calculateTotal()}
           </h3>
+        </div>
+      )}
+
+      { /* This is the pop-up for when you click on the request maintenance/housekeeping */}
+      {showModel && (
+        <div style={styles.modelOverlay}>
+          <div style={styles.modelContent}>
+            <h3>Request {requestType.charAt(0).toUpperCase() + requestType.slice(1)}</h3>
+            <label>
+              Room Number:
+              <input
+                type="text"
+                value={selectedRoom || ''}
+                onChange={(e) => setSelectedRoom(e.target.value)}
+                style={styles.inputField}
+              />
+            </label>
+            <br />
+            <label>
+              Description:
+              <textarea
+                value={serviceDescription}
+                onChange={(e) => setServiceDescription(e.target.value)}
+                rows="4"
+                style={{ ...styles.inputField, width: '80%' }}
+              />
+            </label>
+            <br />
+            <button
+              onClick={() => handleServiceRequest(requestType)}
+              style={styles.serviceButton}
+            >
+              Submit Request
+            </button>
+            <button
+              onClick={() => setShowModel(false)}
+              style={styles.cancelButton}
+            >
+              Cancel
+            </button>
+          </div>
         </div>
       )}
     </div>
@@ -286,31 +437,6 @@ const styles = {
     borderRadius: '6px',
     border: '1px solid #ccc',
     textAlign: 'center',
-    fontSize: '1rem'
-  },
-  buttonGroup: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    marginTop: '1.5rem',
-    gap: '1rem'
-  },
-  actionButton: {
-    backgroundColor: '#2c3e50',
-    color: '#fff',
-    border: 'none',
-    padding: '0.6rem 1.4rem',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    fontWeight: '600'
-  },
-  serviceButton: {
-    backgroundColor: '#16a085',
-    color: '#fff',
-    border: 'none',
-    padding: '0.6rem 1.4rem',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    fontWeight: '600'
   }
 };
 

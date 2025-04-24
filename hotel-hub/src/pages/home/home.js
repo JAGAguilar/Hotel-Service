@@ -2,13 +2,33 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { db } from "../../index.js";
 import { collection, addDoc, getDocs } from "firebase/firestore";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from '../../index.js'; // make sure this points to your firebase config
 import "./home.css";
 
+
 function Home() {
+  const [user, setUser] = useState(null);
   const navigate = useNavigate();
+  useEffect(() => {
+    if (!auth) {
+      return;
+    }
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+
+    return () => unsubscribe(); // cleanup listener on unmount
+  }, []);
 
   const handleViewReservationClick = () => {
-    navigate('/reservationPage');
+    /* If user logged in  */
+    if(user){
+      navigate('/postloginuser');
+    }else{
+      navigate('/reservationPage');
+    }
+    
   };
   const handleViewResourcesClick = () => {
     navigate('/resources');
@@ -107,9 +127,9 @@ function Home() {
 
       {/* About Us Section */}
       <div className="about-us-container">
-        <h2></h2>
+        <h2> </h2>
         <p>
-          Welcome to <strong>Hotel Hub</strong>, your perfect destination for comfort and luxury. 
+          Welcome to <strong>Hotel Hub</strong>, your perfect destination for comfort and luxury.
           Our mission is to provide an exceptional stay experience with top-notch service and elegant accommodations.
         </p>
         <p>

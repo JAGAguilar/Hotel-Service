@@ -1,8 +1,8 @@
-import React, { useState , useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import "./App.css"; // Ensure you have styles
+import './App.css'; // Ensure you have styles
 import { Suspense } from 'react';
-import { onAuthStateChanged} from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import { auth } from './index.js'; // make sure this points to your firebase config
 import {logOut} from './pages/login/login.js'; //importing logout function 
 
@@ -15,11 +15,14 @@ const ResourcesPage = React.lazy(() => import('./pages/resources/resources.js'))
 const AdminReservations = React.lazy(() => import('./pages/admin/reservations.js'));
 const PostLoginAdmin = React.lazy(() => import('./pages/login/postloginadmin.js'));
 const PostLoginUser = React.lazy(() => import('./pages/login/postloginuser.js'));
-const NoLoginReservation = React.lazy(() => import('./pages/booking/reservationDetails.js'))//potentially edit this
-const AdminFinances = React.lazy(() => import('./pages/admin/finances.js'));
-const AdminRooms = React.lazy(() => import('./pages/admin/rooms.js'));
+const CartPage = React.lazy(() => import('./pages/booking/Cart.js')); // Make sure this file exists
+const NoLoginReservation = React.lazy(() => import('./pages/booking/reservationDetails.js')); // potentially edit this
+const AdminFinances = React.lazy(()  => import('./pages/admin/finances.js'));
+const AdminRooms = React.lazy(()  => import('./pages/admin/rooms.js'));
 const AboutUsPage = React.lazy(() => import('./pages/aboutus/aboutUs.js'));
-const ReservationPage = React.lazy(() => import('./pages/booking/reservationDetails.js'));
+const ReservationPage = React.lazy(() => import('./pages/booking/viewReservationGuest.js'));
+const CheckInPage = React.lazy(() => import('./pages/booking/checkIn.js'));
+const ReservationCheckedIn = React.lazy(()=> import('./pages/booking/reservationCheckedIn.js'));
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -32,7 +35,7 @@ function App() {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
     });
-  
+
     return () => unsubscribe(); // cleanup listener on unmount
   }, []);
 
@@ -43,9 +46,9 @@ function App() {
         <aside className={`sidebar ${isMenuOpen ? "open" : ""}`}>
           {/* Hotel Logo */}
           <div className="logo-container">
-            <img 
-              className="logo" 
-              src="https://i.pinimg.com/736x/de/f7/b6/def7b694904830d5804ee5975b69e9ed.jpg" 
+            <img
+              className="logo"
+              src="https://i.pinimg.com/736x/de/f7/b6/def7b694904830d5804ee5975b69e9ed.jpg"
               alt="Hotel Logo"
             />
           </div>
@@ -59,7 +62,6 @@ function App() {
           <nav className={`nav-links ${isMenuOpen ? "show" : ""}`}>
             <ul>
               <li><Link to="/">Home</Link></li>
-
               {!user && (
               <li><Link to="/login">Login</Link></li>
               )} {/* Login Disappears if user logged in */}
@@ -74,6 +76,7 @@ function App() {
               <li><Link to="/resources">More Information</Link></li>
               <li><Link to="/reservationPage">View Reservation</Link></li>
               <li><Link to="/aboutus">About Us</Link></li>
+              <li><Link to="/cart">Cart</Link></li> {/* Link to Cart page */}
             </ul>
           </nav>
         </aside>
@@ -81,7 +84,7 @@ function App() {
         {/* Main Routes */}
         <div className="main-content">
           <Suspense fallback={<div>Loading...</div>}>
-          <Routes>
+            <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
@@ -90,11 +93,14 @@ function App() {
               <Route path="/reservations" element={<AdminReservations />} />
               <Route path="/postloginadmin" element={<PostLoginAdmin />} />
               <Route path="/postloginuser" element={<PostLoginUser />} />
-              <Route path="/NoLoginReservation/:id" element={<NoLoginReservation />} />
-              <Route path="/finances" element={<AdminFinances />} />
+              <Route path="/cart" element={<CartPage />} /> {/* Route to Cart page */}
+              <Route path="/NoLoginReservation/:id" element={<NoLoginReservation  />} />
+              <Route path="/finances" element={<AdminFinances  />} />
               <Route path="/adminRooms" element={<AdminRooms />} />
               <Route path="/aboutus" element={<AboutUsPage />} />
               <Route path="/reservationPage" element={<ReservationPage />} />
+              <Route path='/checkIn' element={<CheckInPage/>} />
+              <Route path='/reservation-checkedIn/:reservationId' element={<ReservationCheckedIn/>} />
           </Routes>
           </Suspense>
         </div>
