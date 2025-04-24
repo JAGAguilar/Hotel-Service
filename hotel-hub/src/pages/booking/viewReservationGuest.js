@@ -47,35 +47,74 @@ function ViewReservationGuest() {
   }
 
   return (
-    <div>
-       {/** Back Button*/}
-       <div className='back-button-container'>
-                    <button className='back-button' onClick={() => navigate(-1)}>  ⬅Back </button>
-                </div>
-      <h2 style={{ fontSize: '1.2rem', marginTop: '2rem', color: '#333' }}>View Reservations</h2>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1rem' }}>
+    <div style={{
+      minHeight: '100vh',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      padding: '40px',
+    }}>
+      {/* Back Button */}
+      <div className='back-button-container' style={{ alignSelf: 'flex-start' }}>
+        <button className='back-button' onClick={() => navigate(-1)}>⬅Back</button>
+      </div>
+  
+      <h2 style={{
+        fontSize: '1.5rem',
+        fontWeight: 'bold',
+        marginTop: '2rem',
+        marginBottom: '1rem',
+        color: '#333',
+        textAlign: 'center'
+      }}>
+        View Reservations
+      </h2>
+  
+      {/* Light Brown Panel */}
+      <div style={{
+        backgroundColor: '#D5BDAF',
+        padding: '30px',
+        borderRadius: '15px',
+        boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
+        width: '100%',
+        maxWidth: '500px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.75rem'
+      }}>
         <input
           type="email"
           placeholder="Enter Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          style={{ padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc' }}
+          style={{
+            padding: '0.5rem',
+            borderRadius: '8px',
+            border: '1px solid #ccc',
+            fontSize: '1rem'
+          }}
         />
         <input
           type="text"
           placeholder="Enter reservation code"
           value={reservationId}
           onChange={(e) => setReservationId(e.target.value)}
-          style={{ padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc' }}
+          style={{
+            padding: '0.5rem',
+            borderRadius: '8px',
+            border: '1px solid #ccc',
+            fontSize: '1rem'
+          }}
         />
         <button
           onClick={fetchReservation}
           style={{
-            backgroundColor: '#6f42c1',
+            backgroundColor: '#2c3e50',
             color: '#fff',
-            padding: '0.5rem',
+            padding: '0.75rem',
+            fontSize: '1rem',
             border: 'none',
-            borderRadius: '5px',
+            borderRadius: '8px',
             cursor: 'pointer'
           }}
         >
@@ -83,7 +122,6 @@ function ViewReservationGuest() {
         </button>
       </div>
     </div>
-
   )
 
 }

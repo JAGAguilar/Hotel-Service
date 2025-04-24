@@ -91,7 +91,7 @@ function Login() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Value"
+                placeholder="email"
                 required
                 style={styles.input}
               />
@@ -100,7 +100,7 @@ function Login() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Value"
+                placeholder="password"
                 required
                 style={styles.input}
               />

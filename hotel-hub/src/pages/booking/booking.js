@@ -387,8 +387,9 @@ function Booking() {
     {/* Left Panel Booking */}
     <div style={{ 
       width: '350px', 
+      height: 'fit-content',           
       padding: '2rem', 
-      backgroundColor: 'rgba(255, 255, 255, 0.75)', 
+      backgroundColor: '#D5BDAF',     
       backdropFilter: 'blur(10px)', 
       WebkitBackdropFilter: 'blur(10px)',
       boxShadow: '2px 0 8px rgba(0,0,0,0.1)',
@@ -445,7 +446,7 @@ function Booking() {
           type="button" 
           onClick={handleFinalBooking}
           style={{ 
-            backgroundColor: '#6f42c1', 
+            backgroundColor: '#2c3e50', 
             color: '#fff', 
             padding: '0.5rem', 
             border: 'none', 
@@ -476,8 +477,8 @@ function Booking() {
         <button 
           onClick={fetchReservation}
           style={{ 
-            backgroundColor: '#6f42c1', 
-            color: '#fff', 
+            backgroundColor: '#d4edda', 
+            color: '#155724', 
             padding: '0.5rem', 
             border: 'none', 
             borderRadius: '5px', 
@@ -489,7 +490,7 @@ function Booking() {
       </div>
     </div>
   
-
+    
 
       <div style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
         <h2>Select Rooms</h2>
@@ -505,7 +506,7 @@ function Booking() {
     const images = Array.isArray(room.image) ? room.image : [room.image];
     const currentIndex = roomImageIndexes[room.type] || 0;
     const available = availableCounts[room.type];
-
+        //Right Panel
             return (
               <div
       key={room.type}
@@ -515,7 +516,7 @@ function Booking() {
         border: '1px solid #ccc',
         borderRadius: '10px',
         padding: '1rem',
-        backgroundColor: 'rgba(255, 255, 255, 0.75)',
+        backgroundColor: '#f2e4cf',
         backdropFilter: 'blur(10px)',
         WebkitBackdropFilter: 'blur(10px)'
       }}
@@ -549,7 +550,7 @@ function Booking() {
     position: 'absolute',
     bottom: '10px',
     right: '10px',
-    backgroundColor: '#6f42c1',
+    backgroundColor: '#2c3e50',
     color: 'white',
     padding: '0.4rem 0.75rem',
     borderRadius: '6px',

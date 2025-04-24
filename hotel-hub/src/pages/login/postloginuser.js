@@ -254,9 +254,9 @@ function PostLoginUser() {
               <p><strong>Check-Out:</strong> {avail.checkOut.toDate().toString()}</p>
 
               <div style={styles.buttonGroup}>
-                <button onClick={() => handleCheckIn(avail)} style={styles.actionButton}>Check-In</button>
-                <button onClick={() => handleCheckOut(avail)}style={styles.actionButton}>Check-Out</button>
-                <button style={styles.serviceButton}>Request Service</button>
+              <button onClick={() => handleCheckIn(avail)} style={{ ...styles.actionButton, position: 'absolute', bottom: 0, left: 0 }}>Check-In</button>
+              <button onClick={handleRoomServiceClick} style={{ ...styles.serviceButton, position: 'absolute', bottom: 0, left: '50%', transform: 'translateX(-50%)' }}>Request Service</button>
+              <button onClick={() => handleCheckOut(avail)} style={{ ...styles.actionButton, position: 'absolute', bottom: 0, right: 0 }}>Check-Out</button>
               </div>
             </div>
           ))
@@ -400,7 +400,7 @@ const styles = {
     
   },
   card: {
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    backgroundColor: '#f2e4cf',
     backdropFilter: 'blur(8px)',
     padding: '1.5rem',
     margin: '1rem auto',
@@ -437,7 +437,38 @@ const styles = {
     borderRadius: '6px',
     border: '1px solid #ccc',
     textAlign: 'center',
-  }
+  },
+  buttonGroup: {
+    position: 'relative',
+    height: '60px', // ensures space at the bottom of the card
+    marginTop: '2rem',
+  },
+  actionButton: {
+    backgroundColor: '#d4edda',
+    color: '#155724',
+    padding: '0.75rem 1.5rem',
+    fontSize: '1rem',
+    fontWeight: '600',
+    border: 'none',
+    borderRadius: '12px',
+    cursor: 'pointer',
+    boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
+    transition: 'all 0.3s ease',
+  },
+  
+  serviceButton: {
+    backgroundColor: '#2c3e50',
+    color: '#fff',
+    padding: '0.75rem 1.5rem',
+    fontSize: '1rem',
+    fontWeight: '600',
+    border: 'none',
+    borderRadius: '12px',
+    cursor: 'pointer',
+    boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
+    transition: 'all 0.3s ease',
+  },
+  
 };
 
 export default PostLoginUser;

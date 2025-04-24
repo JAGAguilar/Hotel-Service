@@ -65,8 +65,8 @@ function Amenities() {
   return (
 
 
-    <div style={styles.container}>
-      <h1 style={styles.title}>Amenities</h1>
+    <div style={{ textAlign: 'center' }}>
+  <h1 style={styles.title}>Amenities</h1>
 
     <div style={styles.amenitiesGrid}>
       {amenities.map(amenity => (
@@ -88,29 +88,45 @@ function Amenities() {
         
         {/* Accessibility Information */}
         <div style={styles.accessibilitySection}>
-          <h2 style={styles.sectionTitle}>Accessibility Information</h2>
-          <p style={styles.infoText}>
-            For more information about the physical features of our accessible rooms, common areas, or special services, 
-            please call +1 915-526-3399.
-          </p>
-          <h3 style={styles.subsectionTitle}>Accessible Hotel Features</h3>
-          <ul style={styles.list}>
-            <li>Accessible on-site parking</li>
-            <li>Property has elevators</li>
-            <li>Service Animals are Welcome</li>
-            <li>Van Accessible on-site parking</li>
-            <li>Accessible Entrance to On-Site Pool</li>
-            <li>On-Site Restaurants are Accessible</li>
-          </ul>
-          <h3 style={styles.subsectionTitle}>Guest Room Accessibility</h3>
-          <ul style={styles.list}>
-            <li>Accessible Vanities</li>
-            <li>Closed Caption TV</li>
-            <li>Electronic Room Key</li>
-            <li>Lowered Electrical Outlets</li>
-            <li>Non-slip Grab Rails in the Bathroom</li>
-          </ul>
-        </div>
+  <h2 style={styles.sectionTitle}>Accessibility Information</h2>
+  <div style={styles.accessibilityGrid}>
+
+    {/* Panel 1: Contact Info */}
+    <div style={styles.accessibilityCard}>
+      <h3 style={styles.subsectionTitle}>Contact for Accessibility</h3>
+      <p style={styles.infoText}>
+        For more information about the physical features of our accessible rooms, common areas, or special services, please call:
+      </p>
+      <p style={{ fontWeight: 'bold', fontSize: '0.95rem' }}>+1 915-526-3399</p>
+    </div>
+
+    {/* Panel 2: Accessible Hotel Features */}
+    <div style={styles.accessibilityCard}>
+      <h3 style={styles.subsectionTitle}>Accessible Hotel Features</h3>
+      <ul style={styles.list}>
+        <li>Accessible on-site parking</li>
+        <li>Property has elevators</li>
+        <li>Service Animals are Welcome</li>
+        <li>Van Accessible on-site parking</li>
+        <li>Accessible Entrance to On-Site Pool</li>
+        <li>On-Site Restaurants are Accessible</li>
+      </ul>
+    </div>
+
+    {/* Panel 3: Guest Room Accessibility */}
+<div style={{ ...styles.accessibilityCard, ...styles.centeredAccessibilityCard }}>
+  <h3 style={styles.subsectionTitle}>Guest Room Accessibility</h3>
+  <ul style={styles.list}>
+    <li>Accessible Vanities</li>
+    <li>Closed Caption TV</li>
+    <li>Electronic Room Key</li>
+    <li>Lowered Electrical Outlets</li>
+    <li>Non-slip Grab Rails in the Bathroom</li>
+  </ul>
+</div>
+  </div>
+</div>
+
 
         {/* Hotel Information */}
         <div style={styles.hotelInfoSection}>
@@ -151,9 +167,15 @@ const styles = {
   },
   title: {
     textAlign: 'center',
-    fontSize: '2rem',
-    marginBottom: '1rem'
-  },
+    fontSize: '2.5rem',
+    marginBottom: '2rem',
+    fontWeight: 'bold',
+    color: '#4b3f2f', // rich brown tone
+    borderBottom: '4px solid #f2e4cf',
+    display: 'inline-block',
+    paddingBottom: '0.5rem'
+  }
+  ,
   amenitiesGrid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(2, 1fr)', // 2 columns
@@ -161,7 +183,7 @@ const styles = {
     marginBottom: '2rem'
   },
   amenityCard: {
-    background: 'rgba(255, 255, 255, 0.6)', // Semi-transparent white background
+    backgroundColor: '#cceeff', // soft light baby blue
     padding: '1rem',
     borderRadius: '8px',
     textAlign: 'center',
@@ -186,7 +208,7 @@ const styles = {
     gap: '2rem'
   },
   accessibilitySection: {
-    background: 'rgba(255, 255, 255, 0.6)',
+    backgroundColor: '#e6f7ff', // soft light baby blue
     padding: '1rem',
     borderRadius: '8px',
     boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.1)',
@@ -194,7 +216,7 @@ const styles = {
     border: '1px solid rgba(255, 255, 255, 0.3)'
   },
   hotelInfoSection: {
-    background: 'rgba(255, 255, 255, 0.6)',
+    backgroundColor: '#e6f7ff', // soft light baby blue
     padding: '1rem',
     borderRadius: '8px',
     boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.1)',
@@ -224,6 +246,7 @@ const styles = {
     gap: '1rem'
   },
   hotelCard: {
+    backgroundColor: '#D5BDAF', // light brown background
     border: '1px solid #ccc',
     padding: '0.8rem',
     borderRadius: '8px',
@@ -242,7 +265,26 @@ const styles = {
   },
   contactText: {
     fontSize: '0.9rem'
+  },
+  accessibilityGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+    gap: '1rem'
+  },
+  accessibilityCard: {
+    backgroundColor: '#D5BDAF',
+    padding: '1rem',
+    borderRadius: '10px',
+    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
+    border: '1px solid #ddd'
+  },
+  centeredAccessibilityCard: {
+    gridColumn: '1 / -1', // span the full row
+    maxWidth: '500px',
+    margin: '0 auto'
   }
+  
+  
 };
 
 export default Amenities;
