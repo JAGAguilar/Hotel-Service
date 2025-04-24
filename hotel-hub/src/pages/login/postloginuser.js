@@ -106,7 +106,8 @@ function PostLoginUser() {
         </div>
 
         {selectedTab === 'availability' ? (
-          <h2 style={styles.heading}>Your Availability</h2>
+          <div style={styles.headingBox}>
+<h2 style={styles.heading}>Your Availability</h2>          </div>
         ) : (
           <h2 style={styles.heading}>Hotel Room Add-Ons & Pricing</h2>
         )}
@@ -196,7 +197,7 @@ const styles = {
     position: 'absolute',
     top: '1.5rem',
     right: '2rem',
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    backgroundColor: '#D8C3A5',
     padding: '0.75rem 1.25rem',
     borderRadius: '12px',
     boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
@@ -238,14 +239,14 @@ const styles = {
     transition: 'all 0.3s ease-in-out',
   },
   heading: {
-    fontSize: '2.2rem',
-    fontWeight: '700',
-    marginBottom: '1.5rem',
-    color: '#2c3e50',
-    textShadow: '1px 1px 6px rgba(0,0,0,0.1)',
-    borderBottom: '3px solid #FFC0CB',
-    paddingBottom: '0.5rem',
-    maxWidth: 'fit-content'
+    backgroundColor: '#EAD8C0',
+    padding: '2rem',
+    borderRadius: '40px',
+    display: 'inline-block',
+    marginBottom: '2rem',
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+    textAlign: 'center'
+    
   },
   card: {
     backgroundColor: 'rgba(255, 255, 255, 0.85)',

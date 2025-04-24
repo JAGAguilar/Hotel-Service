@@ -89,7 +89,7 @@ function Home() {
             position: 'absolute',
             top: 20,
             right: 20,
-            background: '#ffd6e8',
+            background: '#EBDCCB',
             padding: '1rem',
             borderRadius: '10px',
             boxShadow: '0 0 10px rgba(0,0,0,0.2)'
@@ -191,137 +191,145 @@ function Home() {
       </div>
 
       {/* Feedback Section */}
+<div style={{
+  marginTop: '3rem',
+  backgroundColor: '#EAD8C0',
+  padding: '0rem 8rem',
+  maxWidth: '600px',
+  marginLeft: 'auto',
+  marginRight: 'auto',
+  borderRadius: '12px',
+  border: '1px solid rgba(255, 255, 255, 0.3)',
+  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)'
+}}>
+  <h2 style={{ textAlign: 'center', marginBottom: '1.5rem', fontSize: '1.5rem', fontWeight: 'bold' }}>
+    We Value Your Review
+  </h2>
+
+  <form onSubmit={handleReviewSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+
+    {/* Name & Email */}
+    <div style={{
+      display: 'flex',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      gap: '2rem'
+    }}>
+      <div style={{ flex: '1 1 45%' }}>
+        <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.95rem' }}>Name</label>
+        <input
+          type="text"
+          name="name"
+          value={review.name}
+          onChange={handleInputChange}
+          required
+          style={{
+            width: '100%',
+            padding: '0.6rem 0.8rem',
+            borderRadius: '8px',
+            border: '1px solid black',
+            fontSize: '0.95rem',
+            backgroundColor: '#fff',
+            outline: 'none'
+          }}
+        />
+      </div>
+
+      <div style={{ flex: '1 1 45%' }}>
+        <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.95rem' }}>Email</label>
+        <input
+          type="email"
+          name="email"
+          value={review.email}
+          onChange={handleInputChange}
+          required
+          style={{
+            width: '100%',
+            padding: '0.6rem 0.8rem',
+            borderRadius: '8px',
+            border: '1px solid black',
+            fontSize: '0.95rem',
+            backgroundColor: '#fff',
+            outline: 'none'
+          }}
+        />
+      </div>
+    </div>
+
+    {/* Comments */}
+    <div>
+      <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.95rem' }}>Comments</label>
+      <textarea
+        name="comments"
+        value={review.comments}
+        onChange={handleInputChange}
+        rows={3}
+        required
+        style={{
+          width: '100%',
+          padding: '0.6rem 0.8rem',
+          borderRadius: '8px',
+          border: '1px solid black',
+          fontSize: '0.95rem',
+          backgroundColor: '#fff',
+          outline: 'none',
+          resize: 'vertical'
+        }}
+      />
+    </div>
+
+    {/* Rating */}
+    <div>
+      <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.95rem' }}>Rating</label>
       <div style={{
-        marginTop: '4rem',
-        backgroundColor: 'rgba(255, 255, 255, 0.15)',
-        backdropFilter: 'blur(10px)',
-        WebkitBackdropFilter: 'blur(10px)',
-        padding: '3rem 2rem',
-        maxWidth: '800px',
-        marginLeft: 'auto',
-        marginRight: 'auto',
-        borderRadius: '16px',
-        border: '1px solid rgba(255, 255, 255, 0.3)',
-        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
+        border: '1px solid #ccc',
+        borderRadius: '6px',
+        padding: '0.5rem 0.75rem',
+        display: 'inline-block',
+        backgroundColor: '#fff',
+        boxShadow: '0 1px 4px rgba(0, 0, 0, 0.04)'
       }}>
-        <h2 style={{ textAlign: 'center', marginBottom: '2rem', fontSize: '2rem', fontWeight: 'bold' }}>We Value Your Review</h2>
-
-        <form onSubmit={handleReviewSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          
-          {/* Name & Email */}
-          <div style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            columnGap: '2rem',
-            rowGap: '1.5rem',
-            marginBottom: '1rem',
-          }}>
-            <div style={{ flex: '1 1 100%', maxWidth: '48%' }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Name</label>
-              <input
-                type="text"
-                name="name"
-                value={review.name}
-                onChange={handleInputChange}
-                required
-                style={{
-                  width: '100%',
-                  padding: '0.9rem 1rem',
-                  borderRadius: '10px',
-                  border: '1px solid black',
-                  fontSize: '1rem',
-                  backgroundColor: '#fff',
-                  outline: 'none'
-                }}
-              />
-            </div>
-
-            <div style={{ flex: '1 1 100%', maxWidth: '48%' }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Email</label>
-              <input
-                type="email"
-                name="email"
-                value={review.email}
-                onChange={handleInputChange}
-                required
-                style={{
-                  width: '100%',
-                  padding: '0.9rem 1rem',
-                  borderRadius: '10px',
-                  border: '1px solid black',
-                  fontSize: '1rem',
-                  backgroundColor: '#fff',
-                  outline: 'none'
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Comments */}
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Comments</label>
-            <textarea
-              name="comments"
-              value={review.comments}
-              onChange={handleInputChange}
-              rows={4}
-              required
+        <div style={{ fontSize: '1.6rem' }}>
+          {[1, 2, 3, 4, 5].map((star) => (
+            <span
+              key={star}
+              onClick={() => handleRatingClick(star)}
+              onMouseOver={(e) => e.target.style.cursor = 'pointer'}
               style={{
-                width: '100%',
-                padding: '0.9rem 1rem',
-                borderRadius: '10px',
-                border: '1px solid black',
-                fontSize: '1rem',
-                backgroundColor: '#fff',
-                outline: 'none',
-                resize: 'vertical'
-              }}
-            />
-          </div>
-
-          {/* Rating */}
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Rating</label>
-            <div style={{ fontSize: '2rem' }}>
-              {[1, 2, 3, 4, 5].map((star) => (
-                <span
-                  key={star}
-                  onClick={() => handleRatingClick(star)}
-                  onMouseOver={(e) => e.target.style.cursor = 'pointer'}
-                  style={{
-                    color: star <= review.rating ? '#f0c420' : '#ccc',
-                    marginRight: '0.3rem',
-                    transition: 'color 0.2s ease'
-                  }}
-                >
-                  ★
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Submit Button */}
-          <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-            <button
-              type="submit"
-              style={{
-                padding: '0.9rem 2rem',
-                backgroundColor: 'white',
-                color: 'black',
-                border: '2px solid black',
-                borderRadius: '10px',
-                fontSize: '1rem',
-                cursor: 'pointer',
-                fontWeight: 'bold',
-                transition: 'all 0.2s ease'
+                color: star <= review.rating ? '#f0c420' : '#ccc',
+                marginRight: '0.25rem',
+                transition: 'color 0.2s ease'
               }}
             >
-              Submit Review
-            </button>
-          </div>
-        </form>
+              ★
+            </span>
+          ))}
+        </div>
       </div>
+    </div>
+
+    {/* Submit Button */}
+    <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+      <button
+        type="submit"
+        style={{
+          padding: '0.6rem 1.5rem',
+          backgroundColor: 'white',
+          color: 'black',
+          border: '2px solid black',
+          borderRadius: '8px',
+          fontSize: '0.95rem',
+          cursor: 'pointer',
+          fontWeight: 'bold',
+          transition: 'all 0.2s ease'
+        }}
+      >
+        Submit Review
+      </button>
+    </div>
+  </form>
+</div>
+
 
     </div>
   );
