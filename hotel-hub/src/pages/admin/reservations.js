@@ -603,6 +603,7 @@ function AdminReservations() {
                                 <th>Check-Out</th>
                                 <th>Assigned Rooms</th>
                                 <th>Checked In</th>
+                                <th>Active</th>
                                 {/* Removed Active column as per original JSX */}
                             </tr>
                         </thead>
@@ -616,6 +617,7 @@ function AdminReservations() {
                                     {/* Display the derived flat list */}
                                     <td>{Array.isArray(res.roomNumbersFlat) && res.roomNumbersFlat.length > 0 ? res.roomNumbersFlat.join(", ") : 'N/A'}</td>
                                     <td>{res.checkedIn ? <span className="badge bg-success">Yes</span> : <span className="badge bg-secondary">No</span>}</td>
+                                    <td>{res.active ? <span className="badge bg-success">Yes</span> : <span className="badge bg-secondary">No</span>}</td>
                                 </tr>
                             ))}
                         </tbody>

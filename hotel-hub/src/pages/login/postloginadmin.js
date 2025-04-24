@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { db, collection, query, where, getDocs, auth} from '../../index.js';
 // Import specific icons from the react-icons library to display visual icons on the UI
 import { FaSignInAlt, FaSignOutAlt, FaConciergeBell, FaEdit, FaEllipsisH, FaBell, FaCog, FaMoneyBill } from 'react-icons/fa';
+import { TbReportAnalytics } from "react-icons/tb";
 import {logOut} from './login'; //importing logout function 
 import { useNavigate } from 'react-router-dom';
 import { getAllServiceRequests, updateServiceRequest, deleteServiceRequest } from './admin_service_request.js';
@@ -170,10 +171,11 @@ function PostLoginAdmin(){
           </button>
 
           {/* Button for More icon
-          <button style={styles.iconItem} onClick={() => handleClick('More: Dummy more options details')}>
-            <FaEllipsisH style={styles.iconCircle} />
-            <span>More</span>
-          </button> */}
+          */}
+           <button style={styles.iconItem} onClick={() => handleClick('Analytics: Dummy more options details')}>
+            <TbReportAnalytics  style={styles.iconCircle} />
+            <span>Anayltics</span>
+          </button>
           
         </div>
 
@@ -186,7 +188,7 @@ function PostLoginAdmin(){
                 <p><strong>Room:</strong> {req.reservations}</p>
                 <p><strong>Description:</strong> {req.description}</p>
                 <button onClick={() => handleEdit(req)}>Edit</button>
-                <button onClick={() => handleDelete(req.id)} style={{ marginLeft: '10px', color: 'red' }}>Delete</button>
+                <button onClick={() => handleDelete(req.id)} style={{ marginLeft: '10px', color: 'red' }}>Complete</button>
               </div>
             ))}
             <button style={styles.closeButton} onClick={() => setDisplayInfo(null)}>Close</button>
