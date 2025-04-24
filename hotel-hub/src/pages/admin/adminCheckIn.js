@@ -1,4 +1,4 @@
-import { db, collection, getDoc, getDocs, query, where, Timestamp, doc, updateDoc, onSnapshot } from "../../index.js";
+import { db, collection, getDocs, query, where,  onSnapshot } from "../../index.js";
 import React, { useState, useEffect } from 'react';
 import { format, parse } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -188,7 +188,8 @@ function AdminCheckIn() {
                                                 <td>
                                                     {Object.entries(res.bookedRooms).map(([roomType, quantity]) => (
                                                         <div key={roomType}>
-                                                            {roomType}: {quantity}
+                                                            
+                                                            {roomType = roomType.split(" ").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ")}: {quantity}
                                                         </div>
                                                     ))}
 
