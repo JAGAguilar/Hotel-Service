@@ -256,10 +256,8 @@ function PostLoginUser() {
               <div style={styles.buttonGroup}>
                 <button onClick={() => handleCheckIn(avail)} style={styles.actionButton}>Check-In</button>
                 <button onClick={() => handleCheckOut(avail)} style={styles.actionButton}>Check-Out</button>
-                <button onClick={() => handleRoomServiceClick()} style={styles.serviceButton}>Room Service</button>
                 <button onClick={handleHousekeepingClick} style={styles.actionButton}>Housekeeping</button>
                 <button onClick={handleMaintenanceClick} style={styles.actionButton}>Maintenance</button>
-                <button style={styles.serviceButton}>Request Service</button>
               </div>
             </div>
           ))
@@ -293,7 +291,7 @@ function PostLoginUser() {
         </div>
       )}
 
-    { /* This is the pop-up for when you click on the request maintenance/housekeeping */}
+    {/* This is the pop-up for when you click on the request maintenance/housekeeping */}
       {showModel && (
         <div style={styles.modelOverlay}>
           <div style={styles.modelContent}>
@@ -442,9 +440,10 @@ const styles = {
     textAlign: 'center',
   },
   buttonGroup: {
-    position: 'relative',
-    height: '60px', // ensures space at the bottom of the card
+    display: 'flex',
+    height: '50px',
     marginTop: '2rem',
+    gap: '1rem',
   },
   actionButton: {
     backgroundColor: '#d4edda',
@@ -458,7 +457,6 @@ const styles = {
     boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
     transition: 'all 0.3s ease',
   },
-  
   serviceButton: {
     backgroundColor: '#2c3e50',
     color: '#fff',
@@ -471,7 +469,31 @@ const styles = {
     boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
     transition: 'all 0.3s ease',
   },
-  
+  modelOverlay: {
+    position: 'fixed',
+    top: 0, left: 0, right: 0, bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1000,
+  },
+  modelContent: {
+    backgroundColor: '#fff',
+    padding: '2rem',
+    borderRadius: '10px',
+    width: '400px',
+    textAlign: 'center',
+  },
+  cancelButton: {
+    marginTop: '1rem',
+    padding: '0.5rem 1rem',
+    backgroundColor: '#dc3545',
+    color: '#fff',
+    border: 'none',
+    borderRadius: '6px',
+    cursor: 'pointer',
+  }  
 };
 
 export default PostLoginUser;
