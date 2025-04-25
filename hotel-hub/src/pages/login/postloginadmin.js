@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { db, collection, query, where, getDocs, auth} from '../../index.js';
 // Import specific icons from the react-icons library to display visual icons on the UI
 import { FaSignInAlt, FaSignOutAlt, FaConciergeBell, FaEdit, FaEllipsisH, FaBell, FaCog, FaMoneyBill } from 'react-icons/fa';
+import { TbReportAnalytics } from "react-icons/tb";
 import {logOut} from './login'; //importing logout function 
 import { useNavigate } from 'react-router-dom';
 import { getAllServiceRequests, updateServiceRequest, deleteServiceRequest } from './admin_service_request.js';
@@ -134,13 +135,13 @@ function PostLoginAdmin(){
           </button>
           
           {/* Button for Check In icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Check In details: Dummy check-in data')}>
+          <button style={styles.iconItem} onClick={() => navigate('/admin-checkIn')}>
             <FaSignInAlt style={styles.iconCircle} />
             <span>Check In</span>
           </button>
 
           {/* Button for Check Out icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Check Out details: Dummy check-out data')}>
+          <button style={styles.iconItem} onClick={() => navigate('/admin-checkOut')}>
             <FaSignOutAlt style={styles.iconCircle} />
             <span>Check Out</span>
           </button>
@@ -169,11 +170,13 @@ function PostLoginAdmin(){
             <span>Modify Reservation</span>
           </button>
 
-          {/* Button for More icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('More: Dummy more options details')}>
-            <FaEllipsisH style={styles.iconCircle} />
-            <span>More</span>
+          {/* Button for More icon
+          */}
+           <button style={styles.iconItem} onClick={() => handleClick('Analytics: Dummy more options details')}>
+            <TbReportAnalytics  style={styles.iconCircle} />
+            <span>Anayltics</span>
           </button>
+          
         </div>
 
         {/* Section to display dummy data when an icon is clicked */}
@@ -185,7 +188,7 @@ function PostLoginAdmin(){
                 <p><strong>Room:</strong> {req.reservations}</p>
                 <p><strong>Description:</strong> {req.description}</p>
                 <button onClick={() => handleEdit(req)}>Edit</button>
-                <button onClick={() => handleDelete(req.id)} style={{ marginLeft: '10px', color: 'red' }}>Delete</button>
+                <button onClick={() => handleDelete(req.id)} style={{ marginLeft: '10px', color: 'red' }}>Complete</button>
               </div>
             ))}
             <button style={styles.closeButton} onClick={() => setDisplayInfo(null)}>Close</button>

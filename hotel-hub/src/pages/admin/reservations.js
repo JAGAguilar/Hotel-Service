@@ -74,17 +74,17 @@ function AdminReservations() {
             return isNaN(date.getTime()) ? "Invalid date" : format(date, 'yyyy-MM-dd hh:mm a');
         }
         if (typeof timestampOrString === 'string') {
-             if (/\d{4}-\d{2}-\d{2} \d{2}:\d{2} [ap]m/i.test(timestampOrString)) {
-                 return timestampOrString;
-             } else {
-                 try {
-                     const date = new Date(timestampOrString);
-                     return isNaN(date.getTime()) ? "Invalid date" : format(date, 'yyyy-MM-dd hh:mm a');
-                 } catch { return "Invalid date"; }
-             }
+            if (/\d{4}-\d{2}-\d{2} \d{2}:\d{2} [ap]m/i.test(timestampOrString)) {
+                return timestampOrString;
+            } else {
+                try {
+                    const date = new Date(timestampOrString);
+                    return isNaN(date.getTime()) ? "Invalid date" : format(date, 'yyyy-MM-dd hh:mm a');
+                } catch { return "Invalid date"; }
+            }
         }
         if (timestampOrString instanceof Date) {
-             return isNaN(timestampOrString.getTime()) ? "Invalid date" : format(timestampOrString, 'yyyy-MM-dd hh:mm a');
+            return isNaN(timestampOrString.getTime()) ? "Invalid date" : format(timestampOrString, 'yyyy-MM-dd hh:mm a');
         }
         return "Invalid date";
     };
@@ -97,7 +97,7 @@ function AdminReservations() {
         const unsubscribe = onSnapshot(ReservationsCollection, async (snapshot) => {
             const newReservations = [];
             // ...(keep the logic for fetching/processing reservations from the previous response)...
-             for (const docSnapshot of snapshot.docs) {
+            for (const docSnapshot of snapshot.docs) {
                 const data = docSnapshot.data();
                 let userName = "Unknown";
 
@@ -131,10 +131,10 @@ function AdminReservations() {
                 });
             }
             newReservations.sort((a, b) => {
-                 const dateA = parseStoredDate(a.checkIn);
-                 const dateB = parseStoredDate(b.checkIn);
-                 return (dateA?.getTime() || 0) - (dateB?.getTime() || 0);
-             });
+                const dateA = parseStoredDate(a.checkIn);
+                const dateB = parseStoredDate(b.checkIn);
+                return (dateA?.getTime() || 0) - (dateB?.getTime() || 0);
+            });
             setReservations(newReservations);
 
         }, (error) => {
@@ -146,7 +146,7 @@ function AdminReservations() {
 
     // Fetch details for a list of room numbers
     const getRoomsByNumbers = async (roomNumbers) => {
-       // ...(keep the getRoomsByNumbers function from the previous response)...
+        // ...(keep the getRoomsByNumbers function from the previous response)...
         try {
             const stringRoomNumbers = roomNumbers.map(String);
             if (!Array.isArray(stringRoomNumbers) || stringRoomNumbers.length === 0) {
@@ -181,26 +181,26 @@ function AdminReservations() {
     }
 
     // Handle clicking a specific room number *within the Edit Modal* to show its details
-     const handleRoomSelection = async (roomNumber) => {
-         // Prevent re-fetching if already selected
-         if (selectedRoomDetails?.id === String(roomNumber)) {
-             setSelectedRoomDetails(null); // Click again to deselect
-             return;
-         }
-         try {
-             const roomRef = doc(db, "rooms", String(roomNumber));
-             const roomSnap = await getDoc(roomRef);
-             if (roomSnap.exists()) {
-                 setSelectedRoomDetails({ id: roomSnap.id, ...roomSnap.data() });
-             } else {
-                 console.warn(`Room details not found for room number: ${roomNumber}`);
-                 setSelectedRoomDetails(null);
-             }
-         } catch (error) {
-             console.error("Error fetching room details:", error);
-             setSelectedRoomDetails(null);
-         }
-     };
+    const handleRoomSelection = async (roomNumber) => {
+        // Prevent re-fetching if already selected
+        if (selectedRoomDetails?.id === String(roomNumber)) {
+            setSelectedRoomDetails(null); // Click again to deselect
+            return;
+        }
+        try {
+            const roomRef = doc(db, "rooms", String(roomNumber));
+            const roomSnap = await getDoc(roomRef);
+            if (roomSnap.exists()) {
+                setSelectedRoomDetails({ id: roomSnap.id, ...roomSnap.data() });
+            } else {
+                console.warn(`Room details not found for room number: ${roomNumber}`);
+                setSelectedRoomDetails(null);
+            }
+        } catch (error) {
+            console.error("Error fetching room details:", error);
+            setSelectedRoomDetails(null);
+        }
+    };
 
     // --- Modal Control Functions ---
     const closeViewModal = () => {
@@ -259,132 +259,132 @@ function AdminReservations() {
             let checkInTime = selectedReservation._checkInTimestamp;
             let checkOutTime = selectedReservation._checkOutTimestamp;
 
-             if (!checkInTime) {
+            if (!checkInTime) {
                 const parsedCheckIn = parseStoredDate(selectedReservation.checkIn);
                 if (parsedCheckIn) checkInTime = Timestamp.fromDate(parsedCheckIn);
-             }
-             if (!checkOutTime) {
+            }
+            if (!checkOutTime) {
                 const parsedCheckOut = parseStoredDate(selectedReservation.checkOut);
                 if (parsedCheckOut) checkOutTime = Timestamp.fromDate(parsedCheckOut);
-             }
+            }
 
-             if (!checkInTime || !checkOutTime) {
-                 throw new Error("Could not determine valid check-in/check-out times.");
-             }
+            if (!checkInTime || !checkOutTime) {
+                throw new Error("Could not determine valid check-in/check-out times.");
+            }
 
-             // 1. Find all rooms of the same type
-             const allRoomsOfTypeQuery = query(collection(db, "rooms"), where("roomType", "==", roomToReplace.roomType));
-             const allRoomsOfTypeSnapshot = await getDocs(allRoomsOfTypeQuery);
-             const potentialRooms = allRoomsOfTypeSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            // 1. Find all rooms of the same type
+            const allRoomsOfTypeQuery = query(collection(db, "rooms"), where("roomType", "==", roomToReplace.roomType));
+            const allRoomsOfTypeSnapshot = await getDocs(allRoomsOfTypeQuery);
+            const potentialRooms = allRoomsOfTypeSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
-             // 2. Find conflicting reservations
-             const availabilityRef = collection(db, "availability");
-             const overlappingQuery = query(
-                 availabilityRef,
-                 where("active", "==", true),
-                 where("checkOut", ">", checkInTime),
-             );
-             const overlappingSnapshot = await getDocs(overlappingQuery);
-             const bookedDuringOverlap = new Set();
+            // 2. Find conflicting reservations
+            const availabilityRef = collection(db, "availability");
+            const overlappingQuery = query(
+                availabilityRef,
+                where("active", "==", true),
+                where("checkOut", ">", checkInTime),
+            );
+            const overlappingSnapshot = await getDocs(overlappingQuery);
+            const bookedDuringOverlap = new Set();
 
-             overlappingSnapshot.forEach(docSnapshot => {
-                 const reservationData = docSnapshot.data();
-                 const reservationId = docSnapshot.id;
-                 if (reservationId === selectedReservation.id) return; // Skip self
+            overlappingSnapshot.forEach(docSnapshot => {
+                const reservationData = docSnapshot.data();
+                const reservationId = docSnapshot.id;
+                if (reservationId === selectedReservation.id) return; // Skip self
 
-                 const resCheckIn = reservationData.checkIn;
-                 if (resCheckIn && resCheckIn < checkOutTime) { // Actual overlap
-                      const flatRooms = flattenAssignedRooms(reservationData.assignedRooms);
-                     flatRooms.forEach(roomNum => bookedDuringOverlap.add(String(roomNum)));
-                 }
-             });
+                const resCheckIn = reservationData.checkIn;
+                if (resCheckIn && resCheckIn < checkOutTime) { // Actual overlap
+                    const flatRooms = flattenAssignedRooms(reservationData.assignedRooms);
+                    flatRooms.forEach(roomNum => bookedDuringOverlap.add(String(roomNum)));
+                }
+            });
 
-             // 3. Filter potential rooms
-             const availableRooms = potentialRooms.filter(room => {
+            // 3. Filter potential rooms
+            const availableRooms = potentialRooms.filter(room => {
                 const roomIdStr = String(room.id);
                 return roomIdStr !== String(roomToReplace.id) && !bookedDuringOverlap.has(roomIdStr);
-             });
+            });
 
-             console.log("Available replacement rooms:", availableRooms);
-             setAvailableReplacementRooms(availableRooms);
+            console.log("Available replacement rooms:", availableRooms);
+            setAvailableReplacementRooms(availableRooms);
 
         } catch (error) {
-             console.error("Error fetching available replacement rooms:", error);
-             alert(`Failed to find replacement rooms: ${error.message}`);
-             setAvailableReplacementRooms([]);
+            console.error("Error fetching available replacement rooms:", error);
+            alert(`Failed to find replacement rooms: ${error.message}`);
+            setAvailableReplacementRooms([]);
         } finally {
-             setIsLoadingReplacements(false);
+            setIsLoadingReplacements(false);
         }
     };
 
     const handleConfirmReplacement = async (newRoom) => {
-         // ...(keep the handleConfirmReplacement function from the previous response)...
-         if (!selectedReservation || !selectedRoomToReplace || !newRoom) {
-             alert("Error: Missing information to confirm replacement.");
-             return;
-         }
+        // ...(keep the handleConfirmReplacement function from the previous response)...
+        if (!selectedReservation || !selectedRoomToReplace || !newRoom) {
+            alert("Error: Missing information to confirm replacement.");
+            return;
+        }
 
-         const oldRoomId = String(selectedRoomToReplace.id);
-         const newRoomId = String(newRoom.id);
-         const roomType = selectedRoomToReplace.roomType;
+        const oldRoomId = String(selectedRoomToReplace.id);
+        const newRoomId = String(newRoom.id);
+        const roomType = selectedRoomToReplace.roomType;
 
-         console.log(`Confirming replacement: Room ${oldRoomId} with Room ${newRoomId}`);
+        console.log(`Confirming replacement: Room ${oldRoomId} with Room ${newRoomId}`);
 
-         // Update assignedRooms structure (DEEP COPY NEEDED)
-         const updatedAssignedRooms = JSON.parse(JSON.stringify(selectedReservation.assignedRooms));
-         let foundAndReplaced = false;
-         if (updatedAssignedRooms[roomType]) {
-             const index = updatedAssignedRooms[roomType].findIndex(id => String(id) === oldRoomId);
-             if (index !== -1) {
-                 // Ensure consistency (store as number or string based on how they are stored)
-                 // Assuming Firestore stores them as numbers, but we use strings internally
-                 updatedAssignedRooms[roomType][index] = isNaN(Number(newRoomId)) ? newRoomId : Number(newRoomId);
-                 foundAndReplaced = true;
-             }
-         }
+        // Update assignedRooms structure (DEEP COPY NEEDED)
+        const updatedAssignedRooms = JSON.parse(JSON.stringify(selectedReservation.assignedRooms));
+        let foundAndReplaced = false;
+        if (updatedAssignedRooms[roomType]) {
+            const index = updatedAssignedRooms[roomType].findIndex(id => String(id) === oldRoomId);
+            if (index !== -1) {
+                // Ensure consistency (store as number or string based on how they are stored)
+                // Assuming Firestore stores them as numbers, but we use strings internally
+                updatedAssignedRooms[roomType][index] = isNaN(Number(newRoomId)) ? newRoomId : Number(newRoomId);
+                foundAndReplaced = true;
+            }
+        }
 
-         if (!foundAndReplaced) {
-             console.error("Could not find old room in structure:", oldRoomId, updatedAssignedRooms);
-             alert("Error: Could not update reservation structure.");
-             return;
-         }
+        if (!foundAndReplaced) {
+            console.error("Could not find old room in structure:", oldRoomId, updatedAssignedRooms);
+            alert("Error: Could not update reservation structure.");
+            return;
+        }
 
-         const newFlatRoomNumbers = flattenAssignedRooms(updatedAssignedRooms);
+        const newFlatRoomNumbers = flattenAssignedRooms(updatedAssignedRooms);
 
-         try {
-             // 1. Update reservation doc
-             const reservationRef = doc(db, "availability", selectedReservation.id);
-             await updateDoc(reservationRef, { assignedRooms: updatedAssignedRooms });
-             console.log("Reservation document updated.");
+        try {
+            // 1. Update reservation doc
+            const reservationRef = doc(db, "availability", selectedReservation.id);
+            await updateDoc(reservationRef, { assignedRooms: updatedAssignedRooms });
+            console.log("Reservation document updated.");
 
-             // 2. Update room availability
-             const oldFlatList = selectedReservation.roomNumbersFlat;
-             await updateRoomAvailabilityForReassignment(oldFlatList, newFlatRoomNumbers)
-             console.log(`Room availability updated.`);
+            // 2. Update room availability
+            const oldFlatList = selectedReservation.roomNumbersFlat;
+            await updateRoomAvailabilityForReassignment(oldFlatList, newFlatRoomNumbers)
+            console.log(`Room availability updated.`);
 
-             // 3. Update local state
-              const updatedSelectedReservation = {
-                 ...selectedReservation,
-                 assignedRooms: updatedAssignedRooms,
-                 roomNumbersFlat: newFlatRoomNumbers,
-             };
-             setSelectedReservation(updatedSelectedReservation);
+            // 3. Update local state
+            const updatedSelectedReservation = {
+                ...selectedReservation,
+                assignedRooms: updatedAssignedRooms,
+                roomNumbersFlat: newFlatRoomNumbers,
+            };
+            setSelectedReservation(updatedSelectedReservation);
 
-              // Refresh reservation room details list
-              const newRoomsDetails = await getRoomsByNumbers(newFlatRoomNumbers);
-              setReservationRoomDetails(newRoomsDetails); // Update list displayed
+            // Refresh reservation room details list
+            const newRoomsDetails = await getRoomsByNumbers(newFlatRoomNumbers);
+            setReservationRoomDetails(newRoomsDetails); // Update list displayed
 
-             // 4. Clear replacement state
-             setSelectedRoomToReplace(null);
-             setAvailableReplacementRooms([]);
-             setIsLoadingReplacements(false);
-             updateRoomsAvailabilityStatus(newFlatRoomNumbers, true)
-             alert(`Room ${oldRoomId} successfully replaced with Room ${newRoomId}.`);
+            // 4. Clear replacement state
+            setSelectedRoomToReplace(null);
+            setAvailableReplacementRooms([]);
+            setIsLoadingReplacements(false);
+            updateRoomsAvailabilityStatus(newFlatRoomNumbers, true)
+            alert(`Room ${oldRoomId} successfully replaced with Room ${newRoomId}.`);
 
-         } catch (error) {
-             console.error("Error confirming room replacement:", error);
-             alert(`Failed to replace room: ${error.message}`);
-         }
+        } catch (error) {
+            console.error("Error confirming room replacement:", error);
+            alert(`Failed to replace room: ${error.message}`);
+        }
     };
 
     const handleCancelReplacement = () => {
@@ -417,29 +417,29 @@ function AdminReservations() {
     }
 
     const deleteReservation = async (reservationToDelete) => {
-         // ...(keep the deleteReservation function logic from the previous response)...
-         if (!reservationToDelete?.id) {
-             alert("Invalid reservation to delete."); return;
-         }
-         const confirmDelete = window.confirm(`Delete reservation for ${reservationToDelete.userName}?`);
-         if (confirmDelete) {
-             try {
-                 const roomsToUpdate = reservationToDelete.roomNumbersFlat || [];
-                 if (reservationToDelete.checkedIn && roomsToUpdate.length > 0) {
-                     console.log("Making rooms available:", roomsToUpdate);
-                     await updateRoomsAvailabilityStatus(roomsToUpdate, true);
-                 }
-                 await deleteDoc(doc(db, "availability", reservationToDelete.id));
-                 alert("Reservation deleted!");
-                 if (selectedReservation?.id === reservationToDelete.id) {
+        // ...(keep the deleteReservation function logic from the previous response)...
+        if (!reservationToDelete?.id) {
+            alert("Invalid reservation to delete."); return;
+        }
+        const confirmDelete = window.confirm(`Delete reservation for ${reservationToDelete.userName}?`);
+        if (confirmDelete) {
+            try {
+                const roomsToUpdate = reservationToDelete.roomNumbersFlat || [];
+                if (reservationToDelete.checkedIn && roomsToUpdate.length > 0) {
+                    console.log("Making rooms available:", roomsToUpdate);
+                    await updateRoomsAvailabilityStatus(roomsToUpdate, true);
+                }
+                await deleteDoc(doc(db, "availability", reservationToDelete.id));
+                alert("Reservation deleted!");
+                if (selectedReservation?.id === reservationToDelete.id) {
                     if (editModalOpen) closeEditModal();
                     if (viewModalOpen) closeViewModal();
-                 }
-             } catch (error) {
-                 console.error("Error deleting reservation:", error);
-                 alert("Failed to delete reservation. " + error.message);
-             }
-         }
+                }
+            } catch (error) {
+                console.error("Error deleting reservation:", error);
+                alert("Failed to delete reservation. " + error.message);
+            }
+        }
     }
 
     const deleteRoom = async (roomNumToDelete) => {
@@ -457,10 +457,10 @@ function AdminReservations() {
             updatedAssignedRooms[roomType] = updatedAssignedRooms[roomType].filter(num => String(num) !== roomToDeleteStr);
             if (updatedAssignedRooms[roomType].length < initialLength) {
                 roomTypeFound = roomType;
-                 // Optional: Remove type if array becomes empty
-                 // if (updatedAssignedRooms[roomType].length === 0) {
-                 //    delete updatedAssignedRooms[roomType];
-                 // }
+                // Optional: Remove type if array becomes empty
+                // if (updatedAssignedRooms[roomType].length === 0) {
+                //    delete updatedAssignedRooms[roomType];
+                // }
                 break;
             }
         }
@@ -500,13 +500,13 @@ function AdminReservations() {
             setReservationRoomDetails(updatedRoomsDetails);
 
             // Clear single selected room detail if it was the one deleted
-             if (selectedRoomDetails?.id === roomToDeleteStr) {
-                 setSelectedRoomDetails(null);
-             }
-             // Ensure replacement mode is cancelled if the deleted room was being replaced
-             if (selectedRoomToReplace?.id === roomToDeleteStr) {
-                 handleCancelReplacement();
-             }
+            if (selectedRoomDetails?.id === roomToDeleteStr) {
+                setSelectedRoomDetails(null);
+            }
+            // Ensure replacement mode is cancelled if the deleted room was being replaced
+            if (selectedRoomToReplace?.id === roomToDeleteStr) {
+                handleCancelReplacement();
+            }
 
         } catch (error) {
             console.error("Error removing room:", error);
@@ -516,80 +516,81 @@ function AdminReservations() {
 
     const handleReassignRooms = async () => {
         // ...(keep the handleReassignRooms function logic from the previous response)...
-         if (!selectedReservation) { alert("Please select a reservation."); return; }
+        if (!selectedReservation) { alert("Please select a reservation."); return; }
 
-         let bookedRoomsRequirement = selectedReservation.bookedRooms;
-          if (!bookedRoomsRequirement || Object.keys(bookedRoomsRequirement).length === 0) {
-              console.warn("bookedRooms empty. Calculating from current assignment.");
-              bookedRoomsRequirement = {};
-              (reservationRoomDetails || []).forEach(room => { // Use reservationRoomDetails state
-                  if (room?.roomType) {
-                      bookedRoomsRequirement[room.roomType] = (bookedRoomsRequirement[room.roomType] || 0) + 1;
-                  }
-              });
-          }
-          if (Object.keys(bookedRoomsRequirement).length === 0) {
-             alert("Cannot reassign: No room requirements found."); return;
-         }
+        let bookedRoomsRequirement = selectedReservation.bookedRooms;
+        if (!bookedRoomsRequirement || Object.keys(bookedRoomsRequirement).length === 0) {
+            console.warn("bookedRooms empty. Calculating from current assignment.");
+            bookedRoomsRequirement = {};
+            (reservationRoomDetails || []).forEach(room => { // Use reservationRoomDetails state
+                if (room?.roomType) {
+                    bookedRoomsRequirement[room.roomType] = (bookedRoomsRequirement[room.roomType] || 0) + 1;
+                }
+            });
+        }
+        if (Object.keys(bookedRoomsRequirement).length === 0) {
+            alert("Cannot reassign: No room requirements found."); return;
+        }
 
-          const oldAssignedRoomNumbersFlat = selectedReservation.roomNumbersFlat || [];
-          console.log("Current flat list:", oldAssignedRoomNumbersFlat);
+        const oldAssignedRoomNumbersFlat = selectedReservation.roomNumbersFlat || [];
+        console.log("Current flat list:", oldAssignedRoomNumbersFlat);
 
-          try {
-             const allRooms = await getAllRooms();
-             if (allRooms.length === 0) { alert("No rooms found in DB."); return; }
+        try {
+            const allRooms = await getAllRooms();
+            if (allRooms.length === 0) { alert("No rooms found in DB."); return; }
 
-             const assignmentResult = findAndAssignRoomsForReassignment(allRooms, bookedRoomsRequirement);
-             if (!assignmentResult.success) {
-                 alert("Failed to find suitable rooms for reassignment."); return;
-             }
+            const assignmentResult = findAndAssignRoomsForReassignment(allRooms, bookedRoomsRequirement);
+            if (!assignmentResult.success) {
+                alert("Failed to find suitable rooms for reassignment."); return;
+            }
 
-             const newAssignedRoomNumbersFlat = assignmentResult.assignedRoomNumbersFlat.map(String);
-             const newAssignedRoomsStructured = assignmentResult.assignedRooms;
+            const newAssignedRoomNumbersFlat = assignmentResult.assignedRoomNumbersFlat.map(String);
+            const newAssignedRoomsStructured = assignmentResult.assignedRooms;
 
-             const requiredTotal = Object.values(bookedRoomsRequirement).reduce((sum, qty) => sum + qty, 0);
-              if (newAssignedRoomNumbersFlat.length !== requiredTotal) {
-                  alert(`Assignment count mismatch.`); return;
-              }
+            const requiredTotal = Object.values(bookedRoomsRequirement).reduce((sum, qty) => sum + qty, 0);
+            if (newAssignedRoomNumbersFlat.length !== requiredTotal) {
+                alert(`Assignment count mismatch.`); return;
+            }
 
-             await updateRoomAvailabilityForReassignment(oldAssignedRoomNumbersFlat, newAssignedRoomNumbersFlat);
-             const reservationRef = doc(db, "availability", selectedReservation.id);
-             await updateDoc(reservationRef, { assignedRooms: newAssignedRoomsStructured });
+            await updateRoomAvailabilityForReassignment(oldAssignedRoomNumbersFlat, newAssignedRoomNumbersFlat);
+            const reservationRef = doc(db, "availability", selectedReservation.id);
+            await updateDoc(reservationRef, { assignedRooms: newAssignedRoomsStructured });
 
-             // Update local state
-             const updatedSelectedReservation = {
-                 ...selectedReservation,
-                 assignedRooms: newAssignedRoomsStructured,
-                 roomNumbersFlat: newAssignedRoomNumbersFlat,
-             };
-             setSelectedReservation(updatedSelectedReservation);
+            // Update local state
+            const updatedSelectedReservation = {
+                ...selectedReservation,
+                assignedRooms: newAssignedRoomsStructured,
+                roomNumbersFlat: newAssignedRoomNumbersFlat,
+            };
+            setSelectedReservation(updatedSelectedReservation);
 
-             // Refresh details list
-             const newRoomsDetails = await getRoomsByNumbers(newAssignedRoomNumbersFlat);
-             setReservationRoomDetails(newRoomsDetails);
+            // Refresh details list
+            const newRoomsDetails = await getRoomsByNumbers(newAssignedRoomNumbersFlat);
+            setReservationRoomDetails(newRoomsDetails);
 
-             // Clear other states
-             setSelectedRoomDetails(null);
-             handleCancelReplacement(); // Clear replacement state
+            // Clear other states
+            setSelectedRoomDetails(null);
+            handleCancelReplacement(); // Clear replacement state
 
-             alert("Rooms reassigned successfully!");
+            alert("Rooms reassigned successfully!");
 
-         } catch (error) {
-             console.error("Error during room reassignment:", error);
-             alert("Error during reassignment.");
-         }
+        } catch (error) {
+            console.error("Error during room reassignment:", error);
+            alert("Error during reassignment.");
+        }
     };
     // --- End Utility and Action Functions ---
 
 
     // --- JSX Rendering ---
     return (
-        <div className="container mt-5">
-            <div className="card p-4 shadow-sm" style={{ position: 'relative' }}> {/* Added relative positioning */}
-                {/* Back Button (Positioned Top Right) */}
-                 <div className='back-button-container' style={{ position: 'absolute', top: '15px', right: '15px' }}>
-                    <button className='btn btn-sm btn-outline-secondary' onClick={() => navigate(-1)}>⬅ Back</button>
+        <div className="container mt-5 position-relative'">
+            {/* Back Button (Positioned Top Right) */}
+            <div className='back-button-container' style={{ position: 'absolute', top: '15px', right: '15px' }}>
+                    <button className='back-button' onClick={() => navigate(-1)}>⬅ Back</button>
                 </div>
+            <div className="card p-4 shadow-sm" style={{ position: 'relative' }}> {/* Added relative positioning */}
+                
 
                 <h3 className="text-center mb-4">All Reservations</h3>
                 <div className="table-responsive">
@@ -602,6 +603,7 @@ function AdminReservations() {
                                 <th>Check-Out</th>
                                 <th>Assigned Rooms</th>
                                 <th>Checked In</th>
+                                <th>Active</th>
                                 {/* Removed Active column as per original JSX */}
                             </tr>
                         </thead>
@@ -615,6 +617,7 @@ function AdminReservations() {
                                     {/* Display the derived flat list */}
                                     <td>{Array.isArray(res.roomNumbersFlat) && res.roomNumbersFlat.length > 0 ? res.roomNumbersFlat.join(", ") : 'N/A'}</td>
                                     <td>{res.checkedIn ? <span className="badge bg-success">Yes</span> : <span className="badge bg-secondary">No</span>}</td>
+                                    <td>{res.active ? <span className="badge bg-success">Yes</span> : <span className="badge bg-secondary">No</span>}</td>
                                 </tr>
                             ))}
                         </tbody>
@@ -627,8 +630,8 @@ function AdminReservations() {
                 <div className="modal-overlay">
                     <div className="modal-content">
                         <span className="close-btn" onClick={closeViewModal} style={{ position: 'absolute', top: '10px', right: '15px', fontSize: '1.5rem', cursor: 'pointer' }}>&times;</span>
-                         <h4>Reservation Details</h4>
-                         <hr/>
+                        <h4>Reservation Details</h4>
+                        <hr />
                         <p><strong>Name:</strong> {selectedReservation.userName}</p>
                         <p><strong>Email:</strong> {selectedReservation.email}</p>
                         <p><strong>Check-in:</strong> {selectedReservation.checkIn}</p>
@@ -644,13 +647,13 @@ function AdminReservations() {
                                 <p><strong>Assigned Rooms (by Type):</strong></p>
                                 <ul>
                                     {Object.entries(selectedReservation.assignedRooms).map(([type, rooms]) => (
-                                         <li key={type}>{type}: {rooms.join(', ')}</li>
+                                        <li key={type}>{type}: {rooms.join(', ')}</li>
                                     ))}
                                 </ul>
                             </div>
                         )}
 
-                         {/* Display original booking requirement */}
+                        {/* Display original booking requirement */}
                         {selectedReservation.bookedRooms && Object.keys(selectedReservation.bookedRooms).length > 0 && (
                             <div>
                                 <p><strong>Original Booking Request:</strong></p>
@@ -662,7 +665,7 @@ function AdminReservations() {
                             </div>
                         )}
 
-                        <hr/>
+                        <hr />
                         <div className="text-end"> {/* Align buttons to the right */}
                             <button onClick={closeViewModal} className="btn btn-secondary me-2">Close</button>
                             <button onClick={() => editReservation(selectedReservation)} className="btn btn-primary">Edit</button>
@@ -671,25 +674,25 @@ function AdminReservations() {
                 </div>
             )}
 
-             {/* Edit Modal Component */}
-             {editModalOpen && selectedReservation && (
+            {/* Edit Modal Component */}
+            {editModalOpen && selectedReservation && (
                 <div className="modal-overlay">
                     {/* Increased width potential with modal-lg */}
                     <div className="modal-content modal-lg">
-                         <span className="close-btn" onClick={closeEditModal} style={{ position: 'absolute', top: '10px', right: '15px', fontSize: '1.5rem', cursor: 'pointer' }}>&times;</span>
-                         <h4>Edit Reservation</h4>
-                         <hr/>
+                        <span className="close-btn" onClick={closeEditModal} style={{ position: 'absolute', top: '10px', right: '15px', fontSize: '1.5rem', cursor: 'pointer' }}>&times;</span>
+                        <h4>Edit Reservation</h4>
+                        <hr />
                         <p><strong>Name:</strong> {selectedReservation.userName}</p>
                         <p><strong>Check-in:</strong> {selectedReservation.checkIn}</p>
                         <p><strong>Check-out:</strong> {selectedReservation.checkOut}</p>
                         <p><strong>Checked In Status:</strong> {selectedReservation.checkedIn ? <span className="badge bg-success">Yes</span> : <span className="badge bg-secondary">No</span>}</p>
 
-                         {/* List of Assigned Room Numbers */}
+                        {/* List of Assigned Room Numbers */}
                         <div>
                             <p><strong>Assigned Rooms:</strong> (Click number to see details, use buttons to manage)</p>
                             {/* Use reservationRoomDetails state for displaying full details */}
                             <div className='room-list mb-3' style={{ maxHeight: '250px', overflowY: 'auto', border: '1px solid #ccc', padding: '10px' }}>
-                                 {(reservationRoomDetails || []).length > 0 ? (
+                                {(reservationRoomDetails || []).length > 0 ? (
                                     reservationRoomDetails.map((room) => (
                                         <div key={room.id} style={{ display: "flex", alignItems: "center", justifyContent: 'space-between', gap: "10px", marginBottom: "10px", paddingBottom: '10px', borderBottom: '1px solid #eee' }}>
                                             {/* Clickable Room Number/Info */}
@@ -721,45 +724,45 @@ function AdminReservations() {
                                                 </button>
                                             </div>
 
-                                             {/* --- Section for Replacing THIS specific room --- */}
-                                             {selectedRoomToReplace?.id === room.id && (
-                                                 <div className="alert alert-info mt-2 w-100" style={{ marginLeft: '0px' }}> {/* Adjusted styling */}
-                                                     <h5>Replacing Room {selectedRoomToReplace.id} ({selectedRoomToReplace.roomType})</h5>
-                                                     {isLoadingReplacements ? (
-                                                         <p>Loading available replacements...</p>
-                                                     ) : (
-                                                         availableReplacementRooms.length > 0 ? (
-                                                             <div>
-                                                                 <p>Select a replacement:</p>
-                                                                 <ul className="list-group" style={{ maxHeight: '150px', overflowY: 'auto' }}>
-                                                                     {availableReplacementRooms.map(replaceRoom => (
-                                                                         <li key={replaceRoom.id} className="list-group-item d-flex justify-content-between align-items-center">
-                                                                             Room {replaceRoom.id} ({replaceRoom.roomType})
-                                                                             <button
-                                                                                 className="btn btn-sm btn-success"
-                                                                                 onClick={() => handleConfirmReplacement(replaceRoom)}
-                                                                              >
-                                                                                 Select
-                                                                             </button>
-                                                                         </li>
-                                                                     ))}
-                                                                 </ul>
-                                                             </div>
-                                                         ) : (
-                                                             <p className="text-warning">No suitable replacement rooms found.</p>
-                                                         )
-                                                     )}
-                                                     <button onClick={handleCancelReplacement} className="btn btn-sm btn-secondary mt-2">Cancel Replacement</button>
-                                                 </div>
-                                             )}
-                                             {/* --- End Section for Replacing THIS specific room --- */}
+                                            {/* --- Section for Replacing THIS specific room --- */}
+                                            {selectedRoomToReplace?.id === room.id && (
+                                                <div className="alert alert-info mt-2 w-100" style={{ marginLeft: '0px' }}> {/* Adjusted styling */}
+                                                    <h5>Replacing Room {selectedRoomToReplace.id} ({selectedRoomToReplace.roomType})</h5>
+                                                    {isLoadingReplacements ? (
+                                                        <p>Loading available replacements...</p>
+                                                    ) : (
+                                                        availableReplacementRooms.length > 0 ? (
+                                                            <div>
+                                                                <p>Select a replacement:</p>
+                                                                <ul className="list-group" style={{ maxHeight: '150px', overflowY: 'auto' }}>
+                                                                    {availableReplacementRooms.map(replaceRoom => (
+                                                                        <li key={replaceRoom.id} className="list-group-item d-flex justify-content-between align-items-center">
+                                                                            Room {replaceRoom.id} ({replaceRoom.roomType})
+                                                                            <button
+                                                                                className="btn btn-sm btn-success"
+                                                                                onClick={() => handleConfirmReplacement(replaceRoom)}
+                                                                            >
+                                                                                Select
+                                                                            </button>
+                                                                        </li>
+                                                                    ))}
+                                                                </ul>
+                                                            </div>
+                                                        ) : (
+                                                            <p className="text-warning">No suitable replacement rooms found.</p>
+                                                        )
+                                                    )}
+                                                    <button onClick={handleCancelReplacement} className="btn btn-sm btn-secondary mt-2">Cancel Replacement</button>
+                                                </div>
+                                            )}
+                                            {/* --- End Section for Replacing THIS specific room --- */}
                                         </div>
                                     ))
                                 ) : <p>No rooms assigned.</p>}
                             </div>
                         </div>
 
-                         {/* Display selected room details */}
+                        {/* Display selected room details */}
                         {selectedRoomDetails && !selectedRoomToReplace && ( // Only show if not in replacement mode
                             <div className="card bg-light p-3 my-3"> {/* Bootstrap card style */}
                                 <h5>Room {selectedRoomDetails.id} Details:</h5>
@@ -773,23 +776,23 @@ function AdminReservations() {
                             </div>
                         )}
 
-                        <hr/>
+                        <hr />
 
-                         {/* Auto Assign Rooms Button */}
-                         <div className="my-3">
-                             <button
-                                 onClick={handleReassignRooms}
-                                 className="btn btn-success me-2"
-                                 disabled={selectedRoomToReplace !== null} // Disable during manual replacement
-                                 title="Automatically find and assign the best fit rooms based on original booking requirements."
-                                >
-                                 Auto Re-assign Rooms
-                             </button>
-                             <small className="text-muted">Attempts to fulfill original booking request ({ Object.entries(selectedReservation.bookedRooms || {}).map(([t,q]) => `${q}x ${t}`).join(', ') || 'N/A' }). May change all rooms.</small>
-                         </div>
+                        {/* Auto Assign Rooms Button */}
+                        <div className="my-3">
+                            <button
+                                onClick={handleReassignRooms}
+                                className="btn btn-success me-2"
+                                disabled={selectedRoomToReplace !== null} // Disable during manual replacement
+                                title="Automatically find and assign the best fit rooms based on original booking requirements."
+                            >
+                                Auto Re-assign Rooms
+                            </button>
+                            <small className="text-muted">Attempts to fulfill original booking request ({Object.entries(selectedReservation.bookedRooms || {}).map(([t, q]) => `${q}x ${t}`).join(', ') || 'N/A'}). May change all rooms.</small>
+                        </div>
 
-                        <hr/>
-                         {/* Bottom Buttons */}
+                        <hr />
+                        {/* Bottom Buttons */}
                         <div className="text-end">
                             <button onClick={closeEditModal} className="btn btn-secondary me-2">Close</button>
                             <button onClick={() => deleteReservation(selectedReservation)} className="btn btn-danger">Delete Reservation</button>
@@ -801,6 +804,73 @@ function AdminReservations() {
 
             {/* Styles using <style jsx> - Adapt or move to a CSS file */}
             <style jsx>{`
+            .back-button-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        
+}
+        .back-button {
+        padding: 10px 20px;
+        background-color: #ff7f50;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+        .back-button:hover {
+        background-color: #ff6a3c;
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 1px rgba(0, 0, 0, 0.2);
+      }
+        .table {
+          width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+        font-size: 14px;
+        background-color: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+        .table th, .table td {
+          padding: 12px 15px;
+        border: 1px solid #ddd;
+        text-align: left;
+        vertical-align: middle;
+    }
+        .table th {
+          background-color:rgb(24, 18, 114);
+        color: #fff;
+        font-weight: 600;
+        text-align: center;
+    }
+         .table tbody tr:hover {
+          background-color:rgb(183, 227, 235) !important;
+          cursor: pointer;
+          transition: background-color 0.2s ease;
+    } 
+
+        .table-striped tbody tr:nth-child(odd) {
+          background-color: #f9f9f9;
+    }
+        .table-striped tbody tr:nth-child(even) {
+          background-color:rgb(208, 218, 233);
+    }
+          .table-responsive {
+          overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+        .table-header th {
+          text - align: center;
+    }
                 .modal-overlay {
                     position: fixed;
                     top: 0;
