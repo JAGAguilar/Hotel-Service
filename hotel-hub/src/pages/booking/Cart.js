@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { doc, getDoc, collection, getDocs, updateDoc, setDoc, query, where } from 'firebase/firestore';
+import { addDoc,doc, getDoc, collection, getDocs, updateDoc, setDoc, query, where,serverTimestamp } from 'firebase/firestore';
 import { db, auth } from '../../index.js';
 
 const TEXAS_TAX_RATE = 0.0825;
@@ -110,42 +110,72 @@ const CartPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-
+  
     if (cardNumber.length !== 16) return setError('Card number must be 16 digits.');
     if (!/\d{2}\/\d{2}/.test(expiry)) return setError('Expiration must be in MM/YY format.');
     if (cvv.length < 3 || cvv.length > 4) return setError('CVV must be 3 or 4 digits.');
     if (zip.length !== 5) return setError('Billing ZIP must be 5 digits.');
-
+  
     try {
       const user = auth.currentUser;
-      if (!user) return setError('User not logged in.');
-
-      const usersRef = collection(db, 'users');
-      const q = query(usersRef, where('email', '==', user.email));
-      const querySnapshot = await getDocs(q);
-      if (querySnapshot.empty) return setError('User not found in database.');
-
-      const userDoc = querySnapshot.docs[0];
-      const userRef = doc(db, 'users', userDoc.id);
-      const userSnap = await getDoc(userRef);
-
-      let currentPoints = 0;
-      if (userSnap.exists()) {
-        currentPoints = userSnap.data().loyaltyPoints || 0;
+      let updatedPointsMessage = '';
+  
+      if (user) {
+        // 🔄 Update loyalty points
+        const usersRef = collection(db, 'users');
+        const q = query(usersRef, where('email', '==', user.email));
+        const querySnapshot = await getDocs(q);
+  
+        if (!querySnapshot.empty) {
+          const userDoc = querySnapshot.docs[0];
+          const userRef = doc(db, 'users', userDoc.id);
+          const userSnap = await getDoc(userRef);
+  
+          let currentPoints = 0;
+          if (userSnap.exists()) {
+            currentPoints = userSnap.data().loyaltyPoints || 0;
+          }
+  
+          const { loyaltyPoints, appliedPoints } = calculateTotals();
+          const updatedPoints = currentPoints - appliedPoints + loyaltyPoints;
+  
+          await setDoc(userRef, {
+            loyaltyPoints: updatedPoints,
+          }, { merge: true });
+  
+          updatedPointsMessage = ` You now have ${updatedPoints} loyalty points.`;
+        }
       }
-
-      const { loyaltyPoints, appliedPoints } = calculateTotals();
-      const updatedPoints = currentPoints - appliedPoints + loyaltyPoints;
-
-      await setDoc(userRef, { loyaltyPoints: updatedPoints }, { merge: true });
-
-      alert(`✅ Payment submitted successfully! You now have ${updatedPoints} loyalty points.`);
+  
+      // 🧾 Write invoice to Firestore
+      const invoiceData = {
+        ReservationID: bookingId,
+        cardInfo: {
+          Cardnumber: cardNumber,
+          cardCVV: Number(cvv),
+          cardExp: expiry,
+          cardZip: Number(zip),
+        },
+        date: serverTimestamp(),
+        discountTotal: discount,
+        email: bookingData?.email || "",
+        subTotal: subtotal,
+        tax: tax,
+        total: grandTotal,
+      };
+  
+      await addDoc(collection(db, "invoice"), invoiceData);
+  
+      alert(`✅ Payment submitted successfully!${updatedPointsMessage}`);
       navigate('/');
+      
     } catch (err) {
-      console.error('Error updating loyalty points:', err);
+      console.error('Error during payment processing:', err);
       setError('Something went wrong during payment.');
     }
   };
+  
+  
 
   const handleCancel = async () => {
     const confirmCancel = window.confirm('Are you sure you want to cancel and go back to the booking page?');
@@ -202,6 +232,10 @@ const CartPage = () => {
   };
 
   return (
+    <>
+    <div className="text-center text-sm text-gray-600 mb-4">
+      <p><strong>Booking ID:</strong>{bookingId}</p>
+  </div>
     <div style={{
       minHeight: '100vh',
       display: 'flex',
@@ -287,9 +321,8 @@ const CartPage = () => {
         </form>
       </div>
     </div>
-  );  
-  
-  
-};
+    </>
+  );
+}
 
 export default CartPage;
