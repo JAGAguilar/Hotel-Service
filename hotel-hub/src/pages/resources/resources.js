@@ -1,5 +1,4 @@
 import React from 'react';
-import { db, addDoc, collection } from '../../index.js';
 
 function Amenities() {
   const amenities = [
