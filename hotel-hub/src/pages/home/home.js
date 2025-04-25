@@ -4,21 +4,35 @@ import { db } from "../../index.js";
 import { collection, addDoc, getDocs } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from '../../index.js'; // make sure this points to your firebase config
-import "./home.css";
-
 
 function Home() {
+  const [user, setUser] = useState(null);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (!auth) return;
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
   const handleViewReservationClick = () => {
-    navigate('/reservationPage');
+    if (user) {
+      navigate('/postloginuser');
+    } else {
+      navigate('/reservationPage');
+    }
   };
+
   const handleViewResourcesClick = () => {
     navigate('/resources');
   };
+
   const handleGoToBookingClick = () => {
     navigate('/book');
   };
+
   const handleGoToAboutUsClick = () => {
     navigate('/aboutus');
   };
@@ -45,7 +59,7 @@ function Home() {
       alert("Please select a star rating before submitting.");
       return;
     }
-  
+
     try {
       await addDoc(collection(db, 'reviews'), {
         name: review.name,
@@ -60,7 +74,7 @@ function Home() {
       console.error("Error submitting review: ", error);
       alert("Something went wrong. Please try again later.");
     }
-  };  
+  };
 
   // --- new state for live rating ---
   const [avgRating, setAvgRating] = useState(0);
@@ -88,28 +102,35 @@ function Home() {
 
       {/* Top-right Rating Display */}
       <div style={{
-            position: 'absolute',
-            top: 20,
-            right: 20,
-            background: '#ffd6e8',
-            padding: '1rem',
-            borderRadius: '10px',
-            boxShadow: '0 0 10px rgba(0,0,0,0.2)'
-            }}>
-            <h3 style={{ margin: 0 }}>⭐ Hotel Rating</h3>
-            <p style={{ fontSize: '1.2rem', fontWeight: 'bold', margin: 0 }}>
-              {avgRating} / 5
-            </p>
-            <p style={{ fontSize: '0.85rem', margin: 0 }}>
-              Based on {reviewCount} review{reviewCount === 1 ? '' : 's'}
-            </p>
-          </div>
+        position: 'absolute',
+        top: 20,
+        right: 20,
+        background: '#EBDCCB',
+        padding: '1rem',
+        borderRadius: '10px',
+        boxShadow: '0 0 10px rgba(0,0,0,0.2)'
+      }}>
+        <h3 style={{ margin: 0 }}>⭐ Hotel Rating</h3>
+        <p style={{ fontSize: '1.2rem', fontWeight: 'bold', margin: 0 }}>
+          {avgRating} / 5
+        </p>
+        <p style={{ fontSize: '0.85rem', margin: 0 }}>
+          Based on {reviewCount} review{reviewCount === 1 ? '' : 's'}
+        </p>
+      </div>
 
       <h1 className="title">Hotel Hub</h1>
 
-      {/* About Us Section */}
-      <div className="about-us-container">
-        <h2></h2>
+      {/* About Us Section with light blue background */}
+      <div style={{
+        backgroundColor: '#e6f7ff',
+        padding: '2rem',
+        borderRadius: '15px',
+        maxWidth: '800px',
+        margin: '2rem auto',
+        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)',
+        textAlign: 'center'
+      }}>
         <p>
           Welcome to <strong>Hotel Hub</strong>, your perfect destination for comfort and luxury. 
           Our mission is to provide an exceptional stay experience with top-notch service and elegant accommodations.
@@ -120,8 +141,21 @@ function Home() {
         </p>
       </div>
 
-      {/* Button Container */}
-      <div className="button-container">
+      {/* Button Container with light blue background */}
+      <div style={{
+         display: 'flex',
+         justifyContent: 'center',
+         flexWrap: 'wrap',
+         gap: '2rem',
+         padding: '2rem',
+         marginTop: '1rem',
+         backgroundColor: '#e6f7ff',
+         borderRadius: '15px',
+         boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)',
+         maxWidth: '800px',        // ✅ matches About Us width
+         marginLeft: 'auto',       // ✅ center horizontally
+         marginRight: 'auto'   
+      }}>
         <div className="button-item">
           <h2>Book A Room</h2>
           <button onClick={handleGoToBookingClick}>View Booking</button>
@@ -141,7 +175,7 @@ function Home() {
       </div>
 
       {/* Hero Image */}
-      <div className="hero">
+      <div className="hero"style={{ marginTop: '2rem' }}>
         <img
           src="https://t4.ftcdn.net/jpg/08/09/07/01/240_F_809070134_Bt1iF04VqGdvopJZ2ho2l4LpdWUgyqps.jpg"
           alt="Main Hotel"
@@ -194,33 +228,30 @@ function Home() {
 
       {/* Feedback Section */}
       <div style={{
-        marginTop: '4rem',
-        backgroundColor: 'rgba(255, 255, 255, 0.15)',
-        backdropFilter: 'blur(10px)',
-        WebkitBackdropFilter: 'blur(10px)',
-        padding: '3rem 2rem',
-        maxWidth: '800px',
+        marginTop: '2rem',
+        marginBottom: '2rem',
+        backgroundColor: '#EAD8C0',
+        padding: '0rem 8rem',
+        maxWidth: '600px',
         marginLeft: 'auto',
         marginRight: 'auto',
-        borderRadius: '16px',
+        borderRadius: '12px',
         border: '1px solid rgba(255, 255, 255, 0.3)',
-        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
+        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)'
       }}>
-        <h2 style={{ textAlign: 'center', marginBottom: '2rem', fontSize: '2rem', fontWeight: 'bold' }}>We Value Your Review</h2>
+        <h2 style={{ textAlign: 'center', marginBottom: '1.5rem', fontSize: '1.5rem', fontWeight: 'bold' }}>
+          We Value Your Review
+        </h2>
 
-        <form onSubmit={handleReviewSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          
-          {/* Name & Email */}
+        <form onSubmit={handleReviewSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div style={{
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'space-between',
-            columnGap: '2rem',
-            rowGap: '1.5rem',
-            marginBottom: '1rem',
+            gap: '2rem'
           }}>
-            <div style={{ flex: '1 1 100%', maxWidth: '48%' }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Name</label>
+            <div style={{ flex: '1 1 45%' }}>
+              <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.95rem' }}>Name</label>
               <input
                 type="text"
                 name="name"
@@ -229,18 +260,18 @@ function Home() {
                 required
                 style={{
                   width: '100%',
-                  padding: '0.9rem 1rem',
-                  borderRadius: '10px',
+                  padding: '0.6rem 0.8rem',
+                  borderRadius: '8px',
                   border: '1px solid black',
-                  fontSize: '1rem',
+                  fontSize: '0.95rem',
                   backgroundColor: '#fff',
                   outline: 'none'
                 }}
               />
             </div>
 
-            <div style={{ flex: '1 1 100%', maxWidth: '48%' }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Email</label>
+            <div style={{ flex: '1 1 45%' }}>
+              <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.95rem' }}>Email</label>
               <input
                 type="email"
                 name="email"
@@ -249,10 +280,10 @@ function Home() {
                 required
                 style={{
                   width: '100%',
-                  padding: '0.9rem 1rem',
-                  borderRadius: '10px',
+                  padding: '0.6rem 0.8rem',
+                  borderRadius: '8px',
                   border: '1px solid black',
-                  fontSize: '1rem',
+                  fontSize: '0.95rem',
                   backgroundColor: '#fff',
                   outline: 'none'
                 }}
@@ -260,21 +291,20 @@ function Home() {
             </div>
           </div>
 
-          {/* Comments */}
           <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Comments</label>
+            <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.95rem' }}>Comments</label>
             <textarea
               name="comments"
               value={review.comments}
               onChange={handleInputChange}
-              rows={4}
+              rows={3}
               required
               style={{
                 width: '100%',
-                padding: '0.9rem 1rem',
-                borderRadius: '10px',
+                padding: '0.6rem 0.8rem',
+                borderRadius: '8px',
                 border: '1px solid black',
-                fontSize: '1rem',
+                fontSize: '0.95rem',
                 backgroundColor: '#fff',
                 outline: 'none',
                 resize: 'vertical'
@@ -282,38 +312,45 @@ function Home() {
             />
           </div>
 
-          {/* Rating */}
           <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '600' }}>Rating</label>
-            <div style={{ fontSize: '2rem' }}>
-              {[1, 2, 3, 4, 5].map((star) => (
-                <span
-                  key={star}
-                  onClick={() => handleRatingClick(star)}
-                  onMouseOver={(e) => e.target.style.cursor = 'pointer'}
-                  style={{
-                    color: star <= review.rating ? '#f0c420' : '#ccc',
-                    marginRight: '0.3rem',
-                    transition: 'color 0.2s ease'
-                  }}
-                >
-                  ★
-                </span>
-              ))}
+            <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: '600', fontSize: '0.95rem' }}>Rating</label>
+            <div style={{
+              border: '1px solid #ccc',
+              borderRadius: '6px',
+              padding: '0.5rem 0.75rem',
+              display: 'inline-block',
+              backgroundColor: '#fff',
+              boxShadow: '0 1px 4px rgba(0, 0, 0, 0.04)'
+            }}>
+              <div style={{ fontSize: '1.6rem' }}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <span
+                    key={star}
+                    onClick={() => handleRatingClick(star)}
+                    onMouseOver={(e) => e.target.style.cursor = 'pointer'}
+                    style={{
+                      color: star <= review.rating ? '#f0c420' : '#ccc',
+                      marginRight: '0.25rem',
+                      transition: 'color 0.2s ease'
+                    }}
+                  >
+                    ★
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Submit Button */}
-          <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
+          <div style={{ textAlign: 'center', marginTop: '1rem' }}>
             <button
               type="submit"
               style={{
-                padding: '0.9rem 2rem',
+                padding: '0.6rem 1.5rem',
                 backgroundColor: 'white',
                 color: 'black',
                 border: '2px solid black',
-                borderRadius: '10px',
-                fontSize: '1rem',
+                borderRadius: '8px',
+                fontSize: '0.95rem',
                 cursor: 'pointer',
                 fontWeight: 'bold',
                 transition: 'all 0.2s ease'
@@ -324,7 +361,6 @@ function Home() {
           </div>
         </form>
       </div>
-
     </div>
   );
 }

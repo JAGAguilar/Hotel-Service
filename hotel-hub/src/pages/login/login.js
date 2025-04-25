@@ -91,7 +91,7 @@ function Login() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Value"
+                placeholder="email"
                 required
                 style={styles.input}
               />
@@ -100,7 +100,7 @@ function Login() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Value"
+                placeholder="password"
                 required
                 style={styles.input}
               />
@@ -142,7 +142,7 @@ const styles = {
   },
   formContainer: {
     width: '350px',
-    backgroundColor: 'rgba(255, 182, 193, 0.25)',
+    backgroundColor: '#D5BDAF',
     WebkitBackdropFilter: 'blur(12px)',
     padding: '2rem',
     borderRadius: '8px',

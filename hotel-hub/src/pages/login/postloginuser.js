@@ -216,7 +216,8 @@ function PostLoginUser() {
         </div>
 
         {selectedTab === 'availability' ? (
-          <h2 style={styles.heading}>Your Availability</h2>
+          <div style={styles.headingBox}>
+<h2 style={styles.heading}>Your Availability</h2>          </div>
         ) : (
           <h2 style={styles.heading}>Hotel Room Add-Ons & Pricing</h2>
         )}
@@ -254,10 +255,11 @@ function PostLoginUser() {
 
               <div style={styles.buttonGroup}>
                 <button onClick={() => handleCheckIn(avail)} style={styles.actionButton}>Check-In</button>
-                <button onClick={() => handleCheckOut(avail)}style={styles.actionButton}>Check-Out</button>
-                <button onClick={handleHousekeepingClick} style={styles.actionButton}>Request Housekeeping</button>
-                <button onClick={handleMaintenanceClick} style={styles.actionButton}>Request Maintenance</button>
-                <button onClick={() => handleRoomServiceClick()} style={styles.actionButton}>Request Room Service</button>
+                <button onClick={() => handleCheckOut(avail)} style={styles.actionButton}>Check-Out</button>
+                <button onClick={() => handleRoomServiceClick()} style={styles.serviceButton}>Room Service</button>
+                <button onClick={handleHousekeepingClick} style={styles.actionButton}>Housekeeping</button>
+                <button onClick={handleMaintenanceClick} style={styles.actionButton}>Maintenance</button>
+                <button style={styles.serviceButton}>Request Service</button>
               </div>
             </div>
           ))
@@ -349,7 +351,7 @@ const styles = {
     position: 'absolute',
     top: '1.5rem',
     right: '2rem',
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    backgroundColor: '#D8C3A5',
     padding: '0.75rem 1.25rem',
     borderRadius: '12px',
     boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
@@ -391,17 +393,17 @@ const styles = {
     transition: 'all 0.3s ease-in-out',
   },
   heading: {
-    fontSize: '2.2rem',
-    fontWeight: '700',
-    marginBottom: '1.5rem',
-    color: '#2c3e50',
-    textShadow: '1px 1px 6px rgba(0,0,0,0.1)',
-    borderBottom: '3px solid #FFC0CB',
-    paddingBottom: '0.5rem',
-    maxWidth: 'fit-content'
+    backgroundColor: '#EAD8C0',
+    padding: '2rem',
+    borderRadius: '40px',
+    display: 'inline-block',
+    marginBottom: '2rem',
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+    textAlign: 'center'
+    
   },
   card: {
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    backgroundColor: '#f2e4cf',
     backdropFilter: 'blur(8px)',
     padding: '1.5rem',
     margin: '1rem auto',
@@ -439,46 +441,36 @@ const styles = {
     border: '1px solid #ccc',
     textAlign: 'center',
   },
-  modelOverlay: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1000
+  buttonGroup: {
+    position: 'relative',
+    height: '60px', // ensures space at the bottom of the card
+    marginTop: '2rem',
   },
-  modelContent: {
-    backgroundColor: '#fff',
-    padding: '2rem',
+  actionButton: {
+    backgroundColor: '#d4edda',
+    color: '#155724',
+    padding: '0.75rem 1.5rem',
+    fontSize: '1rem',
+    fontWeight: '600',
+    border: 'none',
     borderRadius: '12px',
-    width: '90%',
-    maxWidth: '500px',
-    boxShadow: '0 10px 30px rgba(0,0,0,0.3)',
-    textAlign: 'left'
+    cursor: 'pointer',
+    boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
+    transition: 'all 0.3s ease',
   },
+  
   serviceButton: {
-    marginRight: '1rem',
-    padding: '0.5rem 1rem',
-    borderRadius: '8px',
-    backgroundColor: '#28a745',
+    backgroundColor: '#2c3e50',
     color: '#fff',
-    border: 'none',
+    padding: '0.75rem 1.5rem',
+    fontSize: '1rem',
     fontWeight: '600',
-    cursor: 'pointer'
+    border: 'none',
+    borderRadius: '12px',
+    cursor: 'pointer',
+    boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
+    transition: 'all 0.3s ease',
   },
-  cancelButton: {
-    padding: '0.5rem 1rem',
-    borderRadius: '8px',
-    backgroundColor: '#dc3545',
-    color: '#fff',
-    border: 'none',
-    fontWeight: '600',
-    cursor: 'pointer'
-  }
   
 };
 

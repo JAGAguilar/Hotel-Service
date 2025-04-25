@@ -5,7 +5,7 @@ import { db, auth } from '../../index.js';
 
 const TEXAS_TAX_RATE = 0.0825;
 
-const CheckoutForm = () => {
+const CartPage = () => {
   const location = useLocation();
   const bookingId = location.state;
   const [bookingData, setBookingData] = useState(null);
@@ -16,7 +16,6 @@ const CheckoutForm = () => {
 
   const navigate = useNavigate();
 
-  // Payment and UI states
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
   const [cvv, setCvv] = useState('');
@@ -24,7 +23,6 @@ const CheckoutForm = () => {
   const [coupon, setCoupon] = useState('');
   const [couponMessage, setCouponMessage] = useState('');
   const [error, setError] = useState('');
-
   const [discountPercent, setDiscountPercent] = useState(0);
 
   useEffect(() => {
@@ -34,9 +32,7 @@ const CheckoutForm = () => {
       try {
         const docRef = doc(db, 'availability', bookingId);
         const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          setBookingData(docSnap.data());
-        }
+        if (docSnap.exists()) setBookingData(docSnap.data());
 
         const roomTypesCol = collection(db, 'roomTypes');
         const roomTypesSnap = await getDocs(roomTypesCol);
@@ -44,23 +40,18 @@ const CheckoutForm = () => {
           type: doc.id.trim(),
           price: doc.data().price || 0,
         }));
-
         setRoomTypesData(roomTypes);
 
-        // Fetch user's loyalty points
         const user = auth.currentUser;
         if (user) {
           const usersRef = collection(db, 'users');
           const q = query(usersRef, where('email', '==', user.email));
           const querySnapshot = await getDocs(q);
-
           if (!querySnapshot.empty) {
             const userDoc = querySnapshot.docs[0];
-            const userData = userDoc.data();
-            setUserPoints(userData.loyaltyPoints || 0);
+            setUserPoints(userDoc.data().loyaltyPoints || 0);
           }
         }
-
       } catch (error) {
         console.error('Error fetching booking or room data:', error);
       } finally {
@@ -77,7 +68,7 @@ const CheckoutForm = () => {
   };
 
   const calculateTotals = () => {
-    if (!bookingData?.bookedRooms) return { subtotal: 0, discount: 0, tax: 0, grandTotal: 0, loyaltyPoints: 0 };
+    if (!bookingData?.bookedRooms) return { subtotal: 0, discount: 0, tax: 0, grandTotal: 0, loyaltyPoints: 0, appliedPoints: 0 };
 
     const subtotal = Object.entries(bookingData.bookedRooms).reduce((sum, [type, qty]) => {
       const price = getPriceForRoomType(type);
@@ -102,12 +93,10 @@ const CheckoutForm = () => {
     try {
       const couponRef = doc(db, 'coupons', code);
       const couponSnap = await getDoc(couponRef);
-
       if (couponSnap.exists()) {
         const data = couponSnap.data();
-        const discount = data.discount;
-        setDiscountPercent(discount);
-        setCouponMessage(`✅ Coupon applied! ${discount}% off`);
+        setDiscountPercent(data.discount);
+        setCouponMessage(`✅ Coupon applied! ${data.discount}% off`);
       } else {
         setDiscountPercent(0);
         setCouponMessage('❌ Invalid coupon code');
@@ -134,7 +123,6 @@ const CheckoutForm = () => {
       const usersRef = collection(db, 'users');
       const q = query(usersRef, where('email', '==', user.email));
       const querySnapshot = await getDocs(q);
-
       if (querySnapshot.empty) return setError('User not found in database.');
 
       const userDoc = querySnapshot.docs[0];
@@ -149,15 +137,10 @@ const CheckoutForm = () => {
       const { loyaltyPoints, appliedPoints } = calculateTotals();
       const updatedPoints = currentPoints - appliedPoints + loyaltyPoints;
 
-      await setDoc(userRef, {
-        loyaltyPoints: updatedPoints,
-      }, { merge: true });
+      await setDoc(userRef, { loyaltyPoints: updatedPoints }, { merge: true });
 
       alert(`✅ Payment submitted successfully! You now have ${updatedPoints} loyalty points.`);
-
-      //Navigate back home
       navigate('/');
-
     } catch (err) {
       console.error('Error updating loyalty points:', err);
       setError('Something went wrong during payment.');
@@ -193,100 +176,120 @@ const CheckoutForm = () => {
   };
 
   if (loadingBooking) {
-    return <div className="text-center text-lg mt-10">Loading booking details...</div>;
+    return <div style={{ textAlign: 'center', marginTop: '40px', fontSize: '18px' }}>Loading booking details...</div>;
   }
 
   const { subtotal, discount, tax, grandTotal, loyaltyPoints, appliedPoints } = calculateTotals();
 
+  const inputStyle = {
+    padding: '12px',
+    borderRadius: '10px',
+    border: '1px solid #ccc',
+    fontSize: '16px',
+    backgroundColor: '#fff',
+    width: '100%',
+  };
+
+  const buttonStyle = {
+    padding: '12px 16px',
+    borderRadius: '10px',
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: '16px',
+    border: 'none',
+    cursor: 'pointer',
+    transition: 'background-color 0.3s ease'
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-blue-300 px-4 py-10">
-      <div className="w-full max-w-5xl flex flex-col md:flex-row gap-8">
-        {/* Booking Summary */}
-        <div className="flex-1 bg-white/70 backdrop-blur-xl shadow-2xl rounded-3xl p-8 space-y-6">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4">🛏️ Booked Rooms</h2>
-          {bookingData ? (
-            <>
-              <p><strong>Name:</strong> {bookingData.name}</p>
-              <p><strong>Email:</strong> {bookingData.email}</p>
-              <p><strong>Check-In:</strong> {bookingData.checkIn.toDate().toLocaleDateString()}</p>
-              <p><strong>Check-Out:</strong> {bookingData.checkOut.toDate().toLocaleDateString()}</p>
-              <div>
-                <strong>Booked Rooms:</strong>
-                <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
-                  {Object.entries(bookingData.bookedRooms).map(([type, qty]) => {
-                    const price = getPriceForRoomType(type);
-                    return (
-                      <li key={type}>
-                        {type} (x{qty}) — ${price} × {qty} = <strong>${price * qty}</strong>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-              <div className="mt-4 border-t pt-4 text-xl font-semibold space-y-1">
-                <p>Subtotal: ${subtotal.toFixed(2)}</p>
-                {discount > 0 && <p>Coupon Discount: -${discount.toFixed(2)} ({discountPercent}%)</p>}
-                {appliedPoints > 0 && <p>Loyalty Points Used: -${appliedPoints.toFixed(2)}</p>}
-                <p>Tax (8.25%): ${tax.toFixed(2)}</p>
-                <p className="text-2xl mt-2">Grand Total: <span className="text-blue-700">${grandTotal.toFixed(2)}</span></p>
-                <p className="text-lg text-green-600 font-medium">🎁 Loyalty Points Earned: {loyaltyPoints}</p>
-              </div>
-            </>
-          ) : (
-            <p className="text-red-600">⚠️ Failed to load booking info.</p>
+    <div style={{
+      minHeight: '100vh',
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'flex-start',
+      padding: '40px',
+    }}>
+      <div style={{
+        display: 'flex',
+        gap: '20px',
+        maxWidth: '1300px',
+        width: '100%',
+        justifyContent: 'space-between'
+      }}>
+       {/* Panel 1: Booking Information */}
+<div style={{
+  flex: '1',
+  backgroundColor: '#f2e4cf',
+  borderRadius: '20px',
+  padding: '20px',
+  boxShadow: '0 4px 10px rgba(0,0,0,0.1)'
+}}>
+  <h2 style={{ fontSize: '24px', fontWeight: 'bold', textAlign: 'center', borderBottom: '1px solid #ccc', paddingBottom: '10px' }}>
+    📘 Booking Information
+  </h2>
+
+  <p><strong>Name:</strong> {bookingData.name}</p>
+  <p><strong>Email:</strong> {bookingData.email}</p>
+  <p><strong>Check-In:</strong> {bookingData.checkIn.toDate().toLocaleDateString()}</p>
+  <p><strong>Check-Out:</strong> {bookingData.checkOut.toDate().toLocaleDateString()}</p>
+
+  {/* Booking Summary Content (no heading) */}
+  <ul style={{ listStyle: 'disc', paddingLeft: '20px', marginTop: '20px' }}>
+    {Object.entries(bookingData.bookedRooms).map(([type, qty]) => {
+      const price = getPriceForRoomType(type);
+      return (
+        <li key={type}>{type} (x{qty}) — ${price} × {qty} = <strong>${price * qty}</strong></li>
+      );
+    })}
+  </ul>
+
+  <div style={{ marginTop: '20px', fontSize: '16px' }}>
+    <p>Subtotal: ${subtotal.toFixed(2)}</p>
+    {discount > 0 && <p>Coupon Discount: -${discount.toFixed(2)} ({discountPercent}%)</p>}
+    {appliedPoints > 0 && <p>Loyalty Points Used: -${appliedPoints.toFixed(2)}</p>}
+    <p>Tax (8.25%): ${tax.toFixed(2)}</p>
+    <p style={{ fontWeight: 'bold', color: '#2a4365' }}>Grand Total: ${grandTotal.toFixed(2)}</p>
+    <p style={{ color: 'green', fontWeight: 'bold' }}>🎁 Points Earned: {loyaltyPoints}</p>
+  </div>
+</div>
+
+  
+        {/* Panel 2: Secure Checkout */}
+        <form onSubmit={handleSubmit} style={{
+          flex: '1',
+          backgroundColor: '#f2e4cf',
+          borderRadius: '20px',
+          padding: '30px',
+          boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '15px'
+        }}>
+          <h2 style={{ fontSize: '24px', fontWeight: 'bold', textAlign: 'center', borderBottom: '1px solid #ccc', paddingBottom: '10px' }}>💳 Secure Checkout</h2>
+          <input type="text" value={cardNumber} onChange={handleCardNumberChange} placeholder="Card Number" style={inputStyle} />
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <input type="text" value={expiry} onChange={handleExpiryChange} placeholder="MM/YY" style={{ ...inputStyle, flex: 1 }} />
+            <input type="text" value={cvv} onChange={handleCvvChange} placeholder="CVV" style={{ ...inputStyle, flex: 1 }} />
+          </div>
+          <input type="text" value={zip} onChange={handleZipChange} placeholder="Billing ZIP" style={inputStyle} />
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <input type="text" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder="Coupon Code" style={{ ...inputStyle, flex: 1 }} />
+            <button type="button" onClick={handleApplyCoupon} style={{ ...buttonStyle, backgroundColor: '#3182ce' }}>Apply</button>
+          </div>
+          {couponMessage && (
+            <p style={{ color: couponMessage.includes('✅') ? 'green' : 'red', fontWeight: 'bold' }}>{couponMessage}</p>
           )}
-        </div>
-
-        {/* Payment Form */}
-        <form onSubmit={handleSubmit} className="flex-1 w-full max-w-md bg-white/70 backdrop-blur-xl shadow-2xl rounded-3xl p-8 space-y-6">
-          <h2 className="text-3xl font-extrabold text-center text-gray-800">Secure Checkout</h2>
-
-          <div>
-            <label className="block text-base font-semibold text-gray-700 mb-1">Card Number</label>
-            <input type="text" value={cardNumber} onChange={handleCardNumberChange} placeholder="1234 5678 9012 3456" className="w-full px-4 py-3 rounded-xl bg-gray-100 text-lg font-medium" />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-base font-semibold text-gray-700 mb-1">Expiration (MM/YY)</label>
-              <input type="text" value={expiry} onChange={handleExpiryChange} placeholder="MM/YY" className="w-full px-4 py-3 rounded-xl bg-gray-100 text-lg font-medium" />
-            </div>
-            <div>
-              <label className="block text-base font-semibold text-gray-700 mb-1">CVV</label>
-              <input type="text" value={cvv} onChange={handleCvvChange} placeholder="123" className="w-full px-4 py-3 rounded-xl bg-gray-100 text-lg font-medium" />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-base font-semibold text-gray-700 mb-1">Billing ZIP</label>
-            <input type="text" value={zip} onChange={handleZipChange} placeholder="90210" className="w-full px-4 py-3 rounded-xl bg-gray-100 text-lg font-medium" />
-          </div>
-
-          <div>
-            <label className="block text-base font-semibold text-gray-700 mb-1">Coupon Code</label>
-            <div className="flex gap-2">
-              <input type="text" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder="Enter code" className="flex-1 px-4 py-3 rounded-xl bg-gray-100 text-lg font-medium" />
-              <button type="button" onClick={handleApplyCoupon} className="bg-blue-600 text-white px-4 py-2 rounded-xl font-semibold hover:bg-blue-700 transition">Apply</button>
-            </div>
-            {couponMessage && (
-              <p className={`mt-1 text-sm font-medium ${couponMessage.includes('✅') ? 'text-green-600' : 'text-red-600'}`}>{couponMessage}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-base font-semibold text-gray-700 mb-1">Loyalty Points to Use (You have {userPoints})</label>
-            <input type="number" min="0" max={userPoints} value={pointsToUse} onChange={(e) => setPointsToUse(Number(e.target.value))} className="w-full px-4 py-3 rounded-xl bg-gray-100 text-lg font-medium" />
-          </div>
-
-          {error && <p className="text-red-600 font-semibold text-center">{error}</p>}
-
-          <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 transition text-white font-bold py-3 rounded-xl text-lg">Submit Payment</button>
-
-          <button type="button" onClick={handleCancel} className="w-full bg-gray-400 hover:bg-gray-500 transition text-white font-bold py-3 rounded-xl text-lg mt-2">Cancel</button>
+          <label style={{ fontWeight: 'bold', marginBottom: '2px', display: 'block', textAlign: 'left' }}>Loyalty Points</label>
+          <input type="number" min="0" max={userPoints} value={pointsToUse} onChange={(e) => setPointsToUse(Number(e.target.value))} placeholder={`Loyalty Points to Use (You have ${userPoints})`} style={inputStyle} />
+          {error && <p style={{ color: 'red', textAlign: 'center', fontWeight: 'bold' }}>{error}</p>}
+          <button type="submit" style={{ ...buttonStyle, backgroundColor: '#38a169' }}>Submit Payment</button>
+          <button type="button" onClick={handleCancel} style={{ ...buttonStyle, backgroundColor: '#718096' }}>Cancel</button>
         </form>
       </div>
     </div>
-  );
+  );  
+  
+  
 };
 
-export default CheckoutForm;
+export default CartPage;
