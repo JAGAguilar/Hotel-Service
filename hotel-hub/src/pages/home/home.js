@@ -8,27 +8,10 @@ import "./home.css";
 
 
 function Home() {
-  const [user, setUser] = useState(null);
   const navigate = useNavigate();
-  useEffect(() => {
-    if (!auth) {
-      return;
-    }
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-
-    return () => unsubscribe(); // cleanup listener on unmount
-  }, []);
 
   const handleViewReservationClick = () => {
-    /* If user logged in  */
-    if(user){
-      navigate('/postloginuser');
-    }else{
-      navigate('/reservationPage');
-    }
-    
+    navigate('/reservationPage');
   };
   const handleViewResourcesClick = () => {
     navigate('/resources');
@@ -79,27 +62,26 @@ function Home() {
     }
   };  
 
-  // Live Rating for Reviews
+  // --- new state for live rating ---
   const [avgRating, setAvgRating] = useState(0);
   const [reviewCount, setReviewCount] = useState(0);
 
-  const fetchReviews = async () => {
-    try {
-      const snapshot = await getDocs(collection(db, "reviews"));
-      const reviews = snapshot.docs.map((doc) => doc.data().rating);
-      const count = reviews.length;
-      const total = reviews.reduce((sum, r) => sum + r, 0);
-      setReviewCount(count);
-      setAvgRating(count > 0 ? (total / count).toFixed(1) : 0);
-    } catch (err) {
-      console.error("Error fetching reviews:", err);
-    }
-  };
-
+  // fetch reviews once on component mount
   useEffect(() => {
+    const fetchReviews = async () => {
+      try {
+        const snapshot = await getDocs(collection(db, "reviews"));
+        const reviews = snapshot.docs.map((doc) => doc.data().rating);
+        const count = reviews.length;
+        const total = reviews.reduce((sum, r) => sum + r, 0);
+        setReviewCount(count);
+        setAvgRating(count > 0 ? (total / count).toFixed(1) : 0);
+      } catch (err) {
+        console.error("Error fetching reviews:", err);
+      }
+    };
     fetchReviews();
   }, []);
-
 
   return (
     <div className="home-container">
@@ -127,9 +109,9 @@ function Home() {
 
       {/* About Us Section */}
       <div className="about-us-container">
-        <h2> </h2>
+        <h2></h2>
         <p>
-          Welcome to <strong>Hotel Hub</strong>, your perfect destination for comfort and luxury.
+          Welcome to <strong>Hotel Hub</strong>, your perfect destination for comfort and luxury. 
           Our mission is to provide an exceptional stay experience with top-notch service and elegant accommodations.
         </p>
         <p>
