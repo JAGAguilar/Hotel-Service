@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { db, doc, getDoc, updateDoc, collection, query, where, getDocs, Timestamp } from "../../index"
 import { reservationCheckIn, reservationCheckOut } from '../booking/checkIn'
+import { submitServiceRequest } from '../login/user_service_request.js';
 
 export default function ReservationDetails() {
   const { id } = useParams()
@@ -16,6 +17,10 @@ export default function ReservationDetails() {
   const [isLoading, setIsLoading] = useState(false)
   const [invoice, setInvoice] = useState(null);
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
+  const [selectedRoom, setSelectedRoom] = useState('');
+  const [serviceDescription, setServiceDescription] = useState('');
+  const [showModel, setShowModel] = useState(false);
+  const [requestType, setRequestType] = useState('');
 
   useEffect(() => {
     const fetchReservation = async () => {
@@ -111,6 +116,49 @@ export default function ReservationDetails() {
     const checkInDate = checkInTimestamp.toDate();
     const diffHours = (checkInDate.getTime() - now.getTime()) / (1000 * 60 * 60);
     return diffHours >= -12;
+  };
+  // Handle service request submission
+  const handleServiceRequest = async (type) => {
+    if (!selectedRoom || !serviceDescription) {
+      alert("Please select a room and enter a description.");
+      return;
+    }
+
+    const requestData = {
+      description: serviceDescription,
+      housekeeping: type === 'housekeeping',
+      maintenance: type === 'maintenance',
+      roomService: type === 'room service',
+      reservations: selectedRoom,
+      email: reservation.email,
+      timestamp: new Date()
+    };
+
+    try {
+      const docId = await submitServiceRequest(requestData);
+      alert(`Service request submitted! ID: ${docId}`);
+      setServiceDescription('');
+      setSelectedRoom(null);
+    } catch (error) {
+      console.error("Failed to submit service request:", error);
+      alert("Failed to submit service request.");
+    }
+  };
+  // Function to handle click for housekeeping button
+  const handleHousekeepingClick = (reservation) => {
+    setReservation(reservation);
+    openModel("housekeeping");
+  };
+
+  // Function to handle click for Maintenance button
+  const handleMaintenanceClick = (reservation) => {
+    setReservation(reservation);
+    openModel("maintenance");
+  };
+
+  const openModel = (type) => {
+    setRequestType(type);
+    setShowModel(true);
   };
   const handleKeyClick = (reservation) => {
     navigate(`/reservation-checkedIn/${reservation.id}`);
@@ -351,19 +399,22 @@ export default function ReservationDetails() {
               {/* View Invoice button (always available) */}
               <button
                 onClick={() => handleInvoiceClick(reservation)}
-                style={styles.invoiceButton}
+                style={styles.actionButton}
               >
                 View Invoice
               </button>
 
               {/* Room Keys button (only if checked in) */}
               {reservation.checkedIn && (
-                <button
+                <><button
                   onClick={() => handleKeyClick(reservation)}
-                  style={styles.roomKeysButton}
+                  style={styles.actionButton}
                 >
                   Room Keys
-                </button>
+                </button><button onClick={() => handleHousekeepingClick(reservation)} style={styles.actionButton}>Housekeeping</button>
+                <button onClick={() => handleMaintenanceClick(reservation)} style={styles.actionButton}>Maintenance</button>
+                </>
+               
               )}
             </>
           ) : (
@@ -414,6 +465,55 @@ export default function ReservationDetails() {
 
             <button
               onClick={() => setInvoiceModalOpen(false)}
+              style={styles.cancelButton}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+      {/* This is the pop-up for when you click on the request maintenance/housekeeping */}
+      {showModel && (
+        <div style={styles.modelOverlay}>
+          <div style={styles.modelContent}>
+            <h3>Request {requestType.charAt(0).toUpperCase() + requestType.slice(1)}</h3>
+            <label>
+              Room Number:
+              <select
+                value={selectedRoom || ''}
+                onChange={(e) => setSelectedRoom(e.target.value)}
+                style={styles.inputField}
+              >
+                <option value="">Select a Room</option>
+                {reservation?.assignedRooms &&
+                  Object.entries(reservation.assignedRooms).flatMap(([roomType, roomNumbers]) =>
+                    roomNumbers.map((roomNumber) => (
+                      <option key={roomNumber} value={roomNumber}>
+                        {roomNumber}
+                      </option>
+                    ))
+                  )}
+              </select>
+            </label>
+            <br />
+            <label>
+              Description:
+              <textarea
+                value={serviceDescription}
+                onChange={(e) => setServiceDescription(e.target.value)}
+                rows="4"
+                style={{ ...styles.inputField, width: '80%' }}
+              />
+            </label>
+            <br />
+            <button
+              onClick={() => handleServiceRequest(requestType)}
+              style={styles.serviceButton}
+            >
+              Submit Request
+            </button>
+            <button
+              onClick={() => setShowModel(false)}
               style={styles.cancelButton}
             >
               Close
@@ -521,7 +621,7 @@ const styles = {
     backgroundColor: '#4a90e2',
     color: '#fff',
     padding: '0.5rem 0.5rem',
-    borderRadius: '5px',
+    borderRadius: '8px',
     border: 'none',
     cursor: 'pointer',
     transition: 'background 0.2s ease',
@@ -536,31 +636,40 @@ const styles = {
     transition: 'background 0.2s ease',
   },
   cancelButton: {
-    backgroundColor: 'red',
+    backgroundColor: 'rgb(163, 33, 33)',
     color: '#fff',
-    padding: '0.6rem 1.2rem',
-    borderRadius: '8px',
+    padding: '0.75rem 1.5rem',
+    fontSize: '1rem',
+    fontWeight: '600',
     border: 'none',
+    borderRadius: '12px',
     cursor: 'pointer',
-    transition: 'background 0.2s ease',
+    boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
+    transition: 'all 0.3s ease',
   },
   checkInButton: {
-    backgroundColor: '#4caf50', // green
-    color: 'white',
+    backgroundColor: 'rgb(69, 166, 37)',
+    color: 'rgb(255, 255, 255)',
     padding: '0.5rem 0.5rem',
-    borderRadius: '5px',
-    border: 'none',
+    fontSize: '0.75rem',
+    fontWeight: 'bold',
+    border:'none',
+    borderRadius: '8px',
     cursor: 'pointer',
-    transition: 'background 0.2s ease',
+    boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
+    transition: 'all 0.3s ease',
   },
   checkOutButton: {
-    backgroundColor: '#c90e0e',
-    color: 'white',
+    backgroundColor: 'rgb(163, 33, 33)',
+    color: 'rgb(255, 255, 255)',
     padding: '0.5rem 0.5rem',
-    borderRadius: '5px',
-    border: 'none',
+    fontSize: '0.75rem',
+    fontWeight: 'bold',
+    border:'none',
+    borderRadius: '8px',
     cursor: 'pointer',
-    transition: 'background 0.2s ease',
+    boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
+    transition: 'all 0.3s ease',
   },
   invoiceButton: {
     backgroundColor: 'rgb(91, 60, 50)',
@@ -571,16 +680,41 @@ const styles = {
     cursor: 'pointer',
     transition: 'background 0.2s ease',
     transition: 'background 0.2s ease',
-    fontWeight: 500,
+    fontWeight: '500',
   },
   roomKeysButton: {
     backgroundColor: 'rgb(172, 86, 57)',
     color: 'white',
     padding: '0.5rem 0.5rem',
     borderRadius: '5px',
+    fontSize: '0.75rem',
     border: 'none',
     cursor: 'pointer',
     transition: 'background 0.2s ease',
+  },
+  actionButton: {
+    backgroundColor: 'rgb(91, 60, 50)',
+    color: 'rgb(222, 221, 222)',
+    padding: '0.5rem 0.5rem',
+    fontSize: '0.75rem',
+    fontWeight: 'bold',
+    border: 'none',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
+    transition: 'all 0.3s ease',
+  },
+  serviceButton: {
+    backgroundColor: '#2c3e50',
+    color: '#fff',
+    padding: '0.75rem 1.5rem',
+    fontSize: '1rem',
+    fontWeight: '600',
+    border: 'none',
+    borderRadius: '12px',
+    cursor: 'pointer',
+    boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
+    transition: 'all 0.3s ease',
   },
   modelOverlay: {
     position: 'fixed',
