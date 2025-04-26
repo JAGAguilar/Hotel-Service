@@ -54,10 +54,7 @@ function ViewReservationGuest() {
       alignItems: 'center',
       padding: '40px',
     }}>
-      {/* Back Button */}
-      <div className='back-button-container' style={{ alignSelf: 'flex-start' }}>
-        <button className='back-button' onClick={() => navigate(-1)}>⬅Back</button>
-      </div>
+      
   
       <h2 style={{
         fontSize: '1.5rem',
