@@ -8,7 +8,9 @@ import { onAuthStateChanged } from 'firebase/auth';
 //import { FaSignInAlt, FaSignOutAlt, FaStar, FaConciergeBell, FaKey, FaEdit, FaEllipsisH, FaBell, FaCog } from 'react-icons/fa';
 
 function PostLoginUser() {
-  const [availability, setAvailability] = useState([]);
+  const [selectedReservation, setSelectedReservation] = useState([]);
+  const [invoice, setInvoice] = useState(null);
+  const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
   const [userEmail, setUserEmail] = useState('');
   const [userName, setUserName] = useState('');
   const [selectedTab, setSelectedTab] = useState('availability');
@@ -21,6 +23,13 @@ function PostLoginUser() {
   // State to display dummy information upon clicking icons
   const [displayInfo, setDisplayInfo] = useState(null);
   const [totalPoints, setTotalPoints] = useState(0); // ✅ New state for total loyalty points
+  const [pastReservations, setPastReservations] = useState([]);
+  const [currentReservations, setCurrentReservations] = useState([]);
+  const [futureReservations, setFutureReservations] = useState([]);
+  const [reservationsToDisplay, setReservationsToDisplay] = useState(currentReservations);
+  const [selectedListType, setSelectedListType] = useState('current'); // Default to future
+  const buttonTypes = ['current', 'future', 'past'];
+
 
   const navigate = useNavigate();
 
@@ -48,14 +57,19 @@ function PostLoginUser() {
       if (user) {
         setUserEmail(user.email);
         fetchAvailability(user.email);
-  
+
+
+
         // This actually finds the names and sets them accordingly
         const q = query(collection(db, "users"), where("uid", "==", user.uid));
         const querySnapshot = await getDocs(q);
-  
+
         if (!querySnapshot.empty) {
-          const userDoc = querySnapshot.docs[0]; 
+          const userDoc = querySnapshot.docs[0];
           const userData = userDoc.data();
+
+          const total = userData.loyaltyPoints || 0;
+          setTotalPoints(total);
           console.log("Found user data:", userData);
           setUserName(userData.name || "User");
         } else {
@@ -68,14 +82,17 @@ function PostLoginUser() {
         setUserName("User");
       }
     });
-  
+
     return () => unsubscribe();
   }, []);
-  
+
 
   const fetchAvailability = async (email) => {
     try {
       const availabilityRef = collection(db, "availability");
+      const pastReservations = []; /* all reservations with a check in time greater tham 12 hours in the futures */
+      const futureReservations = []; /* all reservations with a check in greater than 12 hours in the past */
+      const currentReservations = []; /* all reservationss with a checkin time within 24 hours of current time */
 
       // Create a query to filter availability data based on user's email
       const availabilityQuery = query(
@@ -86,15 +103,56 @@ function PostLoginUser() {
 
       // Execute the query and get the documents. {edited to include doc.id}
       const availabilitySnapshot = await getDocs(availabilityQuery);
-      if (!availabilitySnapshot.empty) {
-        const availabilityData = availabilitySnapshot.docs.map(doc => ({
-          id: doc.id, ...doc.data()
-        }));
-        setAvailability(availabilityData);
 
-        // ✅ Calculate total loyalty points
-        const total = availabilityData.reduce((sum, item) => sum + (item.loyaltyPoints || 0), 0);
-        setTotalPoints(total);
+      if (!availabilitySnapshot.empty) {
+        const now = new Date();
+        const twelveHoursMs = 12 * 60 * 60 * 1000; /* 12 hours in milliseconds */
+
+        for (const docSnapshot of availabilitySnapshot.docs) {
+          const data = docSnapshot.data();
+          const checkInDate = data.checkIn?.toDate(); /* convert checkin to  */
+
+          if (!checkInDate) continue;
+
+          const timeDiff = checkInDate.getTime() - now.getTime();
+
+          if (data.checkedIn && data.active === true) {
+            // If checked in, treat as current regardless of time
+            currentReservations.push({
+              id: docSnapshot.id,
+              ...data
+            });
+          } else if (timeDiff < twelveHoursMs) {/* if the checkin date is more than 12 hours in the past */
+            pastReservations.push({
+              id: docSnapshot.id,
+              ...data
+            });
+
+          } else if (timeDiff > twelveHoursMs) { /* if the checking date is more than 12 hours in the future */
+            futureReservations.push({
+              id: docSnapshot.id,
+              ...data
+            });
+          } else { /* checkin date less than 12 hours in the future or past of the current time */
+            currentReservations.push({
+              id: docSnapshot.id,
+              ...data
+            });
+          }
+
+
+
+        }
+        // const availabilityData = availabilitySnapshot.docs.map(doc => ({
+        //   id: doc.id, ...doc.data()
+        // }));
+        //setAvailability(availabilityData);
+        setPastReservations(pastReservations);
+        setFutureReservations(futureReservations);
+        setCurrentReservations(currentReservations);
+
+        //
+
       } else {
         console.log("No availability found for this user.");
       }
@@ -102,6 +160,13 @@ function PostLoginUser() {
       console.error("Error fetching availability:", error);
     }
   };
+  // Helper to flatten the assignedRooms structure into a flat list of room numbers (as strings)
+  const flattenAssignedRooms = (assignedRooms) => {
+    if (!assignedRooms) return [];
+    // Ensure all elements are treated as strings for consistency
+    return Object.values(assignedRooms).flat().join(",");
+  };
+
 
   const addOns = [
     { name: "Extra Pillows", price: 5, image: "https://imgur.com/ojXxdWz.png" },
@@ -130,6 +195,62 @@ function PostLoginUser() {
   const handleClick = (info) => {
     setDisplayInfo(info);
   };
+  const handleKeyClick = (reservation) => {
+    navigate(`/reservation-checkedIn/${reservation.id}`);
+  };
+  const handleListClick = (type) => {
+    setSelectedListType(type);
+    switch (type) {
+
+      case 'past':
+        setReservationsToDisplay(pastReservations);
+        console.log("Past Reservations", pastReservations);
+        break;
+
+      case 'future':
+
+        setReservationsToDisplay(futureReservations);
+        console.log("Future Reservations", futureReservations);
+        break;
+      case 'current':
+      default:
+        setReservationsToDisplay(currentReservations);
+        console.log("Current Reservations", currentReservations);
+        break;
+    }
+  }
+
+  /* get the doc in firesore from collection invoice where the reservation id field in invoices matched */
+  const handleInvoiceClick = async (reservation) => {
+    try {
+      const reservationId = String(reservation.id);
+      const invoicesRef = collection(db, "invoice");
+
+      const invoiceQuery = query(
+        invoicesRef,
+        where("ReservationID", "==", reservationId)
+      );
+
+      const invoiceSnapshot = await getDocs(invoiceQuery);
+
+      if (!invoiceSnapshot.empty) {
+        const invoiceDoc = invoiceSnapshot.docs[0];
+        const invoiceData = invoiceDoc.data();
+
+        console.log("Found invoice:", invoiceData);
+
+        setInvoice(invoiceData);
+      } else {
+        console.log("No invoice found for this reservation.");
+        setInvoice(null); // important to clear old invoice if no result
+      }
+
+      setInvoiceModalOpen(true); // open the modal regardless
+    } catch (error) {
+      console.error("Error fetching invoice:", error);
+    }
+  };
+
 
   // Function to handle click for Room Service button
   const handleRoomServiceClick = () => {
@@ -137,12 +258,14 @@ function PostLoginUser() {
   };
 
   // Function to handle click for housekeeping button
-  const handleHousekeepingClick = () => {
+  const handleHousekeepingClick = (reservation) => {
+    setSelectedReservation(reservation);
     openModel("housekeeping");
   };
 
   // Function to handle click for Maintenance button
-  const handleMaintenanceClick = () => {
+  const handleMaintenanceClick = (reservation) => {
+    setSelectedReservation(reservation);
     openModel("maintenance");
   };
 
@@ -217,20 +340,41 @@ function PostLoginUser() {
 
         {selectedTab === 'availability' ? (
           <div style={styles.headingBox}>
-<h2 style={styles.heading}>Your Availability</h2>          </div>
+            <h2 style={styles.heading}>Your Availability</h2>
+
+            {/* button group for availability types */}
+            <div style={{ marginTop: '1rem', display: 'flex', gap: '1rem' }}>
+              {buttonTypes.map((type) => (
+                <button
+                  key={type}
+                  onClick={() => handleListClick(type)}
+                  style={{
+                    ...styles.listButton,
+                    backgroundColor: selectedListType === type ? '#ccc' :'#6d4c41',
+                    color: selectedListType === type ? '#666' : '#fff',
+                  }}
+                >
+                  {type.charAt(0).toUpperCase() + type.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
         ) : (
-          <h2 style={styles.heading}>Hotel Room Add-Ons & Pricing</h2>
+          <div style={styles.headingBox}>
+            <h2 style={styles.heading}>Hotel Room Add-Ons & Pricing</h2>
+          </div>
         )}
       </div>
-
       {selectedTab === 'availability' ? (
-        availability.length > 0 ? (
-          availability.map((avail, index) => (
+        reservationsToDisplay.length > 0 ? (
+          reservationsToDisplay.map((avail, index) => (
             <div key={index} style={styles.card}>
               <p><strong>Room Number:</strong> {avail.roomNumber}</p>
+
               {avail.image && (
                 <img src={avail.image} alt="Room" style={styles.roomImage} />
               )}
+
               {avail.bookedRooms && (
                 <div style={{ marginTop: '1rem' }}>
                   <p><strong>Room(s) Booked:</strong></p>
@@ -248,16 +392,41 @@ function PostLoginUser() {
                   })}
                 </div>
               )}
-              <p><strong>Loyalty Points:</strong> {avail.loyaltyPoints || 0}</p>
+
               <p><strong>Active:</strong> {avail.active ? 'Yes' : 'No'}</p>
               <p><strong>Check-In:</strong> {avail.checkIn.toDate().toString()}</p>
               <p><strong>Check-Out:</strong> {avail.checkOut.toDate().toString()}</p>
 
+              {/* Show checked-in label if applicable */}
+              {avail.checkedIn && (
+                <p style={{ color: 'green', fontWeight: 'bold' }}>Checked In</p>
+              )}
+
+              {/* Button Group */}
               <div style={styles.buttonGroup}>
-                <button onClick={() => handleCheckIn(avail)} style={styles.actionButton}>Check-In</button>
-                <button onClick={() => handleCheckOut(avail)} style={styles.actionButton}>Check-Out</button>
-                <button onClick={handleHousekeepingClick} style={styles.actionButton}>Housekeeping</button>
-                <button onClick={handleMaintenanceClick} style={styles.actionButton}>Maintenance</button>
+                {/* Check-In button (only for future or current, and not already checked-in) */}
+                {(selectedListType === 'future' || selectedListType === 'current') && !avail.checkedIn && (
+                  <button onClick={() => handleCheckIn(avail)} style={styles.actionButton}>Check-In</button>
+                )}
+
+                {/* Check-Out button (only for current and checked-in) */}
+                {selectedListType === 'current' && avail.checkedIn && (
+                  <button onClick={() => handleCheckOut(avail)} style={styles.actionButton}>Check-Out</button>
+                )}
+
+                {/* Room Key button (only if checked in) */}
+                {avail.checkedIn && (
+                  <button onClick={() => handleKeyClick(avail)} style={styles.actionButton}>Room Key</button>
+                )}
+
+                {/* Housekeeping and Maintenance (only for current and checked-in) */}
+                {selectedListType === 'current' && avail.checkedIn && (
+                  <>
+                    <button onClick={() => handleHousekeepingClick(avail)} style={styles.actionButton}>Housekeeping</button>
+                    <button onClick={() => handleMaintenanceClick(avail)} style={styles.actionButton}>Maintenance</button>
+                  </>
+                )}
+                <button onClick={() => handleInvoiceClick(avail)} style={styles.actionButton}>Invoice</button>
               </div>
             </div>
           ))
@@ -291,46 +460,86 @@ function PostLoginUser() {
         </div>
       )}
 
-    {/* This is the pop-up for when you click on the request maintenance/housekeeping */}
+      {/* This is the pop-up for when you click on the request maintenance/housekeeping */}
       {showModel && (
         <div style={styles.modelOverlay}>
           <div style={styles.modelContent}>
             <h3>Request {requestType.charAt(0).toUpperCase() + requestType.slice(1)}</h3>
             <label>
               Room Number:
-              <input 
-                type="text" 
-                value={selectedRoom || ''} 
-                onChange={(e) => setSelectedRoom(e.target.value)} 
+              <select
+                value={selectedRoom || ''}
+                onChange={(e) => setSelectedRoom(e.target.value)}
                 style={styles.inputField}
-              />
+              >
+                <option value="">Select a Room</option>
+                {selectedReservation?.assignedRooms &&
+                  Object.entries(selectedReservation.assignedRooms).flatMap(([roomType, roomNumbers]) =>
+                    roomNumbers.map((roomNumber) => (
+                      <option key={roomNumber} value={roomNumber}>
+                        {roomNumber}
+                      </option>
+                    ))
+                  )}
+              </select>
             </label>
             <br />
             <label>
               Description:
-              <textarea 
-                value={serviceDescription} 
-                onChange={(e) => setServiceDescription(e.target.value)} 
-                rows="4" 
-                style={{ ...styles.inputField, width: '80%' }} 
+              <textarea
+                value={serviceDescription}
+                onChange={(e) => setServiceDescription(e.target.value)}
+                rows="4"
+                style={{ ...styles.inputField, width: '80%' }}
               />
             </label>
             <br />
-            <button 
-              onClick={() => handleServiceRequest(requestType)} 
+            <button
+              onClick={() => handleServiceRequest(requestType)}
               style={styles.serviceButton}
             >
               Submit Request
             </button>
-            <button 
-              onClick={() => setShowModel(false)} 
+            <button
+              onClick={() => setShowModel(false)}
               style={styles.cancelButton}
             >
-              Cancel
+              Close
             </button>
           </div>
         </div>
       )}
+      {invoiceModalOpen && (
+        <div style={styles.modelOverlay}>
+          <div style={styles.modelContent}>
+            <h2>Invoice Details</h2>
+
+            {invoice ? (
+              <>
+
+                <p><strong>Reservation ID:</strong> {invoice.ReservationID}</p>
+                <p><strong>Date:</strong> {invoice.date.toDate().toLocaleDateString()}</p>
+                <p><strong>Email:</strong> {invoice.email}</p>
+                <p><strong>Subtotal:</strong> ${invoice.subTotal}</p>
+                <p><strong>Discount:</strong> ${invoice.discountTotal}</p>
+                <p><strong>Tax:</strong> ${invoice.tax}</p>
+                <p><strong>Total:</strong> ${invoice.total}</p>
+
+              </>
+            ) : (
+              <p>No invoice found for this reservation.</p>
+            )}
+
+            <button
+              onClick={() => setInvoiceModalOpen(false)}
+              style={styles.cancelButton}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
@@ -390,6 +599,22 @@ const styles = {
     cursor: 'pointer',
     transition: 'all 0.3s ease-in-out',
   },
+  listButton: {
+    padding: '0.5rem 1rem',
+    border: '1px solid gray',
+    borderRadius: '8px',
+    backgroundColor: '#6d4c41',
+    cursor: 'pointer',
+    fontWeight: 'bold',
+    color: 'white',
+  },
+  headingBox: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',   // center children horizontally
+    justifyContent: 'center', // optional if you want vertical centering later
+    marginTop: '2rem',        // space from top if needed
+  },
   heading: {
     backgroundColor: '#EAD8C0',
     padding: '2rem',
@@ -398,7 +623,7 @@ const styles = {
     marginBottom: '2rem',
     boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
     textAlign: 'center'
-    
+
   },
   card: {
     backgroundColor: '#f2e4cf',
@@ -486,14 +711,18 @@ const styles = {
     textAlign: 'center',
   },
   cancelButton: {
-    marginTop: '1rem',
-    padding: '0.5rem 1rem',
     backgroundColor: '#dc3545',
     color: '#fff',
+    padding: '0.75rem 1.5rem',
+    fontSize: '1rem',
+    fontWeight: '600',
     border: 'none',
-    borderRadius: '6px',
+    borderRadius: '12px',
     cursor: 'pointer',
-  }  
+    boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
+    transition: 'all 0.3s ease',
+
+  }
 };
 
 export default PostLoginUser;
