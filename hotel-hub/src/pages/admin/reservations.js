@@ -56,7 +56,12 @@ function AdminReservations() {
     // --- State for displaying room details (assigned and selected) ---
     const [reservationRoomDetails, setReservationRoomDetails] = useState([]); // Details of rooms currently assigned [{id: '101', ...}, {id: '102', ...}]
     const [selectedRoomDetails, setSelectedRoomDetails] = useState(null); // Details of a single selected room in the Edit modal {id: '101', ...}
-
+    const [filteredReservations, setFilteredReservations] = useState([]);
+    const [filterCheckedIn, setFilterCheckedIn] = useState('all'); // 'all', 'yes', 'no'
+    const [filterActive, setFilterActive] = useState('all');     // 'all', 'yes', 'no'
+    const [filterSearchTerm, setFilterSearchTerm] = useState(''); // For username/email
+    const [filterCheckInDate, setFilterCheckInDate] = useState(null); // Date object or string
+    const [filterCheckOutDate, setFilterCheckOutDate] = useState(null);
     // --- State for Manual Room Replacement ---
     const [selectedRoomToReplace, setSelectedRoomToReplace] = useState(null); // { id: '101', roomType: 'single', ...original details }
     const [availableReplacementRooms, setAvailableReplacementRooms] = useState([]); // [{ id: '105', roomType: 'single', ... }, ...]
@@ -146,6 +151,60 @@ function AdminReservations() {
 
         return () => unsubscribe();
     }, []);
+
+    // Add this useEffect hook within the AdminReservations component body
+
+useEffect(() => {
+    let currentFiltered = [...reservations]; // Start with all reservations
+
+    // Apply Search Term Filter (Username/Email)
+    if (filterSearchTerm) {
+        const lowerCaseSearch = filterSearchTerm.toLowerCase();
+        currentFiltered = currentFiltered.filter(res =>
+            res.userName?.toLowerCase().includes(lowerCaseSearch) ||
+            res.email?.toLowerCase().includes(lowerCaseSearch)
+        );
+    }
+
+    // Apply Checked In Filter
+    if (filterCheckedIn !== 'all') {
+        const mustBeCheckedIn = filterCheckedIn === 'yes';
+        currentFiltered = currentFiltered.filter(res => res.checkedIn === mustBeCheckedIn);
+    }
+
+    // Apply Active Filter
+    if (filterActive !== 'all') {
+         const mustBeActive = filterActive === 'yes';
+         currentFiltered = currentFiltered.filter(res => res.active === mustBeActive);
+     }
+
+    // Apply Date Filters
+    // Use your parseStoredDate helper if needed, or parse directly if format is consistent
+    const filterStart = filterCheckInDate ? new Date(filterCheckInDate + 'T00:00:00') : null; // Set time to start of day
+    const filterEnd = filterCheckOutDate ? new Date(filterCheckOutDate + 'T23:59:59') : null;   // Set time to end of day
+
+
+    if (filterStart || filterEnd) {
+         currentFiltered = currentFiltered.filter(res => {
+            // Ensure you have valid Date objects for comparison
+            // Adjust parsing based on how checkIn/checkOut are stored (Timestamp vs string)
+            const resCheckIn = res._checkInTimestamp?.toDate ? res._checkInTimestamp.toDate() : parseStoredDate(res.checkIn);
+            const resCheckOut = res._checkOutTimestamp?.toDate ? res._checkOutTimestamp.toDate() : parseStoredDate(res.checkOut);
+
+            if (!resCheckIn || !resCheckOut) return false; // Skip if dates are invalid
+
+            // Logic: Reservation overlaps with the filter range
+            const overlaps = (!filterStart || resCheckOut > filterStart) && // Check-out is after filter start
+                             (!filterEnd || resCheckIn < filterEnd);      // Check-in is before filter end
+
+            return overlaps;
+        });
+     }
+
+
+    setFilteredReservations(currentFiltered); // Update the state for the table
+
+}, [reservations, filterSearchTerm, filterCheckedIn, filterActive, filterCheckInDate, filterCheckOutDate]); // Dependencies
 
     // Fetch details for a list of room numbers
     const getRoomsByNumbers = async (roomNumbers) => {
@@ -322,50 +381,64 @@ function AdminReservations() {
 
     const handleConfirmReplacement = async (newRoom) => {
         console.log("Updating room availability for new room with ID:", newRoom);
+        // Keep null checks
         if (!selectedReservation || !selectedRoomToReplace) return;
-    
+
+        // Store IDs before potential state changes or errors
+        const oldRoomId = selectedRoomToReplace.id;
+        const newRoomId = newRoom.id; // Use newRoom.id directly
+
         try {
-            const oldRoomId = selectedRoomToReplace.id;
-            const newRoomId = newRoom.id
-    
             // 1. Set the old room to available: true
             const oldRoomRef = doc(db, "rooms", oldRoomId);
             await updateDoc(oldRoomRef, { available: true });
-    
+
             // 2. Set the new room to available: false
             const newRoomRef = doc(db, "rooms", newRoomId);
             await updateDoc(newRoomRef, { available: false });
-            
 
-            // 3. Update the reservation's assignedRooms
-            const updatedAssignedRooms = replaceRoomInAssignedRooms(
-                selectedReservation.assignedRooms,
-                oldRoomId,
-                newRoomId
-            );
+
+            // 3. Calculate the fully updated reservation data *before* updating Firestore
+            //    This uses the current selectedReservation state which includes previous changes IF step 4 was implemented correctly on prior runs.
+            const updatedReservationData = replaceRoomInReservation(selectedReservation, oldRoomId, newRoomId); //
+
+            // 4. Update the reservation document in Firestore
             const reservationRef = doc(db, "availability", selectedReservation.id);
-            await updateDoc(reservationRef, { assignedRooms: updatedAssignedRooms });
-    
-            // 4. Update local states
-            const updatedReservation = replaceRoomInReservation(selectedReservation, oldRoomId, newRoomId);
             await updateDoc(reservationRef, {
-              assignedRooms: updatedReservation.assignedRooms,
-              roomNumbersFlat: updatedReservation.roomNumbersFlat,
+              assignedRooms: updatedReservationData.assignedRooms,
+              // roomNumbersFlat will be updated via onSnapshot, or update explicitly if needed:
+              // roomNumbersFlat: updatedReservationData.roomNumbersFlat,
             });
-    
-            // 5. Update the flat list for room numbers
-            const updatedFlatList = Object.values(updatedAssignedRooms).flat();
-            const updatedRoomDetails = await getRoomsByNumbers(updatedFlatList);
+
+            // 5. <<<<< IMPORTANT: Update local selectedReservation state >>>>>
+            // This ensures the *next* call to this function uses the corrected data
+            setSelectedReservation(updatedReservationData);
+
+            // 6. Update the UI list based on the new flat list
+            const updatedRoomDetails = await getRoomsByNumbers(updatedReservationData.roomNumbersFlat); //
             setReservationRoomDetails(updatedRoomDetails);
-    
+
+            // 7. Clear UI state for this specific replacement action
             setSelectedRoomToReplace(null);
             setAvailableReplacementRooms([]);
-            setSelectedRoomDetails(null);
+            setSelectedRoomDetails(null); // Clear single room detail view
             alert("Room replacement successful!");
-    
+
         } catch (error) {
             console.error("Error during confirming replacement:", error);
             alert(`Failed to replace room: ${error.message}`);
+            // Optional: Attempt to revert availability changes on error
+             try {
+                 const oldRoomRef = doc(db, "rooms", oldRoomId);
+                 await updateDoc(oldRoomRef, { available: false }); // Revert old room
+                 const newRoomRef = doc(db, "rooms", newRoomId);
+                 await updateDoc(newRoomRef, { available: true }); // Revert new room
+                  console.log(`Reverted availability for rooms ${oldRoomId} and ${newRoomId} due to error.`);
+             } catch (revertError) {
+                 console.error("Error reverting room availability after failed replacement:", revertError);
+                 // Alert user about potential inconsistency
+                 alert("Critical error: Failed to replace room and could not revert availability changes. Manual database correction might be needed.");
+             }
         }
     };
     
@@ -567,38 +640,117 @@ function AdminReservations() {
                 
 
                 <h3 className="text-center mb-4">All Reservations</h3>
-                <div className="table-responsive">
-                    <table className="table table-bordered table-striped table-hover text-center"> {/* Added table-hover */}
-                        <thead className="table-dark"> {/* Changed to table-dark for better contrast */}
-                            <tr>
-                                <th>User Name</th>
-                                <th>Email</th>
-                                <th>Check-In</th>
-                                <th>Check-Out</th>
-                                <th>Assigned Rooms</th>
-                                <th>Checked In</th>
-                                <th>Active</th>
-                                {/* Removed Active column as per original JSX */}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {reservations.map((res) => (
-                                <tr key={res.id} onClick={() => handleRowClick(res)} style={{ cursor: "pointer" }}>
-                                    <td>{res.userName}</td>
-                                    <td>{res.email}</td>
-                                    <td>{res.checkIn}</td>
-                                    <td>{res.checkOut}</td>
-                                    {/* Display the derived flat list */}
-                                    <td>{Array.isArray(res.roomNumbersFlat) && res.roomNumbersFlat.length > 0 ? res.roomNumbersFlat.join(", ") : 'N/A'}</td>
-                                    <td>{res.checkedIn ? <span className="badge bg-success">Yes</span> : <span className="badge bg-secondary">No</span>}</td>
-                                    <td>{res.active ? <span className="badge bg-success">Yes</span> : <span className="badge bg-secondary">No</span>}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                {/* --- NEW Filter Inputs --- */}
+            <div className="card p-3 mb-4 shadow-sm">
+                <h5 className="mb-3">Filter Reservations</h5>
+                <div className="row g-3">
+                    <div className="col-md-4">
+                        <label htmlFor="searchTerm" className="form-label">Search Name/Email</label>
+                        <input
+                            type="text"
+                            id="searchTerm"
+                            className="form-control form-control-sm"
+                            placeholder="Enter name or email..."
+                            value={filterSearchTerm}
+                            onChange={(e) => setFilterSearchTerm(e.target.value)}
+                        />
+                    </div>
+                    <div className="col-md-2">
+                        <label htmlFor="filterCheckedIn" className="form-label">Checked In</label>
+                        <select
+                            id="filterCheckedIn"
+                            className="form-select form-select-sm"
+                            value={filterCheckedIn}
+                            onChange={(e) => setFilterCheckedIn(e.target.value)}
+                        >
+                            <option value="all">All</option>
+                            <option value="yes">Yes</option>
+                            <option value="no">No</option>
+                        </select>
+                    </div>
+                     <div className="col-md-2">
+                        <label htmlFor="filterActive" className="form-label">Active</label>
+                        <select
+                            id="filterActive"
+                            className="form-select form-select-sm"
+                            value={filterActive}
+                            onChange={(e) => setFilterActive(e.target.value)}
+                        >
+                            <option value="all">All</option>
+                            <option value="yes">Yes</option>
+                            <option value="no">No</option>
+                        </select>
+                    </div>
+                     <div className="col-md-2">
+                         <label htmlFor="filterCheckIn" className="form-label">Check-in After</label>
+                         <input
+                            type="date" // Use date type for easier selection
+                            id="filterCheckIn"
+                            className="form-control form-control-sm"
+                            value={filterCheckInDate || ''} // Handle null state
+                            onChange={(e) => setFilterCheckInDate(e.target.value || null)} // Set to null if empty
+                         />
+                     </div>
+                     <div className="col-md-2">
+                         <label htmlFor="filterCheckOut" className="form-label">Check-out Before</label>
+                         <input
+                            type="date" // Use date type for easier selection
+                            id="filterCheckOut"
+                            className="form-control form-control-sm"
+                            value={filterCheckOutDate || ''} // Handle null state
+                            onChange={(e) => setFilterCheckOutDate(e.target.value || null)} // Set to null if empty
+                         />
+                     </div>
                 </div>
             </div>
+            {/* --- End Filter Inputs --- */}
 
+
+            {/* <h3 className="text-center mb-4">All Reservations</h3> */}
+            <div className="table-responsive">
+                {/* Make sure the table uses filteredReservations */}
+                 <table className="table table-bordered table-striped table-hover text-center">
+                 <thead className="table-dark">
+                 <tr>
+                    <th>User Name</th>
+                    <th>Email</th>
+                    <th>Check-In</th>
+                    <th>Check-Out</th>
+                    <th>Assigned Rooms</th>
+                    <th>Checked In</th>
+                    <th>Active</th>
+                </tr>
+            </thead>
+                    <tbody>
+                        {/* Change this line VVV */}
+                        {filteredReservations.map((res) => (
+                            <tr key={res.id} onClick={() => handleRowClick(res)} style={{ cursor: "pointer" }}>
+                                {/* ... td elements ... */}
+ {/* Make sure the data inside td comes from 'res' */}
+                                <td>{res.userName}</td>
+                                <td>{res.email}</td>
+                                <td>{res.checkIn}</td>
+                                <td>{res.checkOut}</td>
+                                <td>{Array.isArray(res.roomNumbersFlat) && res.roomNumbersFlat.length > 0 ? res.roomNumbersFlat.join(", ") : 'N/A'}</td>
+                                <td>{res.checkedIn ? <span className="badge bg-success">Yes</span> : <span className="badge bg-secondary">No</span>}</td>
+                                 <td>{res.active ? <span className="badge bg-success">Yes</span> : <span className="badge bg-secondary">No</span>}</td>
+                            </tr>
+                        ))}
+                         {/* Optional: Display a message if no results match filters */}
+                        {filteredReservations.length === 0 && reservations.length > 0 && (
+                            <tr>
+                                <td colSpan="7" className="text-center">No reservations match the current filters.</td>
+                            </tr>
+                        )}
+                        {reservations.length === 0 && (
+                            <tr>
+                                 <td colSpan="7" className="text-center">No reservations found.</td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </div>
             {/* View Modal Component */}
             {viewModalOpen && selectedReservation && (
                 <div className="modal-overlay">
