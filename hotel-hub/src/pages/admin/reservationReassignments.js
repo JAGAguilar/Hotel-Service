@@ -20,6 +20,18 @@ export async function getAllRooms() {
     }
 }
 
+export function updateAssignedRooms(assignedRooms, oldRoomNumber, newRoomNumber, roomTypeName) {
+  const updatedAssignedRooms = { ...assignedRooms };
+
+  if (updatedAssignedRooms[roomTypeName]) {
+    updatedAssignedRooms[roomTypeName] = updatedAssignedRooms[roomTypeName].map(num =>
+      num === oldRoomNumber ? newRoomNumber : num
+    );
+  }
+
+  return updatedAssignedRooms;
+}
+
 
 export function groupingRoomsByFloor(rooms) {
     const groupedRoomsPerFloor = {};
@@ -228,7 +240,7 @@ export function findAndAssignRoomsForReassignment(allRooms, bookedRoomsRequireme
 
 
 
-async function updateRoomsAvailabilityStatus(roomNumbers, availableStatus) {
+export async function updateRoomsAvailabilityStatus(roomNumbers, availableStatus) {
      if (!Array.isArray(roomNumbers) || roomNumbers.length === 0) {
          console.log(`No rooms to update availability status to ${availableStatus}.`);
          return;
@@ -268,7 +280,7 @@ export async function updateRoomAvailabilityForReassignment(oldRoomNumbers, newR
     }
 }
 
-async function getAlternativeRooms(currentRoomNumber, checkIn, checkOut, currentRoomType) {
+export async function getAlternativeRooms(currentRoomNumber, checkIn, checkOut, currentRoomType) {
     const currentFloor = String(currentRoomNumber)[0]
     const allRoomsRef = collection(db, 'rooms')
   
@@ -336,13 +348,37 @@ async function getAlternativeRooms(currentRoomNumber, checkIn, checkOut, current
         !excludeRooms.includes(room.number)
     )
   }
+  export function replaceRoomInAssignedRooms(assignedRooms, oldRoom, newRoom) {
+    // Create a new object to hold the updated rooms
+    const updatedAssignedRooms = {};
+  
+    // Iterate through each room type
+    for (const [roomType, roomList] of Object.entries(assignedRooms)) {
+      // Map over the list of room numbers, replacing oldRoom with newRoom
+      updatedAssignedRooms[roomType] = roomList.map(roomNum =>
+        String(roomNum) === String(oldRoom) ? String(newRoom) : roomNum
+      );
+    }
+  
+    // Return the updated structure of assigned rooms
+    return updatedAssignedRooms;
+  }
+  
   
   export function replaceRoomInReservation(reservation, oldRoom, newRoom) {
-    const newRooms = reservation.roomNumbers.map(num =>
-      num === oldRoom ? newRoom : num
-    )
+    const updatedAssignedRooms = {};
   
-    return { ...reservation, roomNumbers: newRooms }
+    for (const [roomType, roomList] of Object.entries(reservation.assignedRooms)) {
+      updatedAssignedRooms[roomType] = roomList.map(roomNum =>
+        String(roomNum) === String(oldRoom) ? String(newRoom) : String(roomNum)
+      );
+    }
+  
+    return {
+      ...reservation,
+      assignedRooms: updatedAssignedRooms,
+      roomNumbersFlat: Object.values(updatedAssignedRooms).flat()
+    };
   }
   
 
@@ -372,10 +408,11 @@ export const RoomReassignSidebar = ({
   useEffect(() => {
     const available = getAvailableRoomsForTimeWindow({
       allRooms,
-      currentReservations: reservation,
+      currentReservations: [reservation],
       checkIn: reservation.checkIn,
       checkOut: reservation.checkOut,
     });
+    console.log(allRooms)
     setAvailableRooms(available);
   }, [allRooms, reservation]);
 
@@ -423,4 +460,13 @@ export const RoomReassignSidebar = ({
   );
 };
 
+export function extractRoomNumbers(reservation) {
+  const assignedRooms = reservation.assignedRooms
+  if (!assignedRooms) return []
 
+  const allRooms = []
+  for (const type in assignedRooms) {
+    allRooms.push(...assignedRooms[type])
+  }
+  return allRooms
+}

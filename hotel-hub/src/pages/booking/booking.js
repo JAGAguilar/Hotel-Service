@@ -459,6 +459,7 @@ function Booking() {
             value={formData.checkIn} 
             onChange={handleChange} 
             required 
+            min={new Date().toISOString().split('T')[0]}
             style={{ padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc' }}
           />
         </div>
@@ -470,6 +471,7 @@ function Booking() {
             value={formData.checkOut} 
             onChange={handleChange} 
             required 
+            min={formData.checkIn || new Date().toISOString().split('T')[0]}
             style={{ padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc' }}
           />
         </div>

@@ -19,6 +19,9 @@ import {
     getAllRooms, // Needed for finding replacements
     findAndAssignRoomsForReassignment,
     updateRoomAvailabilityForReassignment,
+    updateRoomsAvailabilityStatus,
+    replaceRoomInAssignedRooms,
+    replaceRoomInReservation
     // Removed unused imports from reservationReassignments.js if they aren't needed elsewhere
 } from "./reservationReassignments.js"; // Adjust the path if necessary
 
@@ -273,7 +276,7 @@ function AdminReservations() {
             }
 
             // 1. Find all rooms of the same type
-            const allRoomsOfTypeQuery = query(collection(db, "rooms"), where("roomType", "==", roomToReplace.roomType));
+            const allRoomsOfTypeQuery = query(collection(db, "rooms"), where("roomType", "==", roomToReplace.roomType),where("available","==",true));
             const allRoomsOfTypeSnapshot = await getDocs(allRoomsOfTypeQuery);
             const potentialRooms = allRoomsOfTypeSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
@@ -318,74 +321,54 @@ function AdminReservations() {
     };
 
     const handleConfirmReplacement = async (newRoom) => {
-        // ...(keep the handleConfirmReplacement function from the previous response)...
-        if (!selectedReservation || !selectedRoomToReplace || !newRoom) {
-            alert("Error: Missing information to confirm replacement.");
-            return;
-        }
-
-        const oldRoomId = String(selectedRoomToReplace.id);
-        const newRoomId = String(newRoom.id);
-        const roomType = selectedRoomToReplace.roomType;
-
-        console.log(`Confirming replacement: Room ${oldRoomId} with Room ${newRoomId}`);
-
-        // Update assignedRooms structure (DEEP COPY NEEDED)
-        const updatedAssignedRooms = JSON.parse(JSON.stringify(selectedReservation.assignedRooms));
-        let foundAndReplaced = false;
-        if (updatedAssignedRooms[roomType]) {
-            const index = updatedAssignedRooms[roomType].findIndex(id => String(id) === oldRoomId);
-            if (index !== -1) {
-                // Ensure consistency (store as number or string based on how they are stored)
-                // Assuming Firestore stores them as numbers, but we use strings internally
-                updatedAssignedRooms[roomType][index] = isNaN(Number(newRoomId)) ? newRoomId : Number(newRoomId);
-                foundAndReplaced = true;
-            }
-        }
-
-        if (!foundAndReplaced) {
-            console.error("Could not find old room in structure:", oldRoomId, updatedAssignedRooms);
-            alert("Error: Could not update reservation structure.");
-            return;
-        }
-
-        const newFlatRoomNumbers = flattenAssignedRooms(updatedAssignedRooms);
-
+        console.log("Updating room availability for new room with ID:", newRoom);
+        if (!selectedReservation || !selectedRoomToReplace) return;
+    
         try {
-            // 1. Update reservation doc
+            const oldRoomId = selectedRoomToReplace.id;
+            const newRoomId = newRoom.id
+    
+            // 1. Set the old room to available: true
+            const oldRoomRef = doc(db, "rooms", oldRoomId);
+            await updateDoc(oldRoomRef, { available: true });
+    
+            // 2. Set the new room to available: false
+            const newRoomRef = doc(db, "rooms", newRoomId);
+            await updateDoc(newRoomRef, { available: false });
+            
+
+            // 3. Update the reservation's assignedRooms
+            const updatedAssignedRooms = replaceRoomInAssignedRooms(
+                selectedReservation.assignedRooms,
+                oldRoomId,
+                newRoomId
+            );
             const reservationRef = doc(db, "availability", selectedReservation.id);
             await updateDoc(reservationRef, { assignedRooms: updatedAssignedRooms });
-            console.log("Reservation document updated.");
-
-            // 2. Update room availability
-            const oldFlatList = selectedReservation.roomNumbersFlat;
-            await updateRoomAvailabilityForReassignment(oldFlatList, newFlatRoomNumbers)
-            console.log(`Room availability updated.`);
-
-            // 3. Update local state
-            const updatedSelectedReservation = {
-                ...selectedReservation,
-                assignedRooms: updatedAssignedRooms,
-                roomNumbersFlat: newFlatRoomNumbers,
-            };
-            setSelectedReservation(updatedSelectedReservation);
-
-            // Refresh reservation room details list
-            const newRoomsDetails = await getRoomsByNumbers(newFlatRoomNumbers);
-            setReservationRoomDetails(newRoomsDetails); // Update list displayed
-
-            // 4. Clear replacement state
+    
+            // 4. Update local states
+            const updatedReservation = replaceRoomInReservation(selectedReservation, oldRoomId, newRoomId);
+            await updateDoc(reservationRef, {
+              assignedRooms: updatedReservation.assignedRooms,
+              roomNumbersFlat: updatedReservation.roomNumbersFlat,
+            });
+    
+            // 5. Update the flat list for room numbers
+            const updatedFlatList = Object.values(updatedAssignedRooms).flat();
+            const updatedRoomDetails = await getRoomsByNumbers(updatedFlatList);
+            setReservationRoomDetails(updatedRoomDetails);
+    
             setSelectedRoomToReplace(null);
             setAvailableReplacementRooms([]);
-            setIsLoadingReplacements(false);
-            updateRoomsAvailabilityStatus(newFlatRoomNumbers, true)
-            alert(`Room ${oldRoomId} successfully replaced with Room ${newRoomId}.`);
-
+            setSelectedRoomDetails(null);
+            alert("Room replacement successful!");
+    
         } catch (error) {
-            console.error("Error confirming room replacement:", error);
+            console.error("Error during confirming replacement:", error);
             alert(`Failed to replace room: ${error.message}`);
         }
     };
+    
 
     const handleCancelReplacement = () => {
         setSelectedRoomToReplace(null);
@@ -395,27 +378,7 @@ function AdminReservations() {
     // --- End Manual Room Replacement Functions ---
 
 
-    // --- Utility and Action Functions (Delete Res, Delete Room, Reassign) ---
-    async function updateRoomsAvailabilityStatus(roomNumbers, availableStatus) {
-        // ...(keep the updateRoomsAvailabilityStatus function from the previous response)...
-        const stringRoomNumbers = roomNumbers.map(String); // Ensure strings
-        if (!Array.isArray(stringRoomNumbers) || stringRoomNumbers.length === 0) {
-            console.log(`No rooms to update status to ${availableStatus}.`);
-            return;
-        }
-        try {
-            const updates = stringRoomNumbers.map(roomNumber => {
-                const roomDocRef = doc(db, "rooms", roomNumber);
-                return updateDoc(roomDocRef, { available: availableStatus });
-            });
-            await Promise.all(updates);
-            console.log(`Updated availability to ${availableStatus} for rooms: ${stringRoomNumbers.join(', ')}`);
-        } catch (error) {
-            console.error(`Error updating availability to ${availableStatus} for rooms ${stringRoomNumbers.join(', ')}:`, error);
-            throw error;
-        }
-    }
-
+    // --- Utility and Action Functions (Delete Res, Delete Room, Reassign) --
     const deleteReservation = async (reservationToDelete) => {
         // ...(keep the deleteReservation function logic from the previous response)...
         if (!reservationToDelete?.id) {
@@ -449,14 +412,18 @@ function AdminReservations() {
 
         // DEEP COPY assignedRooms before modification
         const currentAssignedRooms = selectedReservation.assignedRooms || {};
+        const currentBookedRooms = selectedReservation.bookedRooms || {};
         let updatedAssignedRooms = JSON.parse(JSON.stringify(currentAssignedRooms));
+        let updatedBookedRooms = JSON.parse(JSON.stringify(currentBookedRooms));
         let roomTypeFound = null;
+        let roomTypeToDecrement = null;
 
         for (const roomType in updatedAssignedRooms) {
             const initialLength = updatedAssignedRooms[roomType].length;
             updatedAssignedRooms[roomType] = updatedAssignedRooms[roomType].filter(num => String(num) !== roomToDeleteStr);
             if (updatedAssignedRooms[roomType].length < initialLength) {
                 roomTypeFound = roomType;
+                roomTypeToDecrement = roomType
                 // Optional: Remove type if array becomes empty
                 // if (updatedAssignedRooms[roomType].length === 0) {
                 //    delete updatedAssignedRooms[roomType];
@@ -467,6 +434,13 @@ function AdminReservations() {
 
         if (!roomTypeFound) {
             alert(`Error: Room ${roomToDeleteStr} not found in assigned rooms structure.`); return;
+        }
+        if (roomTypeToDecrement && updatedBookedRooms[roomTypeToDecrement] > 0) {
+            updatedBookedRooms[roomTypeToDecrement] -= 1;
+
+            if (updatedBookedRooms[roomTypeToDecrement] === 0) {
+                delete updatedBookedRooms[roomTypeToDecrement];
+            }
         }
 
         const newFlatRoomNumbers = flattenAssignedRooms(updatedAssignedRooms);
@@ -480,7 +454,7 @@ function AdminReservations() {
 
         try {
             const reservationRef = doc(db, "availability", selectedReservation.id);
-            await updateDoc(reservationRef, { assignedRooms: updatedAssignedRooms });
+            await updateDoc(reservationRef, { assignedRooms: updatedAssignedRooms, bookedRooms:  updatedBookedRooms});
 
             if (selectedReservation.checkedIn) {
                 await updateRoomsAvailabilityStatus([roomToDeleteStr], true);
@@ -491,7 +465,7 @@ function AdminReservations() {
             const updatedSelectedReservation = {
                 ...selectedReservation,
                 assignedRooms: updatedAssignedRooms,
-                roomNumbersFlat: newFlatRoomNumbers,
+                bookedRooms: updatedBookedRooms
             };
             setSelectedReservation(updatedSelectedReservation);
 
