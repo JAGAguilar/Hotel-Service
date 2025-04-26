@@ -43,7 +43,6 @@ function App() {
         if (!querySnapshot.empty) {
           const userDoc = querySnapshot.docs[0];
           const userData = userDoc.data();
-          console.log("Found user data:", userData);
           setUser(userData); // userData should contain the `admin` field
           setAdmin(userData.admin);
         }
