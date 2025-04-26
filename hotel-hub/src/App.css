@@ -18,7 +18,7 @@ body {
 /* === Sidebar Styles === */
 .sidebar {
   width: 80px; /* Default collapsed width */
-  background-image: url('https://static-cse.canva.com/blob/1144483/removingbackgroundimages_Unsplash.jpeg');
+  background-color: #E6D3C0; /* Almond */
   background-size: cover; /* Ensure the image covers the entire sidebar */
   background-position: center; /* Center the image */
   background-repeat: no-repeat; /* Prevent the image from repeating */

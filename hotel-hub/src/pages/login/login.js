@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import{ db, auth, collection, query, where, getDocs} from '../../index.js';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom'; // Direct import from react-router-dom
+import { setCurrentUser } from './authStatus.js';
 
 //import { useNavigate } from 'react-router-dom';  // Import useNavigate for routing
 
@@ -19,6 +20,7 @@ function Login() {
     console.log(password);
     try {
       const userCred = await loginUser(email, password); // Authenticate user
+      setCurrentUser(userCred.user)
       console.log("User logged in: ", userCred.user.uid);
       setIsLoggedIn(true);
   
@@ -89,7 +91,7 @@ function Login() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Value"
+                placeholder="email"
                 required
                 style={styles.input}
               />
@@ -98,7 +100,7 @@ function Login() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Value"
+                placeholder="password"
                 required
                 style={styles.input}
               />
@@ -136,11 +138,12 @@ const styles = {
     justifyContent: 'center',
     alignItems: 'center',
     height: '100vh',
-    backgroundColor: '#f8f8f8'
+    backgroundColor: 'transparent'
   },
   formContainer: {
     width: '350px',
-    backgroundColor: '#fff',
+    backgroundColor: '#D5BDAF',
+    WebkitBackdropFilter: 'blur(12px)',
     padding: '2rem',
     borderRadius: '8px',
     boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.1)',

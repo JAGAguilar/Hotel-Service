@@ -70,19 +70,16 @@ const styles = {
     overflow: 'hidden',
   },
   heading: {
-    fontSize: '3rem',
-    fontWeight: '700',
     textAlign: 'center',
-    marginBottom: '40px',
-    color: '#0f0f0f',
-    letterSpacing: '1px',
-    padding: '10px 20px',
-    border: '3px solid #1a1a1a',
+    fontSize: '3rem',
+    marginBottom: '2rem',
+    fontWeight: 'bold',
+    color: '#4b3f2f', // rich brown tone
+    borderBottom: '4px solid #f2e4cf',
     display: 'inline-block',
-    backgroundColor: 'rgba(255, 255, 255, 0.6)',
-    borderRadius: '12px',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-  },
+    paddingBottom: '0.5rem'
+  }
+  ,
   teamImage: {
     display: 'flex',
     justifyContent: 'center',
@@ -101,7 +98,7 @@ const styles = {
     padding: '0 40px',
   },
   card: {
-    backgroundColor: 'rgba(255, 255, 255, 0.7)', // semi-transparent white
+    backgroundColor: '#D5BDAF', // soft light brown (opaque)
     borderRadius: '20px',
     padding: '30px 20px',
     boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
@@ -109,7 +106,7 @@ const styles = {
     transition: 'transform 0.3s ease',
     cursor: 'default',
     backdropFilter: 'blur(4px)', // gives a frosted glass look
-  },  
+  },
   avatar: {
     width: '180px',
     height: '180px',
@@ -128,7 +125,7 @@ const styles = {
   bio: {
     fontSize: '0.95rem',
     lineHeight: '1.7',
-    color: '#555',
+    color: '#333',
   },
 };
 

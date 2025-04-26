@@ -3,8 +3,10 @@ import React, { useState, useEffect } from 'react';
 import { db, collection, query, where, getDocs, auth} from '../../index.js';
 // Import specific icons from the react-icons library to display visual icons on the UI
 import { FaSignInAlt, FaSignOutAlt, FaConciergeBell, FaEdit, FaEllipsisH, FaBell, FaCog, FaMoneyBill } from 'react-icons/fa';
+import { TbReportAnalytics } from "react-icons/tb";
 import {logOut} from './login'; //importing logout function 
 import { useNavigate } from 'react-router-dom';
+import { getAllServiceRequests, updateServiceRequest, deleteServiceRequest } from './admin_service_request.js';
 
 
 // Define the main React functional component
@@ -12,13 +14,11 @@ function PostLoginAdmin(){
 
   // State to hold user's availability information from Firestore
   const [availability, setAvailability] = useState([]);
-
   // State to store current logged-in admin's email
   const [userEmail, setUserEmail] = useState('');
-
   // State to display dummy information upon clicking icons
   const [displayInfo, setDisplayInfo] = useState(null);
-
+  const [filteredRequests, setFilteredRequests] = useState([]);  
   const navigate = useNavigate();
 
 
@@ -73,6 +73,44 @@ function PostLoginAdmin(){
     navigate('/login'); // Redirect to login page
   };
 
+  const handleEdit = async (req) => {
+    const newDesc = prompt('Edit description:', req.description);
+    if (newDesc !== null) {
+      await updateServiceRequest(req.id, { description: newDesc });
+      // Refresh whichever list is showing
+      const filterType = req.housekeeping ? 'housekeeping' : 'maintenance';
+      fetchAndShowRequests(filterType);
+    }
+  };
+  
+  const handleDelete = async (id) => {
+    if (window.confirm("Are you sure you want to delete this request?")) {
+      await deleteServiceRequest(id);
+      const updatedList = filteredRequests.filter(r => r.id !== id);
+      setFilteredRequests(updatedList);
+    }
+  };  
+
+  const fetchAndShowRequests = async (filterType) => {
+    try {
+      const allRequests = await getAllServiceRequests();
+  
+      let filtered = [];
+      if (filterType === 'housekeeping') {
+        filtered = allRequests.filter(req => req.housekeeping);
+      } else if (filterType === 'maintenance') {
+        filtered = allRequests.filter(req => req.maintenance);
+      }
+  
+      setFilteredRequests(filtered);
+      setDisplayInfo(
+        filterType === 'housekeeping' ? 'Housekeeping Requests' : 'Maintenance Requests'
+      );
+    } catch (error) {
+      console.error('Error fetching service requests:', error);
+    }
+  };
+
   return (
     // Main container div
     <div style={styles.page}>
@@ -97,27 +135,27 @@ function PostLoginAdmin(){
           </button>
           
           {/* Button for Check In icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Check In details: Dummy check-in data')}>
+          <button style={styles.iconItem} onClick={() => navigate('/admin-checkIn')}>
             <FaSignInAlt style={styles.iconCircle} />
             <span>Check In</span>
           </button>
 
           {/* Button for Check Out icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Check Out details: Dummy check-out data')}>
+          <button style={styles.iconItem} onClick={() => navigate('/admin-checkOut')}>
             <FaSignOutAlt style={styles.iconCircle} />
             <span>Check Out</span>
           </button>
 
           {/* Button for Loyalty Program icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Maintenance: Dummy loyalty program details')}>
+          <button style={styles.iconItem} onClick={() => fetchAndShowRequests('maintenance')}>
             <FaCog style={styles.iconCircle} />
             <span>Maintenance</span>
           </button>
 
-          {/* Button for Room Service icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('Room Service: Dummy room service details')}>
+          {/* Button for House Keepings icon */}
+          <button style={styles.iconItem} onClick={() => fetchAndShowRequests('housekeeping')}>
             <FaConciergeBell style={styles.iconCircle} />
-            <span>Room Service</span>
+            <span>House Keeping</span>
           </button>
 
           {/* Button for Digital Room Key icon */}
@@ -132,24 +170,34 @@ function PostLoginAdmin(){
             <span>Modify Reservation</span>
           </button>
 
-          {/* Button for More icon */}
-          <button style={styles.iconItem} onClick={() => handleClick('More: Dummy more options details')}>
-            <FaEllipsisH style={styles.iconCircle} />
-            <span>More</span>
+          {/* Button for More icon
+          */}
+           <button style={styles.iconItem} onClick={() => handleClick('Analytics: Dummy more options details')}>
+            <TbReportAnalytics  style={styles.iconCircle} />
+            <span>Anayltics</span>
           </button>
+          
         </div>
 
         {/* Section to display dummy data when an icon is clicked */}
         {displayInfo && (
           <div style={styles.displaySection}>
-            <p>{displayInfo}</p>
+            <h3>{displayInfo}</h3>
+            {filteredRequests.map((req) => (
+              <div key={req.id} style={{ backgroundColor: '#fff', padding: '10px', borderRadius: '6px', marginBottom: '10px' }}>
+                <p><strong>Room:</strong> {req.reservations}</p>
+                <p><strong>Description:</strong> {req.description}</p>
+                <button onClick={() => handleEdit(req)}>Edit</button>
+                <button onClick={() => handleDelete(req.id)} style={{ marginLeft: '10px', color: 'red' }}>Complete</button>
+              </div>
+            ))}
             <button style={styles.closeButton} onClick={() => setDisplayInfo(null)}>Close</button>
           </div>
         )}
 
 
-        </div>
       </div>
+    </div>
   );
 }
 
@@ -215,16 +263,6 @@ const styles = {
     backgroundColor: '#fff8b8',
     borderRadius: '50%',
     marginBottom: '5px'
-  },
-  availability: {
-    marginTop: '20px'
-  },
-  availabilityCard: {
-    backgroundColor: '#f8f8f8',
-    padding: '15px',
-    borderRadius: '8px',
-    marginBottom: '10px',
-    boxShadow: '0px 2px 6px rgba(0,0,0,0.1)'
   },
   displaySection: {
     margin: '20px auto',

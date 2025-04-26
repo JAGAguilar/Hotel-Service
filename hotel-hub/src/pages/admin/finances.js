@@ -8,23 +8,50 @@ function AdminFinances() {
   const navigate = useNavigate();
   const [pricesModalOpen, setPricesModalOpen] = useState(false);
   const [roomTypes, setRoomTypes] = useState([]);
+  const [invoiceList, setInvoiceList] = useState([]);
+  const [showInvoices, setShowInvoices] = useState(false);
+
 
 
 
   /* Getting room types from firestore*/
   useEffect(() => {
+    let unsubscribePrices = null;
+    if (pricesModalOpen) { /* Only grab if modal open */
 
-    if (!pricesModalOpen) return; /* Only grab if modal open */
+      let unsubscribePrices = onSnapshot(collection(db, 'roomTypes'), (snapshot) => {
+        const types = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        setRoomTypes(types);
+        console.log("Types", types);
+      })
+    }
 
-    const unsubscribe = onSnapshot(collection(db, 'roomTypes'), (snapshot) => {
-      const types = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      setRoomTypes(types);
-      console.log("Types", types);
+
+    const unsubscribeInvoices = onSnapshot(collection(db, 'invoice'), (snapshot) => {
+      const invoices = []
+      for (const doc of snapshot.docs) {
+
+        const data = doc.data()
+
+        invoices.push({
+          id: doc.id,
+          reservationId: data.ReservationID,
+          date: formatDate(data.date),
+          discountTotal: data.discountTotal,
+          email: data.email,
+          subTotal: data.subTotal,
+          tax: data.tax,
+          total: data.total
+
+        });
+        console.log("Invoices", invoices);
+        setInvoiceList(invoices);
+      }
+      return () => unsubscribePrices(), unsubscribeInvoices(); /* cleaning up listener*/
     })
-    return () => unsubscribe(); /* cleaning up listener*/
 
 
   }, [pricesModalOpen]);
@@ -32,9 +59,39 @@ function AdminFinances() {
     setPricesModalOpen(true);
 
   };
+  const handleInvoicesClick = () =>{
+    setShowInvoices((prev) => !prev);
+  }
 
   const handlePriceChange = (id, newPrice) => {
     setRoomTypes((prev) => prev.map((type) => type.id === id ? { ...type, price: Number(newPrice) } : type));
+  };
+  // Function to format timestamps or date strings consistently
+  const formatDate = (timestampOrString) => {
+    // ...(keep the robust formatDate function from the previous response)...
+    if (!timestampOrString) return "Invalid date";
+    if (typeof timestampOrString.toDate === 'function') {
+      const date = timestampOrString.toDate();
+      return isNaN(date) ? "Invalid date" : format(date, 'yyyy-MM-dd hh:mm a');
+    }
+    if (typeof timestampOrString === 'object' && timestampOrString !== null && timestampOrString.seconds !== undefined) {
+      const date = new Date(timestampOrString.seconds * 1000 + (timestampOrString.nanoseconds || 0) / 1000000);
+      return isNaN(date.getTime()) ? "Invalid date" : format(date, 'yyyy-MM-dd hh:mm a');
+    }
+    if (typeof timestampOrString === 'string') {
+      if (/\d{4}-\d{2}-\d{2} \d{2}:\d{2} [ap]m/i.test(timestampOrString)) {
+        return timestampOrString;
+      } else {
+        try {
+          const date = new Date(timestampOrString);
+          return isNaN(date.getTime()) ? "Invalid date" : format(date, 'yyyy-MM-dd hh:mm a');
+        } catch { return "Invalid date"; }
+      }
+    }
+    if (timestampOrString instanceof Date) {
+      return isNaN(timestampOrString.getTime()) ? "Invalid date" : format(timestampOrString, 'yyyy-MM-dd hh:mm a');
+    }
+    return "Invalid date";
   };
 
   const savePrices = async () => {
@@ -65,55 +122,99 @@ function AdminFinances() {
   };
 
   return (
-    <div className='p-8'>
+    <div className='p-8 position-relative'>
       {/** Back Button*/}
       <div className='back-button-container'>
-      <button className='back-button' onClick={() => navigate(-1)}>  ⬅Back </button>
+        <button className='back-button' onClick={() => navigate(-1)}>  ⬅Back </button>
       </div>
       <h1>Finances!</h1>
 
 
       <div className='action-buttons' >
         <button onClick={handlePriceClick} >Update Room Pricing</button>
-        <button >
+        <button onClick={handleInvoicesClick}>
           Invoices
         </button>
         <button >
           Generate Reports
         </button>
-        </div>
-        {/* Update Prices Section */}
-        {pricesModalOpen && (
-          <div className="modal-overlay">
-            <div className="modal-content">
-              <h4 className='modal-title'> Update Room Prices</h4>
-              {roomTypes.map((type) => (
-                <div className="price-group" key={type.id}>
-                  <label
-                    htmlFor={type.id}
-                    className="price-label"
-                  >
-                    {type.name}                           $
-                  </label>
-                  <input
-                    type="number"
-                    id={type.id}
-                    value={type.price}
-                    onChange={(e) => handlePriceChange(type.id, e.target.value)}
-                    className="price-input"
-                  />
-                </div>
-              ))}
-              <div className="button-row">
-                <button onClick={closePriceModal} className="close-btn">Cancel</button>
-                <button onClick={savePrices} className="save-btn">Save</button>
+      </div>
+      {/* Show Invoices */}
+      {showInvoices &&(
+        <div className="invoice-list">
+        {invoiceList.map((invoice) => (
+          <div className="invoice-card" key={invoice.id}>
+            <p><strong>Reservation ID:</strong> {invoice.reservationId}</p>
+            <p><strong>Date:</strong> {invoice.date}</p>
+            <p><strong>Email:</strong> {invoice.email}</p>
+            <p><strong>Subtotal:</strong> ${invoice.subTotal}</p>
+            <p><strong>Discount:</strong> ${invoice.discountTotal}</p>
+            <p><strong>Tax:</strong> ${invoice.tax}</p>
+            <p><strong>Total:</strong> ${invoice.total}</p>
+          </div>
+        ))}
+      </div>
+
+      )}
+      {/* Update Prices Section */}
+      {pricesModalOpen && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h4 className='modal-title'> Update Room Prices</h4>
+            {roomTypes.map((type) => (
+              <div className="price-group" key={type.id}>
+                <label
+                  htmlFor={type.id}
+                  className="price-label"
+                >
+                  {type.name}                           $
+                </label>
+                <input
+                  type="number"
+                  id={type.id}
+                  value={type.price}
+                  onChange={(e) => handlePriceChange(type.id, e.target.value)}
+                  className="price-input"
+                />
               </div>
+            ))}
+            <div className="button-row">
+              <button onClick={closePriceModal} className="close-btn">Cancel</button>
+              <button onClick={savePrices} className="save-btn">Save</button>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-      
+
       <style> {`
+      .invoice-list {
+  display:flex;
+  flex-direction:column;
+  gap: 20px;
+  margin-top: 30px;
+  justify-content: center;
+}
+
+.invoice-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  width: 90%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s;
+}
+
+.invoice-card:hover {
+  transform: translateY(-4px);
+}
+
+.invoice-card p {
+  margin: 6px 0;
+  font-size: 0.95rem;
+  color: #1f2937;
+}
 
       .back-button-container {
         position: absolute;

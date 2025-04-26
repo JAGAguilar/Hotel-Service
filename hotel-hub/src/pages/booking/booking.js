@@ -1,6 +1,9 @@
-import { db, collection, addDoc, getDoc, getDocs, query, where, Timestamp, doc } from "../../index.js";
-import React, { useState, useEffect, useCallback} from 'react';
+import { db, collection, auth, addDoc, getDoc, getDocs, query, where, Timestamp, doc } from "../../index.js";
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { handleEmail, sendVerificationEmail } from "../register/emailHandler.js";
+import { getCurrentUser } from "../login/authStatus.js";
+import { onAuthStateChanged } from "firebase/auth";
 
 function Booking() {
   const [formData, setFormData] = useState({
@@ -19,53 +22,76 @@ function Booking() {
   const [reservationId, setReservationCode] = useState("");
   const navigate = useNavigate();
   const [roomImageIndexes, setRoomImageIndexes] = useState({});
+  const [user, setUser] = useState(null);
+
 
   //automatically starts fetching roomType data to ease loading later
-  useEffect(()=>{
-    const fetchRoomTypes = async() =>{
+  useEffect(() => {
+
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (currentUser) {
+        /* get the user doc from firestore */
+        const q = query(collection(db, "users"), where("uid", "==", currentUser.uid));
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
+          const userDoc = querySnapshot.docs[0];
+          const userData = userDoc.data();
+          console.log("Found user data:", userData);
+          setUser(userData);
+        } 
+
+        
+
+
+      }
+
+    });
+
+    const fetchRoomTypes = async () => {
       setIsLoadingRoomTypes(true)
       setRoomTypesError(null)
       const roomTypesCol = collection(db, "roomTypes")
-      try{
+      try {
         const snapshot = await getDocs(roomTypesCol)
-        if(snapshot.empty){
+        if (snapshot.empty) {
           console.error("No room types found in the 'roomTypes' collection.");
           setRoomTypesError("Room types configuration is missing.");
           setAllRoomTypesData([]);
           setRoomSelection({});
-        }else{
+        } else {
           const typesData = snapshot.docs.map(doc => ({
             type: doc.id.trim(),
             totalCount: doc.data().inventory || 0,
             price: doc.data().price
           }))
           setAllRoomTypesData(typesData)
-          const initialSelection = typesData.reduce((acc,room)=>{
+          const initialSelection = typesData.reduce((acc, room) => {
             acc[room.type] = 0
             return acc
           }, {})
           setRoomSelection(initialSelection)
           console.log("Fetched Room Types: ", typesData)
         }
-      }catch(error){
+      } catch (error) {
         console.error("Error fetching room types: ", error)
         setRoomTypesError("Failed to load room types data.")
         setAllRoomTypesData([])
         setRoomSelection({})
-      }finally{
-        setIsLoadingRoomTypes(false)
+      } finally {
+        setIsLoadingRoomTypes(false);
       }
     }
-    fetchRoomTypes()
+    fetchRoomTypes();
+    return () => unsubscribe();
   }, [])
 
   //This checks the availability for the dates chosen
-  const calculateAvailabilityForDates = useCallback(async (checkIn,checkOut) =>{
-    if (isLoadingRoomTypes || allRoomTypesData.length === 0){
+  const calculateAvailabilityForDates = useCallback(async (checkIn, checkOut) => {
+    if (isLoadingRoomTypes || allRoomTypesData.length === 0) {
       console.log("Skipping availability check: Rooms types not loaded yet.")
       return
     }
-    if(!checkIn || !checkOut || checkOut <= checkIn){
+    if (!checkIn || !checkOut || checkOut <= checkIn) {
       console.log("Invalide dates clearing")
       setAvailableCounts({})
       setIsCheckingAvailability(false)
@@ -76,18 +102,18 @@ function Booking() {
 
     const curCheckIn = new Date(checkIn)
     const curCheckOut = new Date(checkOut)
-    curCheckIn.setHours(15,0,0,0)
-    curCheckOut.setHours(13,0,0,0)
+    curCheckIn.setHours(15, 0, 0, 0)
+    curCheckOut.setHours(13, 0, 0, 0)
 
     const checkInTimestamp = Timestamp.fromDate(curCheckIn)
     const checkOutTimestamp = Timestamp.fromDate(curCheckOut)
 
-    try{
+    try {
       const availabilityCol = collection(db, "availability")
       const conflictQuery = query(
         availabilityCol,
-        where("active","==", true),
-        where("checkOut",">", checkInTimestamp),
+        where("active", "==", true),
+        where("checkOut", ">", checkInTimestamp),
         where("checkIn", "<", checkOutTimestamp)
       )
       const conflictSnapshot = await getDocs(conflictQuery)
@@ -96,13 +122,13 @@ function Booking() {
       const bookedCounts = {}
       conflictSnapshot.docs.forEach(docSnap => {
         const bookingData = docSnap.data()
-        if(bookingData.bookedRooms && typeof bookingData.bookedRooms === 'object'){
+        if (bookingData.bookedRooms && typeof bookingData.bookedRooms === 'object') {
           Object.entries(bookingData.bookedRooms).forEach(([type, quantity]) => {
             const numQuantity = Number(quantity)
             const trimmedType = type.trim()
             bookedCounts[trimmedType] = (bookedCounts[trimmedType] || 0) + numQuantity
-        })
-        }else{
+          })
+        } else {
           console.log(`Skipping doc ${docSnap.id} due to missing/invalid bookedRooms`)
         }
       })
@@ -116,29 +142,29 @@ function Booking() {
       setAvailableCounts(currentAvailable)
       console.log("Calculated Availability for dates:", checkIn, "to", checkOut, currentAvailable)
 
-    }catch(error){
+    } catch (error) {
       console.log("Error checking availability:", error)
-    }finally{
+    } finally {
       setIsCheckingAvailability(false)
     }
-  }, [allRoomTypesData,isLoadingRoomTypes])
+  }, [allRoomTypesData, isLoadingRoomTypes])
 
-  useEffect(()=>{
+  useEffect(() => {
     calculateAvailabilityForDates(formData.checkIn, formData.checkOut)
-  }, [formData.checkIn,formData.checkOut, calculateAvailabilityForDates])
+  }, [formData.checkIn, formData.checkOut, calculateAvailabilityForDates])
 
   const updateRoomQuantity = (type, quantity) => {
-    const requestedQuantity = parseInt(quantity)||0
+    const requestedQuantity = parseInt(quantity) || 0
     const maxAllowed = availableCounts[type]
 
-    const effectiveMax = (formData.checkIn && formData.checkOut && 
+    const effectiveMax = (formData.checkIn && formData.checkOut &&
       formData.checkOut > formData.checkIn && maxAllowed !== undefined) ? maxAllowed : 0
     const clampedQuantity = Math.min(Math.max(0, requestedQuantity), effectiveMax)
     setRoomSelection(prev => ({
       ...prev,
       [type]: quantity
     }))
-    if(requestedQuantity>clampedQuantity){
+    if (requestedQuantity > clampedQuantity) {
       alert(`Reduced quantity for ${type} to ${clampedQuantity} (max available rooms of ${type})`)
     }
   }
@@ -149,7 +175,7 @@ function Booking() {
       ...prev,
       [name]: value
     }))
-    if (name === 'checkIn' || name === 'checkOut'){
+    if (name === 'checkIn' || name === 'checkOut') {
       setRoomSelection(prev => {
         const resetSelection = {}
         Object.keys(prev).forEach(type => {
@@ -161,37 +187,52 @@ function Booking() {
   }
 
   const handleFinalBooking = async () => {
+    if (user) {
+      formData.email = user.email;
+      formData.name = user.name;
+      console.log("Form Data", formData);
+      
+
+
+    }
     if (isLoadingRoomTypes || isCheckingAvailability) {
       alert("Please wait, room data or availability is still loading.")
       return
     }
-    if(roomTypesError){
+    if (roomTypesError) {
       alert(`Cannot proceed: ${roomTypesError}`)
       return
     }
-    if(!formData.email || !formData.name || !formData.checkIn 
-      || !formData.checkOut || formData.checkOut <= formData.checkIn){
+    if (!user) {
+      if (!formData.checkIn || !formData.checkOut || formData.checkOut <= formData.checkIn) {
+        alert("Please fill in all valid booking details (Check-In, Check-Out).")
+        return
+      }
+    } else {
+      if (!formData.email || !formData.name || !formData.checkIn
+        || !formData.checkOut || formData.checkOut <= formData.checkIn) {
         alert("Please fill in all valid booking details (Email, Name, Check-In, Check-Out).")
         return
       }
+    }
     const requestedBooking = Object.entries(roomSelection)
-    .filter(([_, quantity]) => quantity>0)
-    .reduce((acc,[type, quantity])=> {
-      acc[type] = quantity
-      return acc
-    }, {})
+      .filter(([_, quantity]) => quantity > 0)
+      .reduce((acc, [type, quantity]) => {
+        acc[type] = quantity
+        return acc
+      }, {})
 
-    if(Object.keys(requestedBooking).length === 0){
+    if (Object.keys(requestedBooking).length === 0) {
       alert("Please select the quantity for at least one room type.")
       return
     }
 
-    for (const [type, requestedQuantity] of Object.entries(requestedBooking)){
-      if(requestedQuantity > (availableCounts[type] || 0)){
+    for (const [type, requestedQuantity] of Object.entries(requestedBooking)) {
+      if (requestedQuantity > (availableCounts[type] || 0)) {
         alert(`The availability for ${type} might have changed. The maximum available is now 
           ${availableCounts[type] || 0}. Please adjust your selection.`)
-          calculateAvailabilityForDates(formData.checkIn, formData.checkOut)
-          return
+        calculateAvailabilityForDates(formData.checkIn, formData.checkOut)
+        return
       }
     }
     console.log("Performing final availability check before booking...")
@@ -207,26 +248,26 @@ function Booking() {
     try {
       const availabilityCol = collection(db, "availability")
       const conflictQuery = query(availabilityCol,
-        where("active", "==", true), 
+        where("active", "==", true),
         where("checkOut", ">", checkInTimestamp),
         where("checkIn", "<", checkOutTimestamp))
       const conflictSnapshot = await getDocs(conflictQuery)
       const finalBookedCounts = {}
       conflictSnapshot.docs.forEach(docSnap => {
-        const bookingData =docSnap.data()
-        if(bookingData.bookedRooms && typeof bookingData.bookedRooms === 'object'){
+        const bookingData = docSnap.data()
+        if (bookingData.bookedRooms && typeof bookingData.bookedRooms === 'object') {
           Object.entries(bookingData.bookedRooms).forEach(([type, quantity]) => {
             finalBookedCounts[type] = (finalBookedCounts[type] || 0) + quantity
           })
         }
       })
-      for(const [type, requestedQuantity] of Object.entries(requestedBooking)){
+      for (const [type, requestedQuantity] of Object.entries(requestedBooking)) {
         const roomTypeInfo = allRoomTypesData.find(rt => rt.type === type)
-        const totalCount = roomTypeInfo?.totalCount||0
+        const totalCount = roomTypeInfo?.totalCount || 0
         const alreadyBooked = finalBookedCounts[type] || 0
 
-        if(requestedQuantity + alreadyBooked > totalCount){
-          const finalAvailable = Math.max(0, totalCount -alreadyBooked)
+        if (requestedQuantity + alreadyBooked > totalCount) {
+          const finalAvailable = Math.max(0, totalCount - alreadyBooked)
           alert(`Sorry, the last checking shows only ${finalAvailable} room(s) of type 
             "${roomTypeInfo?.name || type}" are available. Your selection cannot be completed.`)
           calculateAvailabilityForDates(formData.checkIn, formData.checkOut)
@@ -236,8 +277,8 @@ function Booking() {
 
       console.log("All Check Passed. Creating Booking")
       const docRef = await addDoc(availabilityCol, {
-        name: formData.name,
-        email: formData.email.toLowerCase().trim(),
+        name: user ? user.name || '' : formData.name,
+        email: user ? user.email || '' : formData.email.toLowerCase().trim(),
         active: true,
         checkedIn: false,
         checkIn: checkInTimestamp,
@@ -245,17 +286,18 @@ function Booking() {
         bookedRooms: requestedBooking
       })
 
-      alert("Your booking has been submitted!");
+      alert("Your booking has been submitted! \nConfirmation Number: " + docRef.id);
+
       sendConfirmationEmail(formData.email, docRef.id, requestedBooking, curCheckIn, curCheckOut);
-      setFormData({email: '', name: '', checkIn: '', checkOut: ''})
+      setFormData({ email: '', name: '', checkIn: '', checkOut: '' })
       setRoomSelection(prev => {
-        const resetSelection ={}
+        const resetSelection = {}
         Object.keys(prev).forEach(type => {
           resetSelection[type] = 0
         })
         return resetSelection
       })
-      navigate('/cart',{state: docRef.id})
+      navigate('/cart', { state: docRef.id })
 
     } catch (error) {
       console.error("Error booking rooms: ", error)
@@ -275,7 +317,7 @@ function Booking() {
   };
 
   const fetchReservation = async () => {
-    if(!email || !reservationId){
+    if (!email || !reservationId) {
       alert("Please enter both email and reservation code.")
       return
     }
@@ -292,17 +334,17 @@ function Booking() {
       const reservationRef = doc(db, "availability", reservationId.trim());
       const reservationSnapshot = await getDoc(reservationRef);
 
-      if(reservationSnapshot.exists()){
+      if (reservationSnapshot.exists()) {
         const reservationData = reservationSnapshot.data()
-        if(reservationData.email.toLowerCase().trim() === email.toLowerCase().trim() &&
-      reservationData.active === true){
-        navigate(`/NoLoginReservation/${reservationId.trim()}`,{
-          state: {reservation: reservationData}
-        })
-      } else{
-        alert("No active reservation found matching email or reservation code.")
-      }
-      }else{
+        if (reservationData.email.toLowerCase().trim() === email.toLowerCase().trim() &&
+          reservationData.active === true) {
+          navigate(`/NoLoginReservation/${reservationId.trim()}`, {
+            state: { reservation: reservationData }
+          })
+        } else {
+          alert("No active reservation found matching email or reservation code.")
+        }
+      } else {
         alert("No reservation found with the provided code.")
       }
     } catch (e) {
@@ -376,8 +418,9 @@ function Booking() {
     {/* Left Panel Booking */}
     <div style={{ 
       width: '350px', 
+      height: 'fit-content',           
       padding: '2rem', 
-      backgroundColor: 'rgba(255, 255, 255, 0.75)', 
+      backgroundColor: '#D5BDAF',     
       backdropFilter: 'blur(10px)', 
       WebkitBackdropFilter: 'blur(10px)',
       boxShadow: '2px 0 8px rgba(0,0,0,0.1)',
@@ -434,7 +477,7 @@ function Booking() {
           type="button" 
           onClick={handleFinalBooking}
           style={{ 
-            backgroundColor: '#6f42c1', 
+            backgroundColor: '#2c3e50', 
             color: '#fff', 
             padding: '0.5rem', 
             border: 'none', 
@@ -465,8 +508,8 @@ function Booking() {
         <button 
           onClick={fetchReservation}
           style={{ 
-            backgroundColor: '#6f42c1', 
-            color: '#fff', 
+            backgroundColor: '#d4edda', 
+            color: '#155724', 
             padding: '0.5rem', 
             border: 'none', 
             borderRadius: '5px', 
@@ -478,14 +521,23 @@ function Booking() {
       </div>
     </div>
   
-
+    
 
       <div style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
         <h2>Select Rooms</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          {roomTypes.map(room => {
-            const images = Array.isArray(room.image) ? room.image : [room.image];
-            const currentIndex = roomImageIndexes[room.type] || 0;
+        {roomTypes
+  .filter(room => {
+    // Only show rooms with availability if check-in/out are selected
+    const available = availableCounts[room.type];
+    const hasDates = formData.checkIn && formData.checkOut && formData.checkOut > formData.checkIn;
+    return !hasDates || (available && available > 0);
+  })
+  .map((room) => {
+    const images = Array.isArray(room.image) ? room.image : [room.image];
+    const currentIndex = roomImageIndexes[room.type] || 0;
+    const available = availableCounts[room.type];
+        //Right Panel
             return (
               <div
       key={room.type}
@@ -495,7 +547,7 @@ function Booking() {
         border: '1px solid #ccc',
         borderRadius: '10px',
         padding: '1rem',
-        backgroundColor: 'rgba(255, 255, 255, 0.75)',
+        backgroundColor: '#f2e4cf',
         backdropFilter: 'blur(10px)',
         WebkitBackdropFilter: 'blur(10px)'
       }}
@@ -524,9 +576,26 @@ function Booking() {
           style={{ width: '60px' }}
         />
       </div>
-    </div>
-            );
-          })}
+      {formData.checkIn && formData.checkOut && formData.checkOut > formData.checkIn && (
+  <div style={{
+    position: 'absolute',
+    bottom: '10px',
+    right: '10px',
+    backgroundColor: '#2c3e50',
+    color: 'white',
+    padding: '0.4rem 0.75rem',
+    borderRadius: '6px',
+    fontSize: '0.85rem',
+    fontWeight: 'bold',
+    boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
+  }}>
+    Rooms Available: {availableCounts[room.type]}
+  </div>
+)}
+
+                </div>
+              );
+            })}
         </div>
       </div>
     </div>
