@@ -9,6 +9,7 @@ function ReservationCheckedIn() {
     const [loading, setLoading] = useState(null);
     const [keyModalOpen, setKeyModalOpen] = useState(false);
     const [selectedRoom, setSelectedRoom] = useState(null);
+    const navigate = useNavigate();
 
     useEffect(() => {
         async function fetchReservation() {
@@ -51,56 +52,62 @@ function ReservationCheckedIn() {
     };
 
     return (
-        <div className="checkin-wrapper">
-            <h1>You're all checked in!</h1>
-            <p><strong>Reservation ID:</strong> {reservationId}</p>
-            <p><strong>Name:</strong> {reservation.name}</p>
-            <p><strong>Check Out Date:</strong> {new Date(reservation.checkOut.toDate()).toLocaleDateString()}</p>
+        <div>
 
-            <h3>Assigned Rooms</h3>
-            {reservation.assignedRooms ? (
-                <div className="room-type-section">
-                    {Object.entries(reservation.assignedRooms).map(([roomType, roomList]) => (
-                        <div key={roomType} className="room-type-group">
-                            <strong>{roomType}:</strong>
-                            <div className="room-list">
-                                {roomList.map((roomNumber) => (
-                                    <div key={roomNumber} className="room-card">
-                                        <span>Room {roomNumber}</span>
-                                        <button
-                                            onClick={() => handleRoomKey(roomNumber)}
-                                            className="key-btn"
-                                        >🗝️</button>
-                                    </div>
-                                ))}
+            <div className="checkin-wrapper">
+                <div className='back-button-container'>
+                    <button className='back-button' onClick={() => navigate(-1)}>  ⬅Back </button>
+                </div>
+                <h1>You're all checked in!</h1>
+                <p><strong>Reservation ID:</strong> {reservationId}</p>
+                <p><strong>Name:</strong> {reservation.name}</p>
+                <p><strong>Check Out Date:</strong> {new Date(reservation.checkOut.toDate()).toLocaleDateString()}</p>
+
+                <h3>Assigned Rooms</h3>
+                {reservation.assignedRooms ? (
+                    <div className="room-type-section">
+                        {Object.entries(reservation.assignedRooms).map(([roomType, roomList]) => (
+                            <div key={roomType} className="room-type-group">
+                                <strong>{roomType}:</strong>
+                                <div className="room-list">
+                                    {roomList.map((roomNumber) => (
+                                        <div key={roomNumber} className="room-card">
+                                            <span>Room {roomNumber}</span>
+                                            <button
+                                                onClick={() => handleRoomKey(roomNumber)}
+                                                className="key-btn"
+                                            >🗝️</button>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
-                    ))}
-                </div>
-            ) : (
-                <p>No rooms assigned.</p>
-            )}
-
-            {/* QR Key Modal */}
-            {keyModalOpen && (
-                <div className="modal-overlay">
-                    <div className="modal-content">
-                        <h2 className="modal-title">Room Key for {selectedRoom}</h2>
-                        <QRCodeDisplay reservationId={reservationId} roomNumber={selectedRoom} />
-                        <button
-                            className='close-btn'
-                            onClick={() => setKeyModalOpen(false)}
-                            style={{ marginTop: '1rem' }}
-                        >
-                            Close
-                        </button>
+                        ))}
                     </div>
-                </div>
-            )}
+                ) : (
+                    <p>No rooms assigned.</p>
+                )}
 
-            <style>
-                {`
-                .checkin-wrapper {
+                {/* QR Key Modal */}
+                {keyModalOpen && (
+                    <div className="modal-overlay">
+                        <div className="modal-content">
+                            <h2 className="modal-title">Room Key for {selectedRoom}</h2>
+                            <QRCodeDisplay reservationId={reservationId} roomNumber={selectedRoom} />
+                            <button
+                                className='close-btn'
+                                onClick={() => setKeyModalOpen(false)}
+                                style={{ marginTop: '1rem' }}
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                <style>
+                    {`
+.checkin-wrapper {
+  position: relative;
   background-color: #F5E5D6;
   padding: 2rem 2.5rem;
   border-radius: 16px;
@@ -135,6 +142,32 @@ function ReservationCheckedIn() {
   border-bottom: 1px solid #ccb09a;
   padding-bottom: 0.3rem;
 }
+  .back-button-container {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+        
+}
+        .back-button {
+        padding: 10px 20px;
+        background-color: #6d4c41;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .back-button:hover {
+        background-color: #8d6e63;
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 1px rgba(0, 0, 0, 0.2);
+      }
 .room-type-group {
   margin-bottom: 2rem; /* Space between different room types */
 }
@@ -215,7 +248,8 @@ function ReservationCheckedIn() {
                     cursor: pointer;
                 }
                 `}
-            </style>
+                </style>
+            </div>
         </div>
     );
 }
