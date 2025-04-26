@@ -128,11 +128,11 @@ const CheckoutForm = () => {
     if (zip.length !== 5) return setError('Billing ZIP must be 5 digits.');
   
     try {
-      const user = auth.currentUser;
+      const user = auth.currentUser; // Check if user is logged in
       let updatedPointsMessage = '';
   
       if (user) {
-        // 🔄 Update loyalty points
+        // User is logged in — update loyalty points
         const usersRef = collection(db, 'users');
         const q = query(usersRef, where('email', '==', user.email));
         const querySnapshot = await getDocs(q);
@@ -158,33 +158,32 @@ const CheckoutForm = () => {
         }
       }
   
-      // 🧾 Write invoice to Firestore
-      const invoiceData = {
-        ReservationID: bookingId,
+      // Add invoice document (store all data, including ReservationID)
+      await addDoc(collection(db, 'invoice'), {
+        ReservationID: bookingId, // Link with the BookingID
         cardInfo: {
-          Cardnumber: cardNumber,
-          cardCVV: Number(cvv),
+          cardNumber: cardNumber,
+          cardCVV: cvv,
           cardExp: expiry,
-          cardZip: Number(zip),
+          cardZip: zip,
         },
         date: serverTimestamp(),
         discountTotal: discount,
-        email: bookingData?.email || "",
+        email: bookingData.email,
         subTotal: subtotal,
         tax: tax,
         total: grandTotal,
-      };
-  
-      await addDoc(collection(db, "invoice"), invoiceData);
+      });
   
       alert(`✅ Payment submitted successfully!${updatedPointsMessage}`);
       navigate('/');
-      
+  
     } catch (err) {
       console.error('Error during payment processing:', err);
       setError('Something went wrong during payment.');
     }
   };
+  
   
   
 
@@ -230,40 +229,46 @@ const CheckoutForm = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-blue-300 px-4 py-10">
       <div className="w-full max-w-5xl flex flex-col md:flex-row gap-8">
         {/* Booking Summary */}
-        <div className="flex-1 bg-white/70 backdrop-blur-xl shadow-2xl rounded-3xl p-8 space-y-6">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4">🛏️ Booked Rooms</h2>
-          {bookingData ? (
-            <>
-              <p><strong>Name:</strong> {bookingData.name}</p>
-              <p><strong>Email:</strong> {bookingData.email}</p>
-              <p><strong>Check-In:</strong> {bookingData.checkIn.toDate().toLocaleDateString()}</p>
-              <p><strong>Check-Out:</strong> {bookingData.checkOut.toDate().toLocaleDateString()}</p>
-              <div>
-                <strong>Booked Rooms:</strong>
-                <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
-                  {Object.entries(bookingData.bookedRooms).map(([type, qty]) => {
-                    const price = getPriceForRoomType(type);
-                    return (
-                      <li key={type}>
-                        {type} (x{qty}) — ${price} × {qty} = <strong>${price * qty}</strong>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-              <div className="mt-4 border-t pt-4 text-xl font-semibold space-y-1">
-                <p>Subtotal: ${subtotal.toFixed(2)}</p>
-                {discount > 0 && <p>Coupon Discount: -${discount.toFixed(2)} ({discountPercent}%)</p>}
-                {appliedPoints > 0 && <p>Loyalty Points Used: -${appliedPoints.toFixed(2)}</p>}
-                <p>Tax (8.25%): ${tax.toFixed(2)}</p>
-                <p className="text-2xl mt-2">Grand Total: <span className="text-blue-700">${grandTotal.toFixed(2)}</span></p>
-                <p className="text-lg text-green-600 font-medium">🎁 Loyalty Points Earned: {loyaltyPoints}</p>
-              </div>
-            </>
-          ) : (
-            <p className="text-red-600">⚠️ Failed to load booking info.</p>
-          )}
-        </div>
+        {/* Booking Summary */}
+<div className="flex-1 bg-white/70 backdrop-blur-xl shadow-2xl rounded-3xl p-8 space-y-6">
+  <h2 className="text-2xl font-bold text-gray-800 mb-4">🛏️ Booked Rooms</h2>
+  {bookingData ? (
+    <>
+      <p><strong>Name:</strong> {bookingData.name}</p>
+      <p><strong>Email:</strong> {bookingData.email}</p>
+      <p><strong>Check-In:</strong> {bookingData.checkIn.toDate().toLocaleDateString()}</p>
+      <p><strong>Check-Out:</strong> {bookingData.checkOut.toDate().toLocaleDateString()}</p>
+      <div>
+        <strong>Booked Rooms:</strong>
+        <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
+          {Object.entries(bookingData.bookedRooms).map(([type, qty]) => {
+            const price = getPriceForRoomType(type);
+            return (
+              <li key={type}>
+                {type} (x{qty}) — ${price} × {qty} = <strong>${price * qty}</strong>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="mt-4 border-t pt-4 text-xl font-semibold space-y-1">
+        <p>Subtotal: ${subtotal.toFixed(2)}</p>
+        {discount > 0 && <p>Coupon Discount: -${discount.toFixed(2)} ({discountPercent}%)</p>}
+        {appliedPoints > 0 && <p>Loyalty Points Used: -${appliedPoints.toFixed(2)}</p>}
+        <p>Tax (8.25%): ${tax.toFixed(2)}</p>
+        <p className="text-2xl mt-2">Grand Total: <span className="text-blue-700">${grandTotal.toFixed(2)}</span></p>
+
+        {/* Render Loyalty Points only if user is logged in */}
+        {auth.currentUser && (
+          <p className="text-lg text-green-600 font-medium">🎁 Loyalty Points Earned: {loyaltyPoints}</p>
+        )}
+      </div>
+    </>
+  ) : (
+    <p className="text-red-600">⚠️ Failed to load booking info.</p>
+  )}
+</div>
+
 
         {/* Payment Form */}
         <form onSubmit={handleSubmit} className="flex-1 w-full max-w-md bg-white/70 backdrop-blur-xl shadow-2xl rounded-3xl p-8 space-y-6">
