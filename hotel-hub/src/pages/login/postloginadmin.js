@@ -1,12 +1,12 @@
-// Import necessary libraries and components from React and Firebase
 import React, { useState, useEffect } from 'react';
 import { db, collection, query, where, getDocs, auth} from '../../index.js';
 // Import specific icons from the react-icons library to display visual icons on the UI
-import { FaSignInAlt, FaSignOutAlt, FaConciergeBell, FaEdit, FaEllipsisH, FaBell, FaCog, FaMoneyBill } from 'react-icons/fa';
+import { FaSignInAlt, FaSignOutAlt, FaConciergeBell, FaEdit, FaCog, FaMoneyBill } from 'react-icons/fa';
 import { TbReportAnalytics } from "react-icons/tb";
 import {logOut} from './login'; //importing logout function 
 import { useNavigate } from 'react-router-dom';
 import { getAllServiceRequests, updateServiceRequest, deleteServiceRequest } from './admin_service_request.js';
+import { generateInvoiceReport } from '../booking/generateReports.js';
 
 
 // Define the main React functional component
@@ -19,6 +19,8 @@ function PostLoginAdmin(){
   // State to display dummy information upon clicking icons
   const [displayInfo, setDisplayInfo] = useState(null);
   const [filteredRequests, setFilteredRequests] = useState([]);  
+  const [reportData, setReportData] = useState([]);
+  const [showModal, setShowModal] = useState(false);
   const navigate = useNavigate();
 
 
@@ -111,6 +113,12 @@ function PostLoginAdmin(){
     }
   };
 
+  const handleGenerateReport = async () => {
+    const data = await generateInvoiceReport();
+    setReportData(data);
+    setShowModal(true);
+  };  
+
   return (
     // Main container div
     <div style={styles.page}>
@@ -120,8 +128,6 @@ function PostLoginAdmin(){
         <div style={styles.header}>
           <h2 style={{ margin: 0 }}>Welcome, Admin</h2>
           <div>
-            <FaBell style={styles.topIcon} />
-            <FaCog style={styles.topIcon} />
             <button style={styles.logoutButton} onClick={handleLogout}>Logout</button>
           </div>
         </div>
@@ -158,8 +164,8 @@ function PostLoginAdmin(){
             <span>House Keeping</span>
           </button>
 
-          {/* Button for Digital Room Key icon */}
-          <button style={styles.iconItem} onClick={() => navigate('/finances') }>
+          {/* Button for Financial Information */}
+          <button style={styles.iconItem} onClick={handleGenerateReport}>
             <FaMoneyBill style={styles.iconCircle} />
             <span>Finances</span>
           </button>
@@ -183,7 +189,7 @@ function PostLoginAdmin(){
         {displayInfo && (
           <div style={styles.displaySection}>
             <h3>{displayInfo}</h3>
-            {filteredRequests.map((req) => (
+            {filteredRequests.map(req => (
               <div key={req.id} style={{ backgroundColor: '#fff', padding: '10px', borderRadius: '6px', marginBottom: '10px' }}>
                 <p><strong>Room:</strong> {req.reservations}</p>
                 <p><strong>Description:</strong> {req.description}</p>
@@ -195,7 +201,65 @@ function PostLoginAdmin(){
           </div>
         )}
 
+        {/* Invoice Report Modal */}
+        {showModal && ( // Only render the modal if showModal is true
+          <div style={styles.modalOverlay}> {/* Modal overlay with dark background */}
+            <div style={styles.modalContent}> {/* The actual white modal box */}
+              <h2>Invoice Report</h2>
 
+              {/* Table to display invoice data */}
+              <table border="1" cellPadding="8" style={{ width: '100%', marginBottom: '30px' }}>
+                <thead>
+                  <tr> {/* Table header row */}
+                    <th>Reservation ID</th>
+                    <th>Email</th>
+                    <th>Date</th>
+                    <th>Subtotal</th>
+                    <th>Tax</th>
+                    <th>Discount</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {/* Check if there is no data to display */}
+                  {reportData.length === 0 ? (
+                    <tr>
+                      <td colSpan="10" style={{ textAlign: 'center' }}>
+                        No invoices found.
+                      </td>
+                    </tr>
+                  ) : (
+                    // If there is data, map through each invoice
+                    reportData.map(inv => {
+                      // Convert Firestore Timestamp to readable string if available
+                      const dateStr = inv.date && inv.date.toDate
+                        ? inv.date.toDate().toLocaleString()
+                        : inv.date || 'N/A';
+
+                      return (
+                        <tr key={inv.id}> {/* Render each invoice as a table row */}
+                          <td>{inv.ReservationID}</td>
+                          <td>{inv.email}</td>
+                          <td>{dateStr}</td>
+                          <td>${(inv.subTotal || 0).toFixed(2)}</td>
+                          <td>${(inv.tax || 0).toFixed(2)}</td>
+                          <td>${(inv.discountTotal || 0).toFixed(2)}</td>
+                          <td>${(inv.total || 0).toFixed(2)}</td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+
+              {/* Close button to hide the modal */}
+              <button onClick={() => setShowModal(false)} style={styles.closeButton}>
+                Close
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -279,8 +343,29 @@ const styles = {
     color: '#fff',
     border: 'none',
     borderRadius: '4px'
-  }
+  },
+  modalOverlay: {
+    position: 'fixed',
+    top: 0, left: 0,
+    width: '100%',
+    height: '100%',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    display: 'flex',
+    justifyContent: 'flex-end',
+    alignItems: 'flex-start',
+    paddingTop: '40px',           
+    overflowY: 'auto',            
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    padding: '20px',
+    borderRadius: '8px',
+    width: '90%',                 
+    maxWidth: '1200px',           
+    maxHeight: '90%',             
+    overflow: 'auto',             
+  },
 };
 
-// Export the component as default to be used elsewhere
+
 export default PostLoginAdmin;
