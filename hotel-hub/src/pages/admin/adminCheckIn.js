@@ -73,6 +73,7 @@ function AdminCheckIn() {
 
 
     useEffect(() => {
+        
         const ReservationsCollection = collection(db, "availability");
         const unsubscribe = onSnapshot(ReservationsCollection, async (snapshot) => {
             const newReservations = [];

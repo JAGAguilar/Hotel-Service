@@ -2,7 +2,7 @@ import { db, collection,  getDocs, query, where, onSnapshot } from "../../index.
 import React, { useState, useEffect } from 'react';
 import { format, parse } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
-import { reservationCheckOut } from '../booking/checkIn'
+import { reservationCheckOut, autoUpdateReservations } from '../booking/checkIn'
 
 
 function AdminCheckOut() {
@@ -66,6 +66,7 @@ function AdminCheckOut() {
 
 
     useEffect(() => {
+        //scrapped due to usage constraints//autoUpdateReservations();/* call the auto update function  */
         const ReservationsCollection = collection(db, "availability");
         const unsubscribe = onSnapshot(ReservationsCollection, async (snapshot) => {
             const newReservations = [];
