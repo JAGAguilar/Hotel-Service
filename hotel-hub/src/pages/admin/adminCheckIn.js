@@ -72,81 +72,81 @@ function AdminCheckIn() {
     };
 
 
-    useEffect(() => {
-        const ReservationsCollection = collection(db, "availability");
-        const unsubscribe = onSnapshot(ReservationsCollection, async (snapshot) => {
-            const newReservations = [];
-            const nearbyCheckIns = [];
-            for (const docSnapshot of snapshot.docs) {
-                const data = docSnapshot.data();
-                let userName = "Unknown";
+    // useEffect(() => {
+    //     const ReservationsCollection = collection(db, "availability");
+    //     const unsubscribe = onSnapshot(ReservationsCollection, async (snapshot) => {
+    //         const newReservations = [];
+    //         const nearbyCheckIns = [];
+    //         for (const docSnapshot of snapshot.docs) {
+    //             const data = docSnapshot.data();
+    //             let userName = "Unknown";
 
-                if (data.name) {
-                    userName = data.name;
-                } else {
-                    const usersRef = collection(db, "users");
-                    const q = query(usersRef, where("email", "==", data.email));
-                    const querySnapshot = await getDocs(q);
-                    if (!querySnapshot.empty) {
-                        const userDoc = querySnapshot.docs[0];
-                        userName = userDoc.data().name;
-                    }
-                }
+    //             if (data.name) {
+    //                 userName = data.name;
+    //             } else {
+    //                 const usersRef = collection(db, "users");
+    //                 const q = query(usersRef, where("email", "==", data.email));
+    //                 const querySnapshot = await getDocs(q);
+    //                 if (!querySnapshot.empty) {
+    //                     const userDoc = querySnapshot.docs[0];
+    //                     userName = userDoc.data().name;
+    //                 }
+    //             }
 
-                const assignedRoomNumbersFlat = flattenAssignedRooms(data.assignedRooms);
-                if (!data.checkedIn && data.active === true) {
-                    newReservations.push({
-                        id: docSnapshot.id,
-                        assignedRooms: data.assignedRooms || {}, // Store the structured assignedRooms
-                        roomNumbersFlat: assignedRoomNumbersFlat, // Derived flat list (strings)
-                        active: data.active,
-                        email: data.email,
-                        checkIn: formatDate(data.checkIn),
-                        checkOut: formatDate(data.checkOut),
-                        _checkInTimestamp: data.checkIn, // Keep original for querying overlaps
-                        _checkOutTimestamp: data.checkOut, // Keep original for querying overlaps
-                        userName: userName,
-                        checkedIn: data.checkedIn || false,
-                        bookedRooms: data.bookedRooms || {},
-                    });
-                    const checkInDate = data.checkIn?.toDate?.() || new Date(data.checkIn?.seconds * 1000);
-                    const now = new Date();
-                    const twelveHoursBefore = new Date(now.getTime() - 12 * 60 * 60 * 1000);
-                    const twelveHoursAfter = new Date(now.getTime() + 12 * 60 * 60 * 1000);
+    //             const assignedRoomNumbersFlat = flattenAssignedRooms(data.assignedRooms);
+    //             if (!data.checkedIn && data.active === true) {
+    //                 newReservations.push({
+    //                     id: docSnapshot.id,
+    //                     assignedRooms: data.assignedRooms || {}, // Store the structured assignedRooms
+    //                     roomNumbersFlat: assignedRoomNumbersFlat, // Derived flat list (strings)
+    //                     active: data.active,
+    //                     email: data.email,
+    //                     checkIn: formatDate(data.checkIn),
+    //                     checkOut: formatDate(data.checkOut),
+    //                     _checkInTimestamp: data.checkIn, // Keep original for querying overlaps
+    //                     _checkOutTimestamp: data.checkOut, // Keep original for querying overlaps
+    //                     userName: userName,
+    //                     checkedIn: data.checkedIn || false,
+    //                     bookedRooms: data.bookedRooms || {},
+    //                 });
+    //                 const checkInDate = data.checkIn?.toDate?.() || new Date(data.checkIn?.seconds * 1000);
+    //                 const now = new Date();
+    //                 const twelveHoursBefore = new Date(now.getTime() - 12 * 60 * 60 * 1000);
+    //                 const twelveHoursAfter = new Date(now.getTime() + 12 * 60 * 60 * 1000);
 
 
-                    /* chec if the par */
-                    if (checkInDate >= twelveHoursBefore && checkInDate <= twelveHoursAfter) {
+    //                 /* chec if the par */
+    //                 if (checkInDate >= twelveHoursBefore && checkInDate <= twelveHoursAfter) {
 
-                        nearbyCheckIns.push({
-                            id: docSnapshot.id,
-                            assignedRooms: data.assignedRooms || {}, // Store the structured assignedRooms
-                            roomNumbersFlat: assignedRoomNumbersFlat, // Derived flat list (strings)
-                            active: data.active,
-                            email: data.email,
-                            checkIn: formatDate(data.checkIn),
-                            checkOut: formatDate(data.checkOut),
-                            _checkInTimestamp: data.checkIn, // Keep original for querying overlaps
-                            _checkOutTimestamp: data.checkOut, // Keep original for querying overlaps
-                            userName: userName,
-                            checkedIn: data.checkedIn || false,
-                            bookedRooms: data.bookedRooms || {},
-                        });
-                    }
-                }
-            }
-            newReservations.sort((a, b) => {
-                const dateA = parseStoredDate(a.checkIn);
-                const dateB = parseStoredDate(b.checkIn);
-                return (dateA?.getTime() || 0) - (dateB?.getTime() || 0);
-            });
-            setReservationList(newReservations);
-            setFilteredReservations(nearbyCheckIns);
-            console.log("Nearby checkins", nearbyCheckIns);
-            /* get all reservations for within 24 hours of current time */
-        });
-        return () => unsubscribe();
-    })
+    //                     nearbyCheckIns.push({
+    //                         id: docSnapshot.id,
+    //                         assignedRooms: data.assignedRooms || {}, // Store the structured assignedRooms
+    //                         roomNumbersFlat: assignedRoomNumbersFlat, // Derived flat list (strings)
+    //                         active: data.active,
+    //                         email: data.email,
+    //                         checkIn: formatDate(data.checkIn),
+    //                         checkOut: formatDate(data.checkOut),
+    //                         _checkInTimestamp: data.checkIn, // Keep original for querying overlaps
+    //                         _checkOutTimestamp: data.checkOut, // Keep original for querying overlaps
+    //                         userName: userName,
+    //                         checkedIn: data.checkedIn || false,
+    //                         bookedRooms: data.bookedRooms || {},
+    //                     });
+    //                 }
+    //             }
+    //         }
+    //         newReservations.sort((a, b) => {
+    //             const dateA = parseStoredDate(a.checkIn);
+    //             const dateB = parseStoredDate(b.checkIn);
+    //             return (dateA?.getTime() || 0) - (dateB?.getTime() || 0);
+    //         });
+    //         setReservationList(newReservations);
+    //         setFilteredReservations(nearbyCheckIns);
+    //         console.log("Nearby checkins", nearbyCheckIns);
+    //         /* get all reservations for within 24 hours of current time */
+    //     });
+    //     return () => unsubscribe();
+    // })
 
     return (
         <div className='container mt-5 position-relative'>
