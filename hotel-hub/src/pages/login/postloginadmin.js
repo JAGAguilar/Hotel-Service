@@ -164,8 +164,8 @@ function PostLoginAdmin(){
             <span>House Keeping</span>
           </button>
 
-          {/* Button for Financial Information */}
-          <button style={styles.iconItem} onClick={handleGenerateReport}>
+         {/* Button for Finances icon */}
+         <button style={styles.iconItem} onClick={() => navigate('/finances') }>
             <FaMoneyBill style={styles.iconCircle} />
             <span>Finances</span>
           </button>
@@ -176,9 +176,8 @@ function PostLoginAdmin(){
             <span>Modify Reservation</span>
           </button>
 
-          {/* Button for More icon
-          */}
-           <button style={styles.iconItem} onClick={() => handleClick('Analytics: Dummy more options details')}>
+          {/* Button for More icon (put the invoive here */}
+          <button style={styles.iconItem} onClick={handleGenerateReport}>
             <TbReportAnalytics  style={styles.iconCircle} />
             <span>Anayltics</span>
           </button>
