@@ -1,4 +1,4 @@
-import { db, collection, auth, addDoc, getDoc, getDocs, query, where, Timestamp, doc } from "../../index.js";
+import { db, collection, auth, addDoc, getDoc, getDocs, query, where, Timestamp, doc, writeBatch} from "../../index.js";
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { handleEmail, sendVerificationEmail } from "../register/emailHandler.js";
@@ -465,6 +465,7 @@ function Booking() {
               value={formData.checkIn}
               onChange={handleChange}
               required
+              min={new Date().toISOString().split('T')[0]}
               style={{ padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc' }}
             />
           </div>
@@ -476,6 +477,7 @@ function Booking() {
               value={formData.checkOut}
               onChange={handleChange}
               required
+              min={formData.checkIn || new Date().toISOString().split('T')[0]}
               style={{ padding: '0.5rem', borderRadius: '5px', border: '1px solid #ccc' }}
             />
           </div>

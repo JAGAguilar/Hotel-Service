@@ -11,15 +11,7 @@ Email: "admin@gmail.com"
 
 **Users:**
 Email: "test@gmail.com"  
-  Password: "Testing1"
-
-**Reservations:** Below are emails and confirmation codes for non account guest to view their reservation details  
-
-These should pass as the reservations are active and the user has no account  
-Email: tony.aguilar4820@gmail.com
-Reservation code: D6UOIFpuMlBX5EKiEb59
-Email: tony.aguilar4820@gmail.com
-Reservation: HDwVewywGfHWZhsKn45t  
+Password: "Testing1"
 
 
 ## Features
@@ -27,7 +19,7 @@ Reservation: HDwVewywGfHWZhsKn45t
 **Navigation Bar:** Present on all pages to allow for ease of use
 **Guest Booking:** Guests can browse rooms, check details and book rooms using just their email, no account required.
 
-**Account Users:** Registered users have the additional cabality to track past reservations, earn rewards and discounted prices
+**Account Users:** Registered users have the additional cabality to track past and future reservations, earn rewards and discounted prices
 
 **Admin Dashboard:** Manage room availability, service requests, pricing, and current hotel guests.
 
@@ -39,9 +31,17 @@ Reservation: HDwVewywGfHWZhsKn45t
 
 **View All Reservations:** Admin can view all current and past reservations as a table only after logging in.
 
-**Modify Reservation:** Admin can delete an entire reservation all together. 
+**Modify Reservation:** Admin can modify room assignements of a checked in reservation or delete one all together. Users can also edit their reservations from reservation details.
 
-**Modify Room Availabilty:** Admin can change the availability status of any of the hotels 160 rooms
+**Modify Room Availabilty:** Admin can change the availability status of any of the hotels 160 rooms.
+
+**Check In & Check Out:** Guest and registered users can check in a reservation set for the current date and can also check out of said reservation at anytime. Admin can also check in or check out reservation from the admin menu.
+
+**House Keeping & Maintenance Requests:** Checked in customers can fill out service requests like maintenance and housekeeping for any room in their current reservation. These requests can be managed by admin in the admin menu.
+
+**Ratings and Reviews:** Any user can provide feedback of their stay by filling out the review form on the home page. The average hotel rating is calculated and displayed on the home page.
+
+**Digital Room Keys:** A digital key qrcode is provided for all rooms in a checked in active reservation.
 
 ## Tech Stack
 
@@ -104,11 +104,13 @@ The **Add On Page** displays a variety of add on optiions for a user to choose f
 ### Post Login Admin Page ###
 The **Post Login Admin Page**  serves as an Admin home page that admin is redirected to after log in. It displays a menu of buttons that route to different admin pages.
 - Modify reservation button that routes to the admin reservation page
+- Check In and Check out options
+- Managment of house keeping and maintenance  requests
 
 ---
 ### Post Login User Page ###
-The **Post Login User Page**  serves as a home page that registered users are  redirected to after log in. It displays all current reservation for that user and 
-- Modify reservation button that routes to the admin reservation page
+The **Post Login User Page**  serves as a home page that registered users are  redirected to after log in. It displays all reservations made by the current user.
+- Reservations for logged in user sorted into current, past, and future
 
 ---
 
