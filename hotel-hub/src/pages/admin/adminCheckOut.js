@@ -1,4 +1,4 @@
-import { db, collection,  getDocs, query, where, onSnapshot } from "../../index.js";
+import { db, collection, getDocs, query, where, onSnapshot } from "../../index.js";
 import React, { useState, useEffect } from 'react';
 import { format, parse } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
@@ -10,7 +10,7 @@ function AdminCheckOut() {
     const [reservations, setReservationList] = useState(null);
     const [filteredReservations, setFilteredReservations] = useState(null);
     const [selectedReservation, setSelectedReservation] = useState(null);
-    
+
 
 
 
@@ -65,176 +65,179 @@ function AdminCheckOut() {
     };
 
 
-    // useEffect(() => {
-    //     const ReservationsCollection = collection(db, "availability");
-    //     const unsubscribe = onSnapshot(ReservationsCollection, async (snapshot) => {
-    //         const newReservations = [];
-    //         const nearbyCheckOuts = [];
-    //         for (const docSnapshot of snapshot.docs) {
-    //             const data = docSnapshot.data();
-    //             let userName = "Unknown";
+    useEffect(() => {
+        const fetchReservations = async () => {
+        const ReservationsCollection = collection(db, "availability");
+        const snapshot = await getDocs(ReservationsCollection);
+        const newReservations = [];
+        const nearbyCheckOuts = [];
 
-    //             if (data.name) {
-    //                 userName = data.name;
-    //             } else {
-    //                 const usersRef = collection(db, "users");
-    //                 const q = query(usersRef, where("email", "==", data.email));
-    //                 const querySnapshot = await getDocs(q);
-    //                 if (!querySnapshot.empty) {
-    //                     const userDoc = querySnapshot.docs[0];
-    //                     userName = userDoc.data().name;
-    //                 }
-    //             }
+        for (const docSnapshot of snapshot.docs) {
+            const data = docSnapshot.data();
+            let userName = "Unknown";
 
-    //             const assignedRoomNumbersFlat = flattenAssignedRooms(data.assignedRooms);
-    //             if (data.checkedIn && data.active === true) {
-    //                 newReservations.push({
-    //                     id: docSnapshot.id,
-    //                     assignedRooms: data.assignedRooms || {}, // Store the structured assignedRooms
-    //                     roomNumbersFlat: assignedRoomNumbersFlat, // Derived flat list (strings)
-    //                     active: data.active,
-    //                     email: data.email,
-    //                     checkIn: formatDate(data.checkIn),
-    //                     checkOut: formatDate(data.checkOut),
-    //                     _checkInTimestamp: data.checkIn, // Keep original for querying overlaps
-    //                     _checkOutTimestamp: data.checkOut, // Keep original for querying overlaps
-    //                     userName: userName,
-    //                     checkedIn: data.checkedIn || false,
-    //                     bookedRooms: data.bookedRooms || {},
-    //                 });
-    //                 const checkOutDate = data.checkIn?.toDate?.() || new Date(data.checkIn?.seconds * 1000);
-    //                 const now = new Date();
-    //                 const twelveHoursBefore = new Date(now.getTime() - 12 * 60 * 60 * 1000);
-    //                 const twelveHoursAfter = new Date(now.getTime() + 12 * 60 * 60 * 1000);
+            if (data.name) {
+                userName = data.name;
+            } else {
+                const usersRef = collection(db, "users");
+                const q = query(usersRef, where("email", "==", data.email));
+                const querySnapshot = await getDocs(q);
+                if (!querySnapshot.empty) {
+                    const userDoc = querySnapshot.docs[0];
+                    userName = userDoc.data().name;
+                }
+            }
 
-
-    //                 /* chec if the par */
-    //                 if (checkOutDate >= twelveHoursBefore && checkOutDate <= twelveHoursAfter) {
-
-    //                     nearbyCheckOuts.push({
-    //                         id: docSnapshot.id,
-    //                         assignedRooms: data.assignedRooms || {}, // Store the structured assignedRooms
-    //                         roomNumbersFlat: assignedRoomNumbersFlat, // Derived flat list (strings)
-    //                         active: data.active,
-    //                         email: data.email,
-    //                         checkIn: formatDate(data.checkIn),
-    //                         checkOut: formatDate(data.checkOut),
-    //                         _checkInTimestamp: data.checkIn, // Keep original for querying overlaps
-    //                         _checkOutTimestamp: data.checkOut, // Keep original for querying overlaps
-    //                         userName: userName,
-    //                         checkedIn: data.checkedIn || false,
-    //                         bookedRooms: data.bookedRooms || {},
-    //                     });
-    //                 }
-    //             }
-    //         }
-    //         newReservations.sort((a, b) => {
-    //             const dateA = parseStoredDate(a.checkIn);
-    //             const dateB = parseStoredDate(b.checkIn);
-    //             return (dateA?.getTime() || 0) - (dateB?.getTime() || 0);
-    //         });
-    //         setReservationList(newReservations);
-    //         setFilteredReservations(newReservations);
-    //         console.log("Checked In:", reservations);
-
-    //     });
-    //     return () => unsubscribe();
-    // })
-
-    return (
-        <div className='container mt-5 position-relative'>
-            {/** Back Button*/}
-            <div className='back-button-container'>
-                <button className='back-button' onClick={() => navigate(-1)}>  ⬅Back </button>
-            </div>
-            <div className='card p-4 shadow-sm'>
-
-                <h2>Check Out!</h2>
+            const assignedRoomNumbersFlat = flattenAssignedRooms(data.assignedRooms);
+            if (data.checkedIn && data.active === true) {
+                newReservations.push({
+                    id: docSnapshot.id,
+                    assignedRooms: data.assignedRooms || {}, // Store the structured assignedRooms
+                    roomNumbersFlat: assignedRoomNumbersFlat, // Derived flat list (strings)
+                    active: data.active,
+                    email: data.email,
+                    checkIn: formatDate(data.checkIn),
+                    checkOut: formatDate(data.checkOut),
+                    _checkInTimestamp: data.checkIn, // Keep original for querying overlaps
+                    _checkOutTimestamp: data.checkOut, // Keep original for querying overlaps
+                    userName: userName,
+                    checkedIn: data.checkedIn || false,
+                    bookedRooms: data.bookedRooms || {},
+                });
+                const checkOutDate = data.checkIn?.toDate?.() || new Date(data.checkIn?.seconds * 1000);
+                const now = new Date();
+                const twelveHoursBefore = new Date(now.getTime() - 12 * 60 * 60 * 1000);
+                const twelveHoursAfter = new Date(now.getTime() + 12 * 60 * 60 * 1000);
 
 
-                {filteredReservations && filteredReservations.length > 0 ? (
-                    <div className="container mt-4">
-                        <div className="card p--4 shadow-sm">
-                            <h3 className="text-center mb-3"> Reservations</h3>
-                            <div className='table-responsive'>
-                                <table className="table table-bordered table-striped text-center">
-                                    <thead className='table-header'>
-                                        <tr>
-                                            <th>Rooms</th>
-                                            <th>Name</th>
-                                            <th>Email</th>
-                                            <th>Check-In</th>
-                                            <th>Check-Out</th>
-                                            <th>Booked Rooms</th>
+                /* chec if the par */
+                if (checkOutDate >= twelveHoursBefore && checkOutDate <= twelveHoursAfter) {
 
-                                        </tr>
-                                    </thead>
-                                    <tbody>
+                    nearbyCheckOuts.push({
+                        id: docSnapshot.id,
+                        assignedRooms: data.assignedRooms || {}, // Store the structured assignedRooms
+                        roomNumbersFlat: assignedRoomNumbersFlat, // Derived flat list (strings)
+                        active: data.active,
+                        email: data.email,
+                        checkIn: formatDate(data.checkIn),
+                        checkOut: formatDate(data.checkOut),
+                        _checkInTimestamp: data.checkIn, // Keep original for querying overlaps
+                        _checkOutTimestamp: data.checkOut, // Keep original for querying overlaps
+                        userName: userName,
+                        checkedIn: data.checkedIn || false,
+                        bookedRooms: data.bookedRooms || {},
+                    });
+                }
+            }
+        }
+        newReservations.sort((a, b) => {
+            const dateA = parseStoredDate(a.checkIn);
+            const dateB = parseStoredDate(b.checkIn);
+            return (dateA?.getTime() || 0) - (dateB?.getTime() || 0);
+        });
+        setReservationList(newReservations);
+        setFilteredReservations(newReservations);
+        console.log("Checked In:", reservations);
+    }
+    fetchReservations();
 
-                                        {filteredReservations.map((res) => (
-                                            <tr key={res.id} onClick={() => setSelectedReservation(res)} style={{ cursor: "pointer" }}>
-                                                <td>{res.roomNumbersFlat}</td>
-                                                <td>{res.userName}</td>
-                                                <td>{res.email}</td>
-                                                <td>{res.checkIn}</td>
-                                                <td>{res.checkOut}</td>
-                                                <td>
-                                                    {Object.entries(res.bookedRooms).map(([roomType, quantity]) => (
-                                                        <div key={roomType}>
-                                                            {roomType = roomType.split(" ").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ")}: {quantity}
-                                                        </div>
-                                                    ))}
-
-                                                </td>
-                                            </tr>
-                                        )
+    }, []);
 
 
-                                        )}
-                                    </tbody>
-                                </table>
-                            </div>
-                            {/* Selected Reservatoin Modal */}
-                            {selectedReservation && (
-                                <div className="modal-overlay" onClick={() => setSelectedReservation(null)}>
-                                    <div className="modal-content" onClick={e => e.stopPropagation()}>
-                                        <h4>Reservation Details</h4>
-                                        <p><strong>ID:</strong> {selectedReservation.id}</p>
-                                        <p><strong>Name:</strong> {selectedReservation.userName}</p>
-                                        <p><strong>Email:</strong> {selectedReservation.email}</p>
-                                        <p><strong>Check-In:</strong> {selectedReservation.checkIn}</p>
-                                        <p><strong>Check-Out:</strong> {selectedReservation.checkOut}</p>
-                                        <p><strong>Rooms:</strong></p>
-                                        <div style={{ marginTop: '8px' }}>
-                                            {Object.entries(selectedReservation.assignedRooms).map(([type, numbers]) => {
-                                                const titleCase = type
-                                                    .split(" ")
-                                                    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-                                                    .join(" ");
-                                                return (
-                                                    <div key={type}>
-                                                        <strong>{titleCase}</strong>: {numbers.join(", ")}
+return (
+    <div className='container mt-5 position-relative'>
+        {/** Back Button*/}
+        <div className='back-button-container'>
+            <button className='back-button' onClick={() => navigate(-1)}>  ⬅Back </button>
+        </div>
+        <div className='card p-4 shadow-sm'>
+
+            <h2>Check Out!</h2>
+
+
+            {filteredReservations && filteredReservations.length > 0 ? (
+                <div className="container mt-4">
+                    <div className="card p--4 shadow-sm">
+                        <h3 className="text-center mb-3"> Reservations</h3>
+                        <div className='table-responsive'>
+                            <table className="table table-bordered table-striped text-center">
+                                <thead className='table-header'>
+                                    <tr>
+                                        <th>Rooms</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Check-In</th>
+                                        <th>Check-Out</th>
+                                        <th>Booked Rooms</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                    {filteredReservations.map((res) => (
+                                        <tr key={res.id} onClick={() => setSelectedReservation(res)} style={{ cursor: "pointer" }}>
+                                            <td>{res.roomNumbersFlat}</td>
+                                            <td>{res.userName}</td>
+                                            <td>{res.email}</td>
+                                            <td>{res.checkIn}</td>
+                                            <td>{res.checkOut}</td>
+                                            <td>
+                                                {Object.entries(res.bookedRooms).map(([roomType, quantity]) => (
+                                                    <div key={roomType}>
+                                                        {roomType = roomType.split(" ").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ")}: {quantity}
                                                     </div>
-                                                );
-                                            })}
-                                        </div>
-                                        <button className="close-btn" onClick={() => setSelectedReservation(null)}>Close</button>
-                                        <button className='check-btn' onClick={() => handleCheckOut(selectedReservation)}> Check Out</button>
-                                    </div>
-                                </div>
-                            )}
+                                                ))}
+
+                                            </td>
+                                        </tr>
+                                    )
 
 
+                                    )}
+                                </tbody>
+                            </table>
                         </div>
+                        {/* Selected Reservatoin Modal */}
+                        {selectedReservation && (
+                            <div className="modal-overlay" onClick={() => setSelectedReservation(null)}>
+                                <div className="modal-content" onClick={e => e.stopPropagation()}>
+                                    <h4>Reservation Details</h4>
+                                    <p><strong>ID:</strong> {selectedReservation.id}</p>
+                                    <p><strong>Name:</strong> {selectedReservation.userName}</p>
+                                    <p><strong>Email:</strong> {selectedReservation.email}</p>
+                                    <p><strong>Check-In:</strong> {selectedReservation.checkIn}</p>
+                                    <p><strong>Check-Out:</strong> {selectedReservation.checkOut}</p>
+                                    <p><strong>Rooms:</strong></p>
+                                    <div style={{ marginTop: '8px' }}>
+                                        {Object.entries(selectedReservation.assignedRooms).map(([type, numbers]) => {
+                                            const titleCase = type
+                                                .split(" ")
+                                                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                                                .join(" ");
+                                            return (
+                                                <div key={type}>
+                                                    <strong>{titleCase}</strong>: {numbers.join(", ")}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                    <button className="close-btn" onClick={() => setSelectedReservation(null)}>Close</button>
+                                    <button className='check-btn' onClick={() => handleCheckOut(selectedReservation)}> Check Out</button>
+                                </div>
+                            </div>
+                        )}
+
 
                     </div>
-                ) : (
-                    <p className="text-muted">No check-ins found within the past or next 12 hours.</p>
-                )}
 
-            </div>
-            <style>
-                {`
+                </div>
+            ) : (
+                <p className="text-muted">No check-ins found within the past or next 12 hours.</p>
+            )}
+
+        </div>
+        <style>
+            {`
         .back-button-container {
             position: absolute;
             top: 20px;
@@ -355,8 +358,8 @@ function AdminCheckOut() {
           text - align: center;
     }
             `}
-            </style>
-        </div >)
+        </style>
+    </div >)
 }
 export default AdminCheckOut;
 
