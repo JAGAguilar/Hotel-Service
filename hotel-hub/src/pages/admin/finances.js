@@ -47,9 +47,10 @@ function AdminFinances() {
           total: data.total
 
         });
-        console.log("Invoices", invoices);
-        setInvoiceList(invoices);
+        
       }
+      console.log("Invoices", invoices);
+        setInvoiceList(invoices);
       return () => unsubscribePrices(), unsubscribeInvoices(); /* cleaning up listener*/
     })
 
@@ -135,9 +136,7 @@ function AdminFinances() {
         <button onClick={handleInvoicesClick}>
           Invoices
         </button>
-        <button >
-          Generate Reports
-        </button>
+        
       </div>
       {/* Show Invoices */}
       {showInvoices &&(
