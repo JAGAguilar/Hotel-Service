@@ -234,7 +234,7 @@ const CartPage = () => {
           const { loyaltyPoints, appliedPoints } = calculateTotals();
           const updatedPoints = currentPoints - appliedPoints + loyaltyPoints;
     
-          await setDoc(userRef, {
+          await updateDoc(userRef, {
             loyaltyPoints: updatedPoints,
           }, { merge: true });
     
