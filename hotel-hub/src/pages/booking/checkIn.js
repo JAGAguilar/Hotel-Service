@@ -1,5 +1,5 @@
 import { db, collection, getDoc, getDocs, query, where, doc, updateDoc } from "../../index.js";
-import React, { useState} from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 
@@ -8,11 +8,11 @@ function CheckIn() {
     const navigate = useNavigate();
 
     const handleCheckIn = async () => {
-        const success = await reservationCheckIn( reservationId);
+        const success = await reservationCheckIn(reservationId);
 
-        if(success){
+        if (success) {
             navigate(`/reservation-checkedIn/${reservationId}`);
-        }else {
+        } else {
             alert("Check-in failed. Please try again.");
         }
     }
@@ -112,9 +112,9 @@ export async function reservationCheckIn(reservationId) {
         await markAssignedRoomsUnavailable(assignedRooms);
         alert("Check in Successful");
         return true;
-        
 
-        
+
+
 
 
 
@@ -133,15 +133,15 @@ export async function reservationCheckIn(reservationId) {
 async function markAssignedRoomsUnavailable(assignedRooms) {
     try {
         /* for every room type in assigned rooms */
-        for(const[roomType, rooms] of Object.entries(assignedRooms)){
+        for (const [roomType, rooms] of Object.entries(assignedRooms)) {
             /* for every room number in the current type */
-            for(const roomNumber of rooms){
+            for (const roomNumber of rooms) {
                 /* referen */
                 const roomDocRef = doc(db, "rooms", roomNumber.toString());
 
                 /* update the availability of each room to false */
                 await updateDoc(roomDocRef, {
-                    available:false
+                    available: false
                 });
 
                 console.log(`Marked rooms ${roomNumber} as unavailable.`);
@@ -150,7 +150,7 @@ async function markAssignedRoomsUnavailable(assignedRooms) {
     } catch (error) {
         console.error("Error updating room availability:", error);
     }
-    
+
 }
 /* function tries to find a single floor that can satisfy all the required rooms */
 function findBestFitFloor(groupedRooms, bookedRooms) {
@@ -252,7 +252,7 @@ export function groupingRoomsByFloor(availableRooms) {
         /* Get type number */
         const typeNum = roomNumber[1];
 
-        
+
         const typeName = room.roomType;
 
         /* SKip room if the type code was invalid, null */
@@ -349,17 +349,17 @@ export function canCheckInToday(reservation) {
     console.log('Has the reservation already been checked in', isCheckedIn);
 
     /*All conditions must be true for check-in to be allowed */
-    return isWithinCheckInWindow&& isActive && isCheckedIn;
+    return isWithinCheckInWindow && isActive && isCheckedIn;
 
 }
 /* function to checkout a reservation */
-export async function reservationCheckOut(reservation){
-    if(reservation.active !== true){
+export async function reservationCheckOut(reservation) {
+    if (reservation.active !== true) {
         alert("Cant check out an inactive reservation");
         console.log("Cant check out an inactive reservation");
         return;
     }
-    if(reservation.checkedIn !==true){
+    if (reservation.checkedIn !== true) {
         alert("This reservation hasnt been checked In");
         return;
 
@@ -370,34 +370,34 @@ export async function reservationCheckOut(reservation){
     const isCheckedIn = reservation.checkedIn === true;
     console.log('Has the reservation already been checked in', isCheckedIn);
 
-    
+
     const confirmCheckout = window.confirm(
         `Are you sure you want to checkout reservation ${reservation.id} ?`
     );
-    if(!confirmCheckout){
+    if (!confirmCheckout) {
         console.log("Checkout cancelled.");
         return; // Stop if user cancels
     }
     try {
         /* for every room type in assigned rooms */
-        for(const[roomType, rooms] of Object.entries(reservation.assignedRooms)){
+        for (const [roomType, rooms] of Object.entries(reservation.assignedRooms)) {
             /* for every room number in the current type */
-            for(const roomNumber of rooms){
+            for (const roomNumber of rooms) {
                 /* referen */
                 const roomDocRef = doc(db, "rooms", roomNumber.toString());
 
                 /* update the availability of each room to false */
                 await updateDoc(roomDocRef, {
-                    available:true
+                    available: true
                 });
 
                 console.log(`Marked rooms ${roomNumber} is now available.`);
             }
         }
-         /* update reservation doc in firestore with and set active to false */
-         await updateDoc(doc(db, "availability", reservation.id), {
-            
-            active:false
+        /* update reservation doc in firestore with and set active to false */
+        await updateDoc(doc(db, "availability", reservation.id), {
+
+            active: false
         });
         console.log("Checkout Successful");
         alert("Check out successful");
@@ -406,6 +406,146 @@ export async function reservationCheckOut(reservation){
         console.error("Error updating room availability:", error);
     }
 }
+export async function autoUpdateReservations() {
+    try {
+        // Query to get all reservations that are not checked in yet
+        const reservationsRef = collection(db, "availability");
 
+        // Step 1: Get all reservations with `checkedIn` status as `false`
+        const q = query(reservationsRef, where("checkedIn", "==", false));
+        const querySnapshot = await getDocs(q);
+
+        querySnapshot.forEach(async (docSnap) => {
+            const reservation = docSnap.data();
+            console.log("reservation", reservation);
+            const reservationId = docSnap.id;
+
+            // Step 2: Check if the reservation's check-in time is more than 12 hours ago
+            const checkInTime = reservation.checkIn?.seconds * 1000; // Convert to milliseconds
+            const now = Date.now();
+
+            if (checkInTime && now - checkInTime > 12 * 60 * 60 * 1000) {
+                console.log(`Reservation ${reservationId} is past check-in time. Marking as inactive.`);
+
+                // Set reservation as inactive
+                await updateDoc(doc(db, "availability", reservationId), {
+                    active: false
+                });
+
+                console.log(`Reservation ${reservationId} marked as inactive.`);
+            }
+        });
+
+        // Step 3: Get all reservations that have been checked in
+        const checkedInQuery = query(reservationsRef, where("checkedIn", "==", true));
+        const checkedInSnapshot = await getDocs(checkedInQuery);
+
+        for(const docSnap of checkedInSnapshot.docs) {
+            const reservation = docSnap.data();
+            const reservationId = docSnap.id;
+            const checkoutTime = reservation.checkOut?.seconds * 1000; // Convert to milliseconds
+
+            // Step 4: If the checkout time is more than 2 hours ago, mark the reservation as checked out
+            const now = Date.now();
+
+            if (checkoutTime && now - checkoutTime > 2 * 60 * 60 * 1000) {
+                console.log(`Reservation ${reservationId} is past checkout time. Checking out.`);
+
+                /* mark assigned rooms as now available */
+                /* for every room type in assigned rooms */
+                for (const [roomType, rooms] of Object.entries(reservation.assignedRooms)) {
+                    /* for every room number in the current type */
+                    for (const roomNumber of rooms) {
+                        /* referen */
+                        const roomDocRef = doc(db, "rooms", roomNumber.toString());
+
+                        /* update the availability of each room to false */
+                        await updateDoc(roomDocRef, {
+                            available: true
+                        });
+
+                        console.log(`Marked rooms ${roomNumber} is now available.`);
+                    }
+                }
+                /* update reservation doc in firestore with and set active to false */
+                await updateDoc(doc(db, "availability", reservation.id), {
+
+                    active: false
+                });
+
+                console.log(`Reservation ${reservationId} checked out successfully.`);
+            }
+        }
+
+    } catch (error) {
+        console.error("Error auto-updating reservations:", error);
+    }
+}
+
+// export async function autoUpdateReservations() {
+//     try {
+//         // Query to get all reservations that have a check-in time that is more than 12 hours ago and are not checked in yet
+//         const reservationsRef = collection(db, "availability");
+//         const q = query(reservationsRef, where("checkIn", "<", new Date(Date.now() - 12 * 60 * 60 * 1000)), where("checkedIn", "==", false));
+//         const querySnapshot = await getDocs(q);
+
+//         // Loop through all the reservations that need to be updated
+//         querySnapshot.forEach(async (docSnap) => {
+//             const reservation = docSnap.data();
+//             const reservationId = docSnap.id;
+//             console.log(`Updating reservation ${reservationId} - Marking as inactive due to check-in time passed.`);
+
+//             // Set reservation as inactive
+//             await updateDoc(doc(db, "availability", reservationId), {
+//                 active: false
+//             });
+
+//             console.log(`Reservation ${reservationId} marked as inactive.`);
+//         });
+
+//         // Query to check for reservations that have been checked in but are 2 hours past their checkout time
+//         const checkoutQ = query(reservationsRef, where("checkedIn", "==", true));
+//         const checkoutSnapshot = await getDocs(checkoutQ);
+
+//         checkoutSnapshot.forEach(async (docSnap) => {
+//             const reservation = docSnap.data();
+//             const reservationId = docSnap.id;
+//             const checkoutTime = reservation.checkOut?.seconds * 1000;
+//             const now = Date.now();
+
+//             // If checkout time is more than 2 hours ago, checkout the reservation
+//             if (checkoutTime && now > checkoutTime + 2 * 60 * 60 * 1000) {
+//                 console.log(`Reservation ${reservationId} is past checkout time. Checking out.`);
+
+//                 /* mark assigned rooms as now available */
+//                 /* for every room type in assigned rooms */
+//                 for (const [roomType, rooms] of Object.entries(reservation.assignedRooms)) {
+//                     /* for every room number in the current type */
+//                     for (const roomNumber of rooms) {
+//                         /* referen */
+//                         const roomDocRef = doc(db, "rooms", roomNumber.toString());
+
+//                         /* update the availability of each room to false */
+//                         await updateDoc(roomDocRef, {
+//                             available: true
+//                         });
+
+//                         console.log(`Marked rooms ${roomNumber} is now available.`);
+//                     }
+//                 }
+//                 /* update reservation doc in firestore with and set active to false */
+//                 await updateDoc(doc(db, "availability", reservation.id), {
+
+//                     active: false
+//                 });
+
+//                 console.log(`Reservation ${reservationId} checked out successfully.`);
+//             }
+//         });
+
+//     } catch (error) {
+//         console.error("Error auto-updating reservations:", error);
+//     }
+// }
 
 export default CheckIn;

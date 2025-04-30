@@ -478,19 +478,13 @@ function PostLoginUser() {
 
         {/* Tabs: Availability / Add-Ons */}
         <div style={styles.tabContainer}>
-           <button
-             onClick={() => setSelectedTab('availability')}
-             style={selectedTab === 'availability' ? styles.tabButtonActive : styles.tabButton}
-           >
-             My Reservations
-           </button>
-           <button
-             onClick={() => setSelectedTab('addons')}
-             style={selectedTab === 'addons' ? styles.tabButtonActive : styles.tabButton}
-            >
-             Add-Ons
-           </button>
-         </div>
+          <button onClick={() => setSelectedTab('availability')} style={styles.tabButton}>
+            Availability
+          </button>
+          {/* <button onClick={() => setSelectedTab('addons')} style={styles.tabButton}>
+            Add-Ons
+          </button> */}
+        </div>
 
         {/* Heading based on Tab */}
         {selectedTab === 'availability' ? (
