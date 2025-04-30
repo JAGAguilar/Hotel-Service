@@ -333,9 +333,9 @@ function PostLoginUser() {
           <button onClick={() => setSelectedTab('availability')} style={styles.tabButton}>
             Availability
           </button>
-          <button onClick={() => setSelectedTab('addons')} style={styles.tabButton}>
+          {/* <button onClick={() => setSelectedTab('addons')} style={styles.tabButton}>
             Add-Ons
-          </button>
+          </button> */}
         </div>
 
         {selectedTab === 'availability' ? (

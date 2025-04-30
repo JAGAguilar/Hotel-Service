@@ -183,8 +183,31 @@ const CartPage = () => {
     e.preventDefault();
     setError('');
     
-    if (cardNumber.length !== 16) return setError('Card number must be 16 digits.');
-    if (!/\d{2}\/\d{2}/.test(expiry)) return setError('Expiration must be in MM/YY format.');
+    if (cardNumber.length !== 16) {
+      return setError('❌ Card number must be exactly 16 digits.');
+    }
+    
+    if (!/^\d{2}\/\d{2}$/.test(expiry)) {
+      return setError('❌ Expiration must be in MM/YY format.');
+    }
+    
+    // Check if expiration date is in the future
+    const [expMonthStr, expYearStr] = expiry.split('/');
+    const expMonth = parseInt(expMonthStr, 10);
+    const expYear = parseInt('20' + expYearStr, 10); // Assume 20xx
+    
+    if (isNaN(expMonth) || isNaN(expYear) || expMonth < 1 || expMonth > 12) {
+      return setError('❌ Invalid expiration date.');
+    }
+    
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth() + 1;
+    
+    if (expYear < currentYear || (expYear === currentYear && expMonth < currentMonth)) {
+      return setError('❌ Card expiration date is in the past.');
+    }
+    
     if (cvv.length < 3 || cvv.length > 4) return setError('CVV must be 3 or 4 digits.');
     if (zip.length !== 5) return setError('Billing ZIP must be 5 digits.');
     
@@ -490,6 +513,11 @@ const CartPage = () => {
                   >
                     Cancel
                   </button>
+                              {error && (
+              <p style={{ color: 'red', fontWeight: 'bold', textAlign: 'center' }}>
+                {error}
+              </p>
+            )}
 
                   {/* Submit Button */}
                   <button 
