@@ -270,13 +270,12 @@ const styles = {
     justifyContent: 'center',
     fontFamily: 'Arial, sans-serif',
     minHeight: '100vh',
-    backgroundColor: '#ececec',
     padding: '30px'
   },
   main: {
-    width: '100%',
+    width: 'fit-content',
     maxWidth: '1200px',
-    backgroundColor: '#ffffff',
+    backgroundColor: '#FAEBD7',
     borderRadius: '10px',
     padding: '20px',
     boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
@@ -323,7 +322,7 @@ const styles = {
   iconCircle: {
     fontSize: '30px',
     padding: '15px',
-    backgroundColor: '#fff8b8',
+    backgroundColor: '#F0FFF0',
     borderRadius: '50%',
     marginBottom: '5px'
   },
