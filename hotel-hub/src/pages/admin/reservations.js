@@ -641,69 +641,104 @@ useEffect(() => {
 
                 <h3 className="text-center mb-4">All Reservations</h3>
                 {/* --- NEW Filter Inputs --- */}
-            <div className="card p-3 mb-4 shadow-sm">
-                <h5 className="mb-3">Filter Reservations</h5>
-                <div className="row g-3">
-                    <div className="col-md-4">
-                        <label htmlFor="searchTerm" className="form-label">Search Name/Email</label>
-                        <input
-                            type="text"
-                            id="searchTerm"
-                            className="form-control form-control-sm"
-                            placeholder="Enter name or email..."
-                            value={filterSearchTerm}
-                            onChange={(e) => setFilterSearchTerm(e.target.value)}
-                        />
-                    </div>
-                    <div className="col-md-2">
-                        <label htmlFor="filterCheckedIn" className="form-label">Checked In</label>
-                        <select
-                            id="filterCheckedIn"
-                            className="form-select form-select-sm"
-                            value={filterCheckedIn}
-                            onChange={(e) => setFilterCheckedIn(e.target.value)}
-                        >
-                            <option value="all">All</option>
-                            <option value="yes">Yes</option>
-                            <option value="no">No</option>
-                        </select>
-                    </div>
-                     <div className="col-md-2">
-                        <label htmlFor="filterActive" className="form-label">Active</label>
-                        <select
-                            id="filterActive"
-                            className="form-select form-select-sm"
-                            value={filterActive}
-                            onChange={(e) => setFilterActive(e.target.value)}
-                        >
-                            <option value="all">All</option>
-                            <option value="yes">Yes</option>
-                            <option value="no">No</option>
-                        </select>
-                    </div>
-                     <div className="col-md-2">
-                         <label htmlFor="filterCheckIn" className="form-label">Check-in After</label>
-                         <input
-                            type="date" // Use date type for easier selection
-                            id="filterCheckIn"
-                            className="form-control form-control-sm"
-                            value={filterCheckInDate || ''} // Handle null state
-                            onChange={(e) => setFilterCheckInDate(e.target.value || null)} // Set to null if empty
-                         />
-                     </div>
-                     <div className="col-md-2">
-                         <label htmlFor="filterCheckOut" className="form-label">Check-out Before</label>
-                         <input
-                            type="date" // Use date type for easier selection
-                            id="filterCheckOut"
-                            className="form-control form-control-sm"
-                            value={filterCheckOutDate || ''} // Handle null state
-                            onChange={(e) => setFilterCheckOutDate(e.target.value || null)} // Set to null if empty
-                         />
-                     </div>
-                </div>
-            </div>
-            {/* --- End Filter Inputs --- */}
+<div
+  className="mb-5"
+  style={{
+    backgroundColor: "#D8BDAA",
+    padding: "2rem",
+    borderRadius: "20px",
+    maxWidth: "650px",
+    margin: "2rem auto", // Centers the box horizontally + adds space above and below
+    boxShadow: "0 4px 15px rgba(0,0,0,0.08)",
+  }}
+>
+  <h4 style={{ textAlign: "center", marginBottom: "1.75rem", fontWeight: "600", color: "#000000" }}>
+    Filter Reservations
+  </h4>
+
+  <div style={{ display: "flex", flexDirection: "column", gap: "1rem", alignItems: "center" }}>
+    <input
+      type="text"
+      id="searchTerm"
+      className="form-control"
+      placeholder="Enter name or email"
+      value={filterSearchTerm}
+      onChange={(e) => setFilterSearchTerm(e.target.value)}
+      style={{
+        width: "100%",
+        maxWidth: "500px",
+        padding: "0.75rem",
+        borderRadius: "10px",
+        fontSize: "1rem",
+      }}
+    />
+
+    <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
+      <select
+        id="filterCheckedIn"
+        className="form-select"
+        value={filterCheckedIn}
+        onChange={(e) => setFilterCheckedIn(e.target.value)}
+        style={{
+          borderRadius: "10px",
+          padding: "0.6rem",
+          fontSize: "0.95rem",
+          width: "140px",
+        }}
+      >
+        <option value="all">Checked In</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+      </select>
+
+      <select
+        id="filterActive"
+        className="form-select"
+        value={filterActive}
+        onChange={(e) => setFilterActive(e.target.value)}
+        style={{
+          borderRadius: "10px",
+          padding: "0.6rem",
+          fontSize: "0.95rem",
+          width: "140px",
+        }}
+      >
+        <option value="all">Active</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+      </select>
+    </div>
+
+    <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
+      <input
+        type="date"
+        id="filterCheckIn"
+        className="form-control"
+        value={filterCheckInDate || ''}
+        onChange={(e) => setFilterCheckInDate(e.target.value || null)}
+        style={{
+          borderRadius: "10px",
+          padding: "0.65rem",
+          width: "180px",
+        }}
+      />
+      <input
+        type="date"
+        id="filterCheckOut"
+        className="form-control"
+        value={filterCheckOutDate || ''}
+        onChange={(e) => setFilterCheckOutDate(e.target.value || null)}
+        style={{
+          borderRadius: "10px",
+          padding: "0.65rem",
+          width: "180px",
+        }}
+      />
+    </div>
+  </div>
+</div>
+{/* --- End Filter Inputs --- */}
+
 
 
             {/* <h3 className="text-center mb-4">All Reservations</h3> */}

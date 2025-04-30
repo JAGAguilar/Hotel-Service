@@ -99,11 +99,10 @@ const styles = {
     justifyContent: 'center',
     alignItems: 'center',
     height: '100vh',
-    backgroundColor: '#f8f8f8'
   },
   formContainer: {
     width: '350px',
-    backgroundColor: '#fff',
+    backgroundColor: '#D5BDAF',
     padding: '2rem',
     borderRadius: '8px',
     boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.1)',
