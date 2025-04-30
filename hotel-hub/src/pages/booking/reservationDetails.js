@@ -518,10 +518,11 @@ export default function ReservationDetails() {
         </ul>
         {availabilityError && <p style={styles.errorText}>{availabilityError}</p>}
 
+        {/* Button Group */}
         <div style={styles.buttonGroup}>
           {!isEditing ? (
             <>
-              {/* Edit Button */}
+              {/* Edit Button - Still requires canModify (must be future) */}
               {canModify && (
                   <button
                     onClick={() => {
@@ -529,78 +530,77 @@ export default function ReservationDetails() {
                       checkAvailability(
                         reservation.checkIn.toDate(),
                         reservation.checkOut.toDate(),
-                        reservation.id // Pass the reservation ID for exclusion
+                        reservation.id
                       );
                     }}
                     style={styles.editButton}
-                    disabled={isLoading} // Disable if loading
+                    disabled={isLoading}
                   >
                     Edit Reservation
                   </button>
               )}
 
-              {/* Cancel Button */}
-               {canModify && (
+              {/* Cancel Button - MODIFIED Condition: Allow if not checked in and active */}
+               {!reservation.checkedIn && reservation.active && ( // <-- CHANGE HERE
                  <button
                    onClick={handleCancelReservation}
-                   style={styles.cancelButton} // Use cancel button style
-                   disabled={isLoading} // Disable if loading
+                   style={styles.cancelButton}
+                   disabled={isLoading}
                  >
                    Cancel Reservation
                  </button>
                )}
 
-
-              {/* Check-In button */}
+              {/* Check-In button - Still requires future date */}
               {!reservation.checkedIn && isFuture(reservation.checkIn) && (
                 <button
                   onClick={() => handleCheckIn(reservation)}
                   style={styles.checkInButton}
-                  disabled={isLoading} // Disable if loading
+                  disabled={isLoading}
                 >
                   Check In
                 </button>
               )}
               {/* Check-Out button */}
-              {reservation.checkedIn && ( // Only show if checked in
+              {reservation.checkedIn && (
                 <button
                   onClick={() => handleCheckOut(reservation)}
                   style={styles.checkOutButton}
-                  disabled={isLoading} // Disable if loading
+                  disabled={isLoading}
                 >
                   Check Out
                 </button>
               )}
-              {/* View Invoice button (always available if not cancelled) */}
+              {/* View Invoice button */}
               <button
                 onClick={() => handleInvoiceClick(reservation)}
                 style={styles.actionButton}
-                disabled={isLoading} // Disable if loading
+                disabled={isLoading}
               >
                 View Invoice
               </button>
 
-              {/* Room Keys button (only if checked in) */}
+              {/* Room Keys, Housekeeping, Maintenance buttons */}
               {reservation.checkedIn && (
                 <>
                   <button
                     onClick={() => handleKeyClick(reservation)}
                     style={styles.actionButton}
-                    disabled={isLoading} // Disable if loading
+                    disabled={isLoading}
                   >
                     Room Keys
                   </button>
                   <button
                     onClick={() => handleHousekeepingClick(reservation)}
                     style={styles.actionButton}
-                    disabled={isLoading} // Disable if loading
+                    disabled={isLoading}
                   >
                     Housekeeping
                   </button>
                   <button
                     onClick={() => handleMaintenanceClick(reservation)}
                     style={styles.actionButton}
-                    disabled={isLoading} // Disable if loading
+                    disabled={isLoading}
                   >
                     Maintenance
                   </button>
@@ -609,10 +609,11 @@ export default function ReservationDetails() {
             </>
           ) : ( // Buttons shown when editing
             <>
+             {/* Save Changes Button - Still requires canModify for editing */}
               <button
                 onClick={handleUpdateReservation}
                 style={styles.saveButton}
-                disabled={isLoading || !canModify} // Disable if loading or cannot modify
+                disabled={isLoading || !canModify} // Editing still needs canModify
               >
                 {isLoading ? "Saving..." : "Save Changes"}
               </button>
@@ -623,7 +624,7 @@ export default function ReservationDetails() {
                   setAvailableRoomsByType({});
                   setAvailabilityError(null);
                 }}
-                style={styles.cancelEditButton} // Maybe a different style for cancelling edit vs cancelling reservation
+                style={styles.cancelEditButton}
                 disabled={isLoading}
               >
                 Cancel Edit
@@ -631,7 +632,7 @@ export default function ReservationDetails() {
             </>
           )}
         </div>
-      </div>
+        </div>
       {/* --- Modals remain the same --- */}
       {invoiceModalOpen && (
         <div style={styles.modelOverlay}>

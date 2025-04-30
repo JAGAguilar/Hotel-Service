@@ -100,13 +100,13 @@ function Booking() {
     setIsCheckingAvailability(true)
     setAvailableCounts({})
 
-    const curCheckIn = new Date(checkIn)
-    const curCheckOut = new Date(checkOut)
-    curCheckIn.setHours(15, 0, 0, 0)
-    curCheckOut.setHours(13, 0, 0, 0)
+    const curCheckIn = new Date(`${formData.checkIn}T00:00:00`);
+    curCheckIn.setHours(15, 0, 0, 0);
+    const curCheckOut = new Date(`${formData.checkOut}T00:00:00`);
+    curCheckOut.setHours(13, 0, 0, 0);
 
-    const checkInTimestamp = Timestamp.fromDate(curCheckIn)
-    const checkOutTimestamp = Timestamp.fromDate(curCheckOut)
+    const checkInTimestamp = Timestamp.fromDate(curCheckIn);
+    const checkOutTimestamp = Timestamp.fromDate(curCheckOut);
 
     try {
       const availabilityCol = collection(db, "availability")
@@ -238,12 +238,13 @@ function Booking() {
     console.log("Performing final availability check before booking...")
 
 
-    const curCheckIn = new Date(formData.checkIn);
+    const curCheckIn = new Date(`${formData.checkIn}T00:00:00`);
     curCheckIn.setHours(15, 0, 0, 0);
-    const curCheckOut = new Date(formData.checkOut);
+    const curCheckOut = new Date(`${formData.checkOut}T00:00:00`);
     curCheckOut.setHours(13, 0, 0, 0);
-    const checkInTimestamp = Timestamp.fromDate(curCheckIn)
-    const checkOutTimestamp = Timestamp.fromDate(curCheckOut)
+
+    const checkInTimestamp = Timestamp.fromDate(curCheckIn);
+    const checkOutTimestamp = Timestamp.fromDate(curCheckOut);
 
     try {
       const availabilityCol = collection(db, "availability")
