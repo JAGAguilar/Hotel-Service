@@ -115,7 +115,7 @@ function App() {
                 )}
               </li>
               <li><Link to="/aboutus" onClick={closeMenu}>About Us</Link></li>
-              <li><Link to="/cart" onClick={closeMenu}>Cart</Link></li>
+              {/* <li><Link to="/cart" onClick={closeMenu}>Cart</Link></li> */}
             </ul>
           </nav>
         </aside>
