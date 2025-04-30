@@ -92,31 +92,32 @@ function Booking() {
       return
     }
     if (!checkIn || !checkOut || checkOut <= checkIn) {
-      console.log("Invalide dates clearing")
+      console.log("Invalide dates clearing or dates not selected yet.") // Modified log message for clarity
       setAvailableCounts({})
       setIsCheckingAvailability(false)
+      return // Add this return statement
     }
 
     setIsCheckingAvailability(true)
     setAvailableCounts({})
 
-    const curCheckIn = new Date(`${formData.checkIn}T00:00:00`);
+    const curCheckIn = new Date(`${checkIn}T00:00:00`); // Using the T00:00:00 approach from before
     curCheckIn.setHours(15, 0, 0, 0);
-    const curCheckOut = new Date(`${formData.checkOut}T00:00:00`);
+    const curCheckOut = new Date(`${checkOut}T00:00:00`); // Using the T00:00:00 approach from before
     curCheckOut.setHours(13, 0, 0, 0);
 
     const checkInTimestamp = Timestamp.fromDate(curCheckIn);
     const checkOutTimestamp = Timestamp.fromDate(curCheckOut);
 
     try {
-      const availabilityCol = collection(db, "availability")
+      const availabilityCol = collection(db, "availability");
       const conflictQuery = query(
         availabilityCol,
         where("active", "==", true),
         where("checkOut", ">", checkInTimestamp),
         where("checkIn", "<", checkOutTimestamp)
-      )
-      const conflictSnapshot = await getDocs(conflictQuery)
+      );
+      const conflictSnapshot = await getDocs(conflictQuery);
       console.log(`Found ${conflictSnapshot.docs.length} overlapping active bookings.`)
 
       const bookedCounts = {}
@@ -147,8 +148,7 @@ function Booking() {
     } finally {
       setIsCheckingAvailability(false)
     }
-  }, [allRoomTypesData, isLoadingRoomTypes])
-
+  }, [allRoomTypesData, isLoadingRoomTypes]) // Removed calculateAvailabilityForDates from dependency array
   useEffect(() => {
     calculateAvailabilityForDates(formData.checkIn, formData.checkOut)
   }, [formData.checkIn, formData.checkOut, calculateAvailabilityForDates])
